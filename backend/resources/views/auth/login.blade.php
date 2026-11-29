@@ -39,6 +39,18 @@
                         <p class="text-white-50 small mb-0">
                             New here? The same button creates your account the first time you sign in.
                         </p>
+
+                        {{-- The privacy note ICTU asked for, like the one on CSPC's
+                             profiling system: said before anything is collected. --}}
+                        <div class="privacy-note mt-4 pt-3 text-start">
+                            <i class="bi bi-shield-lock text-accent"></i>
+                            <p class="small mb-0">
+                                By continuing, you agree that the CSPC FabLab collects and uses your name, email,
+                                mobile number and orders to process your orders, as explained in our
+                                <a href="{{ route('privacy') }}" target="_blank" rel="noopener">Privacy Policy</a>,
+                                in line with the Data Privacy Act of 2012 (RA 10173).
+                            </p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -93,6 +105,17 @@
                 margin-bottom: 1rem !important;
             }
         }
+
+        .privacy-note {
+            display: flex;
+            gap: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.55);
+        }
+        .privacy-note .bi { font-size: 1rem; line-height: 1.3; }
+        .privacy-note a { color: #ffc508; text-decoration: none; font-weight: 600; }
+        .privacy-note a:hover { text-decoration: underline; }
+        .text-accent { color: #ffc508 !important; }
 
         /* Keep the button readable while Google loads (see the script below). */
         #googleSignIn.disabled {

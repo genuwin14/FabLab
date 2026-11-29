@@ -31,4 +31,17 @@ return [
 
     'procurement_email' => env('FABLAB_PROCUREMENT_EMAIL', 'procurement@cspc.edu.ph'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Privacy contact
+    |--------------------------------------------------------------------------
+    |
+    | Where the Privacy Policy (/privacy-policy) tells people to write about
+    | their personal data: to see it, correct it, or have it removed. Left
+    | blank, the page uses MAIL_FROM_ADDRESS, the address the site's e-mails
+    | come from, so set this when that mailbox isn't read.
+    |
+    */
+    'privacy_email' => env('FABLAB_PRIVACY_EMAIL'),
+
 ];

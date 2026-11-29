@@ -50,6 +50,10 @@
                                 @error('contact_number')
                                     <div class="text-danger small mt-1 text-start">{{ $message }}</div>
                                 @enderror
+                                <div class="small mt-2 text-start text-white-50">
+                                    Used only for your order updates and the code that confirms it.
+                                    <a href="{{ route('privacy') }}" target="_blank" rel="noopener" style="color: #ffc508;">Privacy Policy</a>
+                                </div>
                             </div>
 
                             <button type="submit" class="btn btn-accent w-100 fw-bold rounded-pill py-2 mb-3 shadow-sm">

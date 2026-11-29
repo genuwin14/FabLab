@@ -26,6 +26,10 @@ Route::get('/login/google/callback', [AuthController::class, 'handleGoogleCallba
 // address instead, so it must reach the same handler.
 Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallback']);
 
+// The Privacy Policy, public: the sign-in page's note and the landing
+// page's footer link to it.
+Route::view('/privacy-policy', 'legal.privacy-policy')->name('privacy');
+
 // The old sign-up and password-reset pages, reached from a bookmark or an
 // old email, land on the sign-in page instead of a 404.
 Route::redirect('/register', '/login');

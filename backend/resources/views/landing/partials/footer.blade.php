@@ -134,7 +134,11 @@
         </div>
 
         <div class="border-top border-white border-opacity-10 pt-4 text-center">
-            <p class="text-white-50 small mb-0">© 2026 FABLAB Inventory System. All rights reserved.</p>
+            <p class="text-white-50 small mb-0">
+                © 2026 FABLAB Inventory System. All rights reserved.
+                <span class="mx-2">·</span>
+                <a href="{{ route('privacy') }}" class="footer-link">Privacy Policy</a>
+            </p>
         </div>
     </div>
 </footer>
