@@ -246,53 +246,6 @@
             height: 240px !important;
         }
 
-        /* Product mock UI */
-        #product .glass-card-mockup .card-header {
-            padding: 0.85rem 1rem !important;
-        }
-
-        #product .glass-card-mockup .card-body > .p-4 {
-            padding: 0.85rem 1rem !important;
-        }
-
-        #product .glass-card-mockup .rounded-3.p-3 {
-            padding: 0.65rem !important;
-        }
-
-        #product .glass-card-mockup .rounded-3.p-3 .fw-bold {
-            font-size: 0.85rem;
-        }
-
-        #product .glass-card-mockup .rounded-3.p-3 .small {
-            font-size: 0.7rem;
-        }
-
-        #product .glass-card-mockup .badge {
-            font-size: 0.65rem;
-        }
-
-        /* Product feature icons */
-        #product .feature-icon-box {
-            width: 48px !important;
-            height: 48px !important;
-        }
-
-        #product .feature-icon-box i {
-            font-size: 1.15rem !important;
-        }
-
-        #product .feature-item h5 {
-            font-size: 1rem;
-        }
-
-        #product .feature-item p {
-            font-size: 0.85rem;
-        }
-
-        #product .feature-item.d-flex {
-            gap: 1rem !important;
-        }
-
         /* About cards */
         #about .about-card {
             padding: 1.25rem !important;

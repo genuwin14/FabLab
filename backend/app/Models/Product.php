@@ -145,6 +145,19 @@ class Product extends Model
         return null;
     }
 
+    /**
+     * The products a customer can buy: active or functional, and priced.
+     *
+     * The signed-in shop (Customer\ShopController) and the public catalogue
+     * on the landing page (LandingController) both list exactly these, so a
+     * visitor never sees a product the shop then hides from them. A product
+     * still at ₱0 has not been priced yet, so it stays out of both.
+     */
+    public function scopeForSale(\Illuminate\Database\Eloquent\Builder $query): void
+    {
+        $query->whereIn('status', ['active', 'functional'])->where('price', '>', 0);
+    }
+
     public function category()
     {
         return $this->belongsTo(Category::class, 'category_id');

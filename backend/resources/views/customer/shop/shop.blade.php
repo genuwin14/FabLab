@@ -63,6 +63,15 @@
                         @endforeach
                     </div>
 
+                    {{-- Came from the Order button on the landing page's catalogue. --}}
+                    @if($focus && $products->isNotEmpty())
+                        <div class="alert alert-light border rounded-4 d-flex flex-wrap align-items-center gap-2 small mb-4 shop-focus-note">
+                            <i class="bi bi-info-circle text-primary"></i>
+                            <span>Showing the product you picked on the home page.</span>
+                            <a href="{{ route('customer.shop') }}" class="fw-bold text-primary text-decoration-none">See all products <i class="bi bi-arrow-right"></i></a>
+                        </div>
+                    @endif
+
                     <!-- Products Grid — 5 columns at rest, zooming out to 8 on scroll -->
                     <div class="row g-3 g-md-4" id="shopGrid">
                         @forelse($products as $product)
@@ -182,7 +191,12 @@
                             <div class="mb-3">
                                 <i class="bi bi-bag-x text-muted display-1 opacity-25"></i>
                             </div>
-                            <h5 class="text-muted">No products available at the moment.</h5>
+                            @if($focus)
+                                <h5 class="text-muted">That product isn't available any more.</h5>
+                                <a href="{{ route('customer.shop') }}" class="btn btn-primary rounded-pill px-4 mt-2">See all products</a>
+                            @else
+                                <h5 class="text-muted">No products available at the moment.</h5>
+                            @endif
                         </div>
                         @endforelse
                     </div>
@@ -735,6 +749,12 @@
                 bootstrap.Modal.getInstance(document.getElementById('quickViewModal')).hide();
                 addToCart(productId, extra, $(this));
             });
+
+            // Sent here by the landing page's Order button: open that
+            // product's quick view, where its size and colour are picked.
+            @if($focus)
+                $('.btn-quick-view[data-id="{{ $focus }}"]').first().trigger('click');
+            @endif
         });
     </script>
 

@@ -14,6 +14,8 @@ Everything a customer can do in the FABLAB Inventory Monitoring System: creating
 
 ## 1. Creating your account
 
+You don't need an account to look around. The home page (`/`) lists every product the shop sells, with its price, sizes and colours, and whether it's available (not how many are left). Its category chips narrow the list. **Customize** and **Order** on a product ask you to sign in, then take you to that product: the 3D studio, or the Shop with that product open.
+
 There is no sign-up form. Your account is made the first time you sign in with Google:
 
 1. Click **Sign in** on the home page, then **Continue with Google** (`/login`), and pick your Google account.
@@ -54,7 +56,7 @@ If your account has been **disabled**, sign-in is refused with a message asking 
 
 ## 4. Browsing the shop
 
-The Shop lists 12 products per page.
+The Shop lists 24 products per page. It shows the same products as the home page, plus how many of each are left.
 
 - **Search** matches a product's name, SKU, or description.
 - **Category chips** narrow the list to one category.

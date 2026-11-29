@@ -177,7 +177,8 @@
 
                 <div
                     class="d-flex flex-column flex-sm-row gap-3 justify-content-center justify-content-lg-start animate-fade-up delay-300">
-                    <a href="{{ route('login') }}"
+                    {{-- The catalogue is public, so shopping starts with a look at it. --}}
+                    <a href="#product"
                         class="btn btn-accent btn-lg rounded-pill px-5 py-3 d-flex align-items-center justify-content-center gap-2 btn-glow-accent fw-bold text-uppercase tracking-wider">
                         <i class="bi bi-bag-fill"></i>
                         Start Shopping

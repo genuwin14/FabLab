@@ -1,0 +1,136 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Category;
+use App\Models\Product;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/**
+ * ICTU asked for the products to be visible before anyone signs in, so the
+ * landing page lists what the shop sells. A visitor sees whether each one is
+ * available, never how many are in stock, and its Customize and Order buttons
+ * lead into the shop through sign-in.
+ */
+class LandingCatalogTest extends TestCase
+{
+    use RefreshDatabase;
+
+    /** @param  array<string, mixed>  $overrides */
+    private function product(array $overrides = []): Product
+    {
+        $category = Category::firstOrCreate(
+            ['name' => $overrides['category'] ?? 'Merchandise'],
+            ['description' => 'Test category']
+        );
+        unset($overrides['category']);
+
+        return Product::create(array_merge([
+            'sku' => 'SKU-' . uniqid(), 'name' => 'Canvas Tote Bag', 'price' => 190, 'stock' => 25, 'unit' => 'pcs',
+            'category_id' => $category->category_id, 'status' => 'active', 'is_customizable' => false,
+            'low_stock_threshold' => 5,
+        ], $overrides));
+    }
+
+    private function customer(): User
+    {
+        return User::create([
+            'fullname' => 'Maria Santos', 'email' => 'maria@example.test', 'password' => null,
+            'role' => 'customer', 'contact_number' => '09171234567', 'phone_verified' => true,
+            'email_verified_at' => now(),
+        ]);
+    }
+
+    public function test_visitors_see_the_products_the_shop_sells(): void
+    {
+        $this->product(['name' => 'Canvas Tote Bag']);
+        $this->product(['name' => 'Engraved Plaque', 'status' => 'functional', 'category' => 'Finished Goods']);
+        $this->product(['name' => 'Unpriced Lanyard', 'price' => 0]);
+        $this->product(['name' => 'Defective Keychain', 'status' => 'defective']);
+        $this->product(['name' => 'Deleted Coaster'])->delete();
+
+        $this->get('/')->assertOk()
+            ->assertSee('Canvas Tote Bag')
+            ->assertSee('Engraved Plaque')
+            ->assertDontSee('Unpriced Lanyard')
+            ->assertDontSee('Defective Keychain')
+            ->assertDontSee('Deleted Coaster')
+            // A chip per category that has something in it.
+            ->assertSee('data-category="Finished Goods"', false)
+            ->assertSee('data-category="Merchandise"', false);
+    }
+
+    public function test_visitors_see_availability_but_not_stock_counts(): void
+    {
+        $this->product(['name' => 'Canvas Tote Bag', 'stock' => 4321]);
+        $this->product(['name' => 'Engraved Plaque', 'stock' => 0]);
+
+        $this->get('/')->assertOk()
+            ->assertSee('<span class="catalog-stock is-in">Available</span>', false)
+            ->assertSee('<span class="catalog-stock is-out">Out of stock</span>', false)
+            ->assertDontSee('4321')
+            ->assertDontSee('4,321');
+    }
+
+    public function test_the_buttons_lead_to_the_product_through_sign_in(): void
+    {
+        $mug = $this->product(['name' => 'White Ceramic Mug', 'is_customizable' => true]);
+        $plaque = $this->product(['name' => 'Engraved Plaque']);
+
+        $customizeMug = route('customer.customize.index', ['product_id' => $mug->product_id]);
+        $orderPlaque = route('customer.shop', ['product' => $plaque->product_id]);
+
+        $this->get('/')->assertOk()
+            ->assertSee('href="' . $customizeMug . '"', false)
+            ->assertSee('href="' . $orderPlaque . '"', false)
+            // The plaque can't be customized, so it has no Customize button.
+            ->assertDontSee('href="' . route('customer.customize.index', ['product_id' => $plaque->product_id]) . '"', false);
+
+        // A guest following either one is asked to sign in first.
+        $this->get($customizeMug)->assertRedirect(route('login'));
+        $this->get($orderPlaque)->assertRedirect(route('login'));
+    }
+
+    public function test_an_order_link_opens_the_shop_on_that_product(): void
+    {
+        $this->product(['name' => 'Canvas Tote Bag']);
+        $plaque = $this->product(['name' => 'Engraved Plaque']);
+
+        $this->actingAs($this->customer())
+            ->get(route('customer.shop', ['product' => $plaque->product_id]))
+            ->assertOk()
+            ->assertSee('Engraved Plaque')
+            ->assertDontSee('Canvas Tote Bag')
+            ->assertSee('Showing the product you picked on the home page.')
+            // Its quick view opens on load.
+            ->assertSee('.btn-quick-view[data-id="' . $plaque->product_id . '"]', false);
+    }
+
+    public function test_an_order_link_to_a_product_no_longer_sold_says_so(): void
+    {
+        $gone = $this->product(['name' => 'Defective Keychain', 'status' => 'defective']);
+
+        $this->actingAs($this->customer())
+            ->get(route('customer.shop', ['product' => $gone->product_id]))
+            ->assertOk()
+            ->assertDontSee('Defective Keychain')
+            ->assertSee("That product isn't available any more.", false);
+    }
+
+    public function test_an_empty_catalogue_says_more_is_coming(): void
+    {
+        $this->get('/')->assertOk()->assertSee('New products are on the way.');
+    }
+
+    public function test_a_signed_in_visitor_is_offered_their_own_page_instead_of_sign_in(): void
+    {
+        $this->get('/')->assertSee('href="' . route('login') . '"', false);
+
+        $this->actingAs($this->customer())->get('/')
+            ->assertSee('Go to Shop')
+            ->assertSee('href="' . route('customer.shop') . '"', false)
+            ->assertDontSee('Ordering and customizing need a Google sign-in.');
+    }
+}

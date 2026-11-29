@@ -14,7 +14,7 @@
                     <a class="nav-link text-white text-opacity-75 hover-text-white px-3" href="#home">Home</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link text-white text-opacity-75 hover-text-white px-3" href="#product">Product</a>
+                    <a class="nav-link text-white text-opacity-75 hover-text-white px-3" href="#product">Products</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link text-white text-opacity-75 hover-text-white px-3" href="#about">About</a>
@@ -24,10 +24,17 @@
                 </li>
             </ul>
             {{-- One button: signing in with Google also makes the account the
-                 first time, so there is no separate sign-up. --}}
+                 first time, so there is no separate sign-up. Someone already
+                 signed in gets their own home page instead. --}}
             <div class="d-flex gap-2 mt-3 mt-lg-0 nav-actions">
-                <a href="{{ route('login') }}" class="btn btn-sm btn-accent rounded-pill px-4 fw-bold">Sign
-                    in</a>
+                @auth
+                    <a href="{{ route(auth()->user()->homeRoute()) }}" class="btn btn-sm btn-accent rounded-pill px-4 fw-bold">
+                        {{ auth()->user()->role === 'customer' ? 'Go to Shop' : 'Go to Dashboard' }}
+                    </a>
+                @else
+                    <a href="{{ route('login') }}" class="btn btn-sm btn-accent rounded-pill px-4 fw-bold">Sign
+                        in</a>
+                @endauth
             </div>
         </div>
     </div>
