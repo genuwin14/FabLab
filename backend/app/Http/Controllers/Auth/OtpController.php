@@ -69,7 +69,9 @@ class OtpController extends Controller
         $user->save();
         session()->forget(['phone_verification_expires', 'verification_channel', 'pending_contact_number']);
 
-        return redirect()->route($user->homeRoute())->with('success', $message ?? 'Your account is verified.');
+        // On to the page that sent a new customer to sign in, if there is one
+        // (AuthController::continueToIntended), else their home page.
+        return redirect()->intended(route($user->homeRoute()))->with('success', $message ?? 'Your account is verified.');
     }
 
     public function resend(Request $request)

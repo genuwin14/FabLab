@@ -61,7 +61,8 @@
                             </button>
                         </form>
 
-                        <a href="{{ route(auth()->user()->homeRoute()) }}"
+                        {{-- On to the page they opened before signing in, if any. --}}
+                        <a href="{{ route('auth.continue') }}"
                             class="text-white-50 small text-decoration-none hover-text-white transition-colors">
                             Skip for now
                         </a>

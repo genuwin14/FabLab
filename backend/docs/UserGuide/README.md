@@ -49,7 +49,7 @@ The full breakdown is in [Who can do what](#10-who-can-do-what).
 
 Staff and admin accounts get their role from an admin on the Users page: **Add User** with the email of the person's Google account before their first sign-in, or **Role** on an account that has already signed in ([Admin Guide §15](AdminUserGuide.md#15-user-management)). On a fresh server the first admin comes from `php artisan users:create`.
 
-After sign-in, the system routes each role to its own landing page: customers to the shop, staff to `/staff/dashboard`, admins to `/admin/dashboard`.
+After sign-in, the system routes each role to its own landing page: customers to the shop, staff to `/staff/dashboard`, admins to `/admin/dashboard`. Someone who opened a page before signing in, such as **Customize** or **Order** on the home page's catalog, is taken back to that page instead, after the phone step on a first sign-in.
 
 An account whose status is `disabled` cannot sign in at all. Only an admin can disable or re-enable an account — see [Admin Guide §15](AdminUserGuide.md#15-user-management).
 

@@ -49,10 +49,27 @@ class AuthController extends Controller
     public function showCompleteProfile()
     {
         if (filled(auth()->user()->contact_number)) {
-            return redirect()->route(auth()->user()->homeRoute());
+            return redirect()->intended(route(auth()->user()->homeRoute()));
         }
 
         return view('auth.complete-profile');
+    }
+
+    /**
+     * "Skip for now" on the phone prompt and on the code page: go on to the
+     * page the visitor was opening before they signed in, or else home.
+     *
+     * A guest who opens a customer page, such as Customize on the landing
+     * page's catalogue, is sent to /login, and Laravel keeps the page they
+     * wanted in the session (`url.intended`). The Google callback goes back
+     * to it. A first sign-in stops on the way for a phone number and its
+     * code, so both of those steps end in redirect()->intended() as well
+     * (here, showCompleteProfile and OtpController::verify), or the page
+     * would be lost.
+     */
+    public function continueToIntended(Request $request)
+    {
+        return redirect()->intended(route($request->user()->homeRoute()));
     }
 
     public function storeCompleteProfile(Request $request)

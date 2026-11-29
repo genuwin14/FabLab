@@ -101,7 +101,7 @@
                             {{-- An account already verified one way only needs this to prove
                                  its phone, which is offered, never forced. --}}
                             @if ($verifiedAlready)
-                                <a href="{{ route(auth()->user()->homeRoute()) }}" class="d-inline-block mt-3 small text-muted fw-semibold">
+                                <a href="{{ route('auth.continue') }}" class="d-inline-block mt-3 small text-muted fw-semibold">
                                     Skip for now
                                 </a>
                             @endif

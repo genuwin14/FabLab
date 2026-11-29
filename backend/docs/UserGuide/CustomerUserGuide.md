@@ -21,7 +21,7 @@ There is no sign-up form. Your account is made the first time you sign in with G
 1. Click **Sign in** on the home page, then **Continue with Google** (`/login`), and pick your Google account.
 2. Your account is made from your Google name, email and photo. Google has already confirmed the email, so there is no code to type for it.
 3. You're asked for your **contact number**, so the shop can text you about orders. Save it and type the 6-digit code texted to it (**it expires 10 minutes after it's sent**; **Resend Code** sends a new one), or tap **Skip for now** and add it later in [Profile](#13-profile-and-settings).
-4. You land on the Shop.
+4. You land on the Shop, or on the product you picked on the home page before signing in.
 
 Everyone who signs in this way is a **customer**. Staff and admin roles are given by the shop's admin.
 
@@ -32,7 +32,7 @@ The sign-in page says what the FabLab collects and why, and links to the Privacy
 ## 2. Signing in
 
 1. Go to `/login` and use **Continue with Google**, with the same Google account as before.
-2. You land on the Shop.
+2. You land on the Shop, or back on the product you picked on the home page before signing in.
 
 There is no password to remember or reset: your Google account is your sign-in. Use the same one each time, because a different Google account makes a different FabLab account.
 

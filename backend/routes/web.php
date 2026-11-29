@@ -48,6 +48,8 @@ Route::middleware(['auth:sanctum'])->group(function () {
     // Contact number prompt for Google sign-ups (skippable)
     Route::get('/complete-profile', [AuthController::class, 'showCompleteProfile'])->name('profile.complete');
     Route::post('/complete-profile', [AuthController::class, 'storeCompleteProfile'])->name('profile.complete.store');
+    // Their "Skip for now": on to the page opened before sign-in, or home.
+    Route::get('/continue', [AuthController::class, 'continueToIntended'])->name('auth.continue');
 
     // Notifications (shared across roles)
     Route::get('/notifications', [\App\Http\Controllers\NotificationController::class, 'index'])->name('notifications.index');
