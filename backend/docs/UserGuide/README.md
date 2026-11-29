@@ -45,13 +45,13 @@ The full breakdown is in [Who can do what](#10-who-can-do-what).
 
 ## 3. Accounts, sign-in, and verification
 
-**Self-registration always creates a customer account.** The email address does not decide the role — anyone who registers at `/register` becomes a customer. Staff and admin accounts are provisioned directly in the database (see `database/seeders/UserSeeder.php`, which creates one of each, and change those passwords before any real deployment).
+**Everyone signs in with Google, and only with Google.** There is no sign-up form and no password. The first time someone continues with Google, a **customer** account is made from their Google name, email and photo, already verified because Google has confirmed the email. They are then asked for a mobile number (they can skip it), which is confirmed with a 6-digit code by SMS. Every later sign-in finds the account by that Google email, so the email can't be changed on the Profile. The sign-in page says what the FabLab collects and links to the Privacy Policy (`/privacy-policy`).
 
-Registration collects full name, email, phone number, and a password (minimum 8 characters, typed twice). The account is then verified with a 6-digit code sent by **SMS or email** — the registrant chooses which at sign-up. Signing in with Google creates a customer account that is already verified, with no code step.
+Staff and admin accounts get their role from an admin on the Users page: **Add User** with the email of the person's Google account before their first sign-in, or **Role** on an account that has already signed in ([Admin Guide §15](AdminUserGuide.md#15-user-management)). On a fresh server the first admin comes from `php artisan users:create`.
 
 After sign-in, the system routes each role to its own landing page: customers to the shop, staff to `/staff/dashboard`, admins to `/admin/dashboard`.
 
-An account whose status is `disabled` cannot sign in at all, by password or by Google. Only an admin can disable or re-enable an account — see [Admin Guide §15](AdminUserGuide.md#15-user-management).
+An account whose status is `disabled` cannot sign in at all. Only an admin can disable or re-enable an account — see [Admin Guide §15](AdminUserGuide.md#15-user-management).
 
 Details per role: [Customer §1](CustomerUserGuide.md#1-creating-your-account) · [Staff §1](StaffUserGuide.md#1-signing-in) · [Admin §1](AdminUserGuide.md#1-signing-in).
 

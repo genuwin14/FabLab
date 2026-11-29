@@ -14,37 +14,27 @@ Everything a customer can do in the FABLAB Inventory Monitoring System: creating
 
 ## 1. Creating your account
 
-1. Click **Sign Up** (`/register`).
-2. Fill in **Full Name**, **Email**, **Contact Number**, and a **Password** — at least 8 characters, typed twice.
-3. Choose how you want your verification code delivered: **SMS** to your phone, or **Email**.
-4. Submit. A 6-digit code is sent by the method you chose.
-5. Type the code on the verification page. Your account activates and you land on the Shop. **The code expires 10 minutes after it's sent.** If you're too late, tap **Resend Code** for a new one.
+There is no sign-up form. Your account is made the first time you sign in with Google:
 
-Notes:
+1. Click **Sign in** on the home page, then **Continue with Google** (`/login`), and pick your Google account.
+2. Your account is made from your Google name, email and photo. Google has already confirmed the email, so there is no code to type for it.
+3. You're asked for your **contact number**, so the shop can text you about orders. Save it and type the 6-digit code texted to it (**it expires 10 minutes after it's sent**; **Resend Code** sends a new one), or tap **Skip for now** and add it later in [Profile](#13-profile-and-settings).
+4. You land on the Shop.
 
-- Everyone who registers becomes a **customer**. Staff and admin accounts are created by the shop, not through this form.
-- If you started registering before and never verified, using the same email again simply updates your details and sends a fresh code.
-- Didn't get the code? Use **Resend Code** on the verification page. Check the number or address you typed — a typo sends the code somewhere else.
+Everyone who signs in this way is a **customer**. Staff and admin roles are given by the shop's admin.
 
-**Signing up with Google** creates a verified customer account instantly: no code, no phone step. Add your contact number later in [Profile](#13-profile-and-settings).
+The sign-in page says what the FabLab collects and why, and links to the Privacy Policy (`/privacy-policy`), under the Data Privacy Act of 2012.
 
 ---
 
 ## 2. Signing in
 
-1. Go to `/login`, enter your email and password, or use **Continue with Google**.
+1. Go to `/login` and use **Continue with Google**, with the same Google account as before.
 2. You land on the Shop.
 
-If you registered but never verified, signing in shows the verification prompt again rather than the shop — finish the code step and you're in.
+There is no password to remember or reset: your Google account is your sign-in. Use the same one each time, because a different Google account makes a different FabLab account.
 
 If your account has been **disabled**, sign-in is refused with a message asking you to contact support. Only an admin can restore it ([Admin Guide §15](AdminUserGuide.md#15-user-management)).
-
-### Forgotten password
-
-1. Click **Forgot Password** and enter your email.
-2. The system shows your masked email and phone, and asks which one to send the code to.
-3. Enter the 6-digit code. **It expires 10 minutes after it's sent** — request a new one if you're too late.
-4. Set the new password (8 characters minimum, typed twice), then sign in with it.
 
 ---
 
@@ -206,7 +196,7 @@ The **bell** in the top bar carries an unread count and refreshes every 30 secon
 
 You'll be notified when your order status changes. From the list you can click a notification to open the order it refers to, **mark all as read**, or delete individual items.
 
-To stop in-app notifications, switch them off in Settings. That switch is about the bell only: order emails and texts follow what you ticked when you placed each order, and verification codes and password resets are sent regardless.
+To stop in-app notifications, switch them off in Settings. That switch is about the bell only: order emails and texts follow what you ticked when you placed each order, and the code that confirms your phone number is sent regardless.
 
 ---
 
@@ -214,12 +204,11 @@ To stop in-app notifications, switch them off in Settings. That switch is about 
 
 **Avatar → Profile** lets you update:
 
-- Full name, email, contact number, address.
+- Full name, contact number, address.
 - Degree, year, and section (optional, for CSPC students).
 - Gender and profile photo.
-- Your password — fill the password fields to change it, leave them blank to keep the current one.
 
-Changing your contact number or email takes effect immediately; there's no re-verification step.
+Your email is shown but can't be changed: it is the Google account you sign in with. A new contact number is texted a code; if your current number is verified, it stays on your account until the new one is confirmed.
 
 **Avatar → Settings** holds one switch: **Enable notifications**. Off means no in-app notifications for your account.
 
@@ -233,7 +222,7 @@ Changing your contact number or email takes effect immediately; there's no re-ve
 Because the two lines carry different designs, or one is customized and the other isn't. Each is made separately.
 
 **My verification code never arrived.**
-Use **Resend Code**, and check the number or email address you registered with. SMS delivery depends on the shop's gateway being configured — if it never arrives, ask the shop to verify you by email instead.
+Use **Resend Code**, and check the number on your Profile. SMS delivery depends on the shop's gateway being configured. You don't need the code to use the shop: tap **Skip for now** and verify the number later from your Profile.
 
 **Why is my order still Pending?**
 Every order waits for a human review. Nothing moves until an admin approves it.

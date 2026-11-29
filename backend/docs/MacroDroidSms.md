@@ -1,5 +1,10 @@
 # FabLab – SMS from an Android Phone (MacroDroid)
 
+> Since 2026-11-29 sign-in is by Google only, so there is no registration
+> code any more. The same code text now goes out when a customer saves a
+> contact number: on the prompt after their first sign-in, or as a new number
+> on their Profile. Read *registration* below as that.
+
 This is the setup for sending the registration OTP as a **real text message**
 during a local demo, without paying for an SMS gateway. An Android phone with a
 SIM does the sending; Laravel just tells it what to send.

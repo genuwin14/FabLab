@@ -26,7 +26,7 @@ machine.
 | :--- | :--- |
 | 1 website | Production only. No staging site on this plan — test locally before you deploy. |
 | 10 GB SSD storage | Comfortable. The app is roughly 300 MB installed (99 MB of `vendor/`, 132 MB of 3D models); the rest is room for uploaded designs and order files. |
-| 1 mailbox (1 yr free) | Use it as the sender for receipts, OTPs and password resets ([§10](#10-email)). |
+| 1 mailbox (1 yr free) | Use it as the sender for order slips and updates ([§10](#10-email)). |
 | PHP + MySQL | Everything FabLab needs. Laravel 12 requires PHP 8.2+. |
 | Cron jobs | Required — the scheduler and the mail queue both run from cron ([§9](#9-cron-jobs)). |
 
@@ -307,7 +307,7 @@ if you do:
 | Key | Consequence of getting it wrong |
 | :--- | :--- |
 | `APP_DEBUG=false` | Left `true`, every error page shows stack traces, file paths and config values to the public. Non-negotiable. |
-| `APP_URL` | Wrong value breaks emailed links, PDF letterheads and password-reset URLs. |
+| `APP_URL` | Wrong value breaks emailed links and PDF letterheads. |
 | `SESSION_DOMAIN` / `SANCTUM_STATEFUL_DOMAINS` | Left as `localhost`, logins appear to succeed and then bounce straight back to the login page. |
 | `SESSION_SECURE_COOKIE=true` | Only set this **after** SSL is live ([§14](#14-ssl)), otherwise nobody can log in over plain HTTP. |
 | `GOOGLE_REDIRECT_URI` | Must match the Google Cloud entry character for character, https included. |
@@ -500,8 +500,8 @@ the server clock together before you trust the schedule.
 
 ## 10. Email
 
-The plan includes one mailbox, and the app sends real mail: registration OTPs,
-password resets, order receipts, low-stock alerts and status changes.
+The plan includes one mailbox, and the app sends real mail: order slips,
+low-stock alerts and status changes.
 
 1. **hPanel → Emails → Email Accounts** — create `noreply@your-domain.com`.
 2. Put its SMTP details in `.env` as shown in §7 (`smtp.hostinger.com`, port
@@ -510,7 +510,6 @@ password resets, order receipts, low-stock alerts and status changes.
 
    ```bash
    php artisan smtp:test your-address@gmail.com
-   php artisan test:registration-email your-address@gmail.com
    php artisan test:send-receipt your-address@gmail.com
    ```
 
@@ -620,7 +619,7 @@ failed on a real deployment.
 - [ ] Upload a product image from the admin panel and see it appear on the shop.
 - [ ] Run the materials DOCX import with a real file.
 - [ ] Trigger a low-stock alert and confirm the notification.
-- [ ] Forgot-password produces a working reset link with the live domain in it.
+- [ ] Google sign-in works on the live domain (its redirect URI registered on the OAuth client).
 - [ ] Delete the demo data and test accounts if this is a real handover.
 - [ ] Take a first backup ([§17](#17-backups)).
 

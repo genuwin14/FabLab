@@ -14,7 +14,7 @@ Staff run the shop day to day: producing the orders admins have approved, keepin
 
 ## 1. Signing in
 
-Sign in at `/login` with the email and password the shop issued you. Staff accounts are created directly by the shop — there is no staff sign-up form, and registering yourself would only produce a customer account.
+Sign in at `/login` with **Continue with Google**, using the Google account whose email the shop gave the staff role. There is no password. If you signed in before you were given the role, you landed in the shop as a customer: ask an admin to change your role on the Users page, and your next page is the Staff Dashboard.
 
 You land on the Staff Dashboard. If sign-in is refused with an "account has been disabled" message, an admin has to re-enable you ([Admin Guide §15](AdminUserGuide.md#15-user-management)).
 
@@ -225,7 +225,7 @@ Alerts fire on the crossing, not on every movement below the line, so a shortage
 
 ## 12. Profile and settings
 
-**Avatar → Profile**: full name, email, contact number, address, photo, and password (leave the password fields blank to keep the current one). Changes apply immediately.
+**Avatar → Profile**: full name, contact number, address and photo. Your email is shown but can't be changed: it is the Google account you sign in with. Changes apply immediately.
 
 **Avatar → Settings**: the **Enable notifications** switch. Turning it off silences in-app notifications for your account — including stock alerts, so leave it on unless you have a reason.
 

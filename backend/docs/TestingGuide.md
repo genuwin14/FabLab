@@ -9,6 +9,13 @@ Follow the steps in order. Copy and paste each command.
 
 **This guide = how to run the tests. The [assessment reports](testing/) = what the tests found.**
 
+> **Note (2026-11-29):** sign-in is by Google only now. These plans were made
+> against the old email-and-password form, so their sign-in step no longer
+> works, and the sign-up and forgot-password forms the scanner fills in are
+> gone. The reports in [testing/](testing/) stand for the version they tested.
+> To run the plans again, their sign-in step has to be replaced by a
+> signed-in session cookie.
+
 | | |
 | :--- | :--- |
 | Installing the tools | About 30 minutes, once |

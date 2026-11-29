@@ -14,7 +14,7 @@ Admins own the catalog, decide which orders go into production, run procurement 
 
 ## 1. Signing in
 
-Sign in at `/login`. Admin accounts are created directly in the database — the public sign-up form only ever produces customers, whatever the email address. The seeder in `database/seeders/UserSeeder.php` creates one admin and one staff account for a fresh install; change those passwords before the system goes anywhere near real use.
+Sign in at `/login` with **Continue with Google**, using the Google account whose email is on your admin account. There is no password. On a fresh server the first admin account comes from `php artisan users:create --role=admin` (or `./fablab.sh create-user`); after that, admins give roles on the Users page ([§15](#15-user-management)). The demo data's accounts (`@fablab.test`) can't be signed into.
 
 ---
 
@@ -299,9 +299,13 @@ Both reports render from the same layout in all three formats, so the PDF you fi
 
 `/admin/users` lists every account — admin, staff, and customer — newest first. Search by name, email, or contact number, filter by **role** or **status**, and page through with a selectable page size.
 
-**Disable** locks an account out: sign-in is refused by password and by Google alike, while all their orders and history stay intact. **Enable** restores access. You cannot disable your own account.
+The **Role** column shows each account's role: Administrator, Staff or Customer.
 
-Roles are not editable here. Changing someone's role, or creating a new staff or admin account, is a database operation — the sign-up form always produces a customer.
+**Add User** makes a staff or admin account before its owner first signs in: their name, the email of their Google account, and the role. There is no password. The row says *Not signed in yet* until their first Google sign-in, which lands them straight in their own pages. Customers are never added here: signing in makes their account.
+
+**Role** on a row moves that account to Customer, Staff or Administrator. Use it for someone who signed in before they were given a role, since every new account starts as a customer. It takes effect on their next page, and their orders and history stay with the account. Your own row has no Role button, so the shop can't lose its last admin by accident.
+
+**Disable** locks an account out: sign-in is refused, while all their orders and history stay intact. **Enable** restores access. You cannot disable your own account.
 
 Prefer disabling to deleting: it revokes access without touching order history.
 
@@ -328,7 +332,7 @@ Alerts fire on the crossing, not on every movement below the line. The [inventor
 
 ## 17. Profile and settings
 
-**Avatar → Profile**: full name, email, contact number, address, photo, and password (blank leaves it unchanged).
+**Avatar → Profile**: full name, contact number, address and photo. Your email is shown but can't be changed: it is the Google account you sign in with. There is no password.
 
 **Avatar → Settings**: the **Enable notifications** switch — a personal preference for your own account, not a system-wide setting. Turning it off silences your order and stock alerts, so leave it on.
 

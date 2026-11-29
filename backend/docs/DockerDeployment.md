@@ -123,8 +123,8 @@ You can change it later ([§6](#6-settings)). Then the script:
 
    | Choice | When to use it |
    | :--- | :--- |
-   | **1) Empty, with your own admin account** | Real use. You type the admin's name, e-mail and password. Products, materials and colours are then added through the admin pages. |
-   | **2) Demo data** | Trying the system out, training, a demonstration. It loads a sample catalogue, orders and suppliers, and three accounts (`admin@gmail.com`, `staff@gmail.com`, `customer@gmail.com`), **all with the password `password`**. Change or disable them before the site is public. |
+| **1) Empty, with your own admin account** | Real use. You type the e-mail of the admin's Google account, their name and mobile number. There is no password: everyone signs in with Google. Products, materials and colours are then added through the admin pages. |
+   | **2) Demo data** | Trying the system out, training, a demonstration. It loads a sample catalogue, orders and suppliers, and three accounts that own them (`admin@fablab.test`, `staff@fablab.test`, `customer@fablab.test`). Nobody can sign in as those, so it then asks for your own admin account, as in 1. |
    | **3) Nothing yet** | You are about to load a copy of an existing FabLab database ([§11](#11-moving-the-data-from-the-hostinger-site)). |
 
    The same choices can be given up front: `./fablab.sh install --empty`,
@@ -149,8 +149,10 @@ first thing to try when a setup half-failed.
 
 1. Open the site address in a browser. You should get the FabLab landing page,
    with styling.
-2. Sign in with the admin account you created (or `admin@gmail.com` /
-   `password` with demo data). You should land on the admin dashboard.
+2. Sign in with Google, as the admin account you created. You should land on
+   the admin dashboard. This works only once Google sign-in is set up
+   ([§6.3](#63-sign-in-with-google)), which needs the HTTPS address
+   ([§7](#7-https-and-the-subdomain)). Until then, check the rest.
 3. On the server:
 
    ```bash
@@ -166,8 +168,10 @@ More admin or staff accounts are made the same way, at any time:
 ./fablab.sh create-user
 ```
 
-The app has no screen for making staff accounts, so this command is how
-they are made. Customers register themselves on the site.
+It asks for the e-mail of the person's Google account: they sign in with
+Google, never a password. Once an admin can sign in, **Admin → Users** does
+the same: **Add User** for someone who hasn't signed in yet, or **Role** on an
+account that has. Customers make their own account by signing in.
 
 ---
 
@@ -200,9 +204,8 @@ around one that contains a `$`, because Docker Compose reads `$` as a variable.
 
 ### 6.1 E-mail
 
-The site e-mails sign-up codes, password-reset codes, order slips and stock
-alerts. Until mail is set up, `MAIL_MAILER=log` writes each message to the log
-instead of sending it.
+The site e-mails order updates, order slips and stock alerts. Until mail is
+set up, `MAIL_MAILER=log` writes each message to the log instead of sending it.
 
 With a Gmail or Google Workspace account (for example a `@cspc.edu.ph` account
 made for the FabLab):
@@ -234,9 +237,9 @@ does not break the page.
 
 ### 6.2 SMS
 
-Sign-up and password-reset codes can also go by text through
-[UniSMS](https://unismsapi.com). Until it is set up, `SMS_DRIVER=log` writes each
-text to the log.
+Order updates, for customers who tick SMS at checkout, and the code that
+confirms a phone number go by text through [UniSMS](https://unismsapi.com).
+Until it is set up, `SMS_DRIVER=log` writes each text to the log.
 
 ```ini
 SMS_DRIVER=unisms
@@ -274,7 +277,12 @@ GOOGLE_REDIRECT_URI=https://fablab.cspc.edu.ph/auth/google/callback
 
 Google only accepts an `https://` redirect address for a real domain, so this
 works once [§7](#7-https-and-the-subdomain) is done. While the OAuth app is in
-"Testing" status, only the test users listed there can sign in.
+"Testing" status, only the test users listed there can sign in; set it to
+"In production" before customers use the site.
+
+Sign-in is by Google only, so until this section is done **nobody can sign
+in**, the admin included. The first admin is the account `install` made (or
+`./fablab.sh create-user`), signing in with that e-mail's Google account.
 
 ---
 
@@ -368,7 +376,7 @@ Run them from `backend/docker/`:
 | `./fablab.sh logs` | Follows `fablab-app`'s log: web requests and application errors. Ctrl+C stops following. `./fablab.sh logs fablab-scheduler` or `fablab-db` for the others. |
 | `./fablab.sh stop` / `start` | Stops or starts everything. The data stays in the volumes. |
 | `./fablab.sh restart` | Applies changes made to `docker/.env` |
-| `./fablab.sh create-user` | Makes an admin or staff account |
+| `./fablab.sh create-user` | Makes an admin or staff account from a Google e-mail (Admin → Users does the same) |
 | `./fablab.sh backup` | Saves the database, uploads and settings ([§10](#10-backups)) |
 | `./fablab.sh update` | Installs a new version of the code ([§9](#9-updating)) |
 | `./fablab.sh artisan <command>` | Runs a Laravel command, for example `artisan about` |
@@ -497,11 +505,13 @@ columns the export is missing, so an export from an older version is fine.
 
 Things to know about a Hostinger copy:
 
-- **It contains the demo accounts.** The live database started from the demo
-  data, so `admin@gmail.com`, `staff@gmail.com` and `customer@gmail.com` exist
-  with the password `password`, unless someone changed them. They also have
-  made-up phone numbers, so an SMS test with them texts a stranger. Change or
-  disable them.
+- **It may contain the old demo accounts.** The live database started from the
+  demo data, whose accounts are `admin@gmail.com`, `staff@gmail.com` and
+  `customer@gmail.com`. Sign-in finds an account by its Google e-mail, so
+  whoever owns those real Gmail addresses could sign in as them. Make the real
+  admin first (`./fablab.sh create-user`), sign in as them, then **Disable**
+  the three on Admin → Users. Their orders and history stay. They also have
+  made-up phone numbers, so an SMS test with them texts a stranger.
 - **Everyone has to log in again.** The new server has its own application key.
   No stored data depends on the key, so nothing else is lost.
 - **Use the Quick export.** A Custom export with "Add CREATE DATABASE / USE

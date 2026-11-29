@@ -109,21 +109,21 @@ touch database/database.sqlite          # macOS / Linux
    DB_PASSWORD=
    ```
 
-### 4.4 (Optional) Configure Google Sign-In
-If you want the **Login with Google** button to work, fill these in `.env`:
+### 4.4 Configure Google Sign-In (required)
+Signing in is by Google only: there is no sign-up form and no password. Until these are filled in `.env`, nobody can sign in:
 ```env
 GOOGLE_CLIENT_ID=your-client-id-here
 GOOGLE_CLIENT_SECRET=your-client-secret-here
 GOOGLE_REDIRECT_URI=http://localhost:8000/auth/google/callback
 ```
-Get credentials from [Google Cloud Console → APIs & Services → Credentials](https://console.cloud.google.com/apis/credentials). If you leave these blank, normal email/password login still works.
+Get credentials from [Google Cloud Console → APIs & Services → Credentials](https://console.cloud.google.com/apis/credentials), and add the redirect URI there exactly as written. Open the site on the host the redirect URI names: `localhost` and `127.0.0.1` are different sites to the browser, so mixing them makes the sign-in fail.
 
 ### 4.5 (Optional) Configure SMS gateway
 OTP and phone verification go through `app/Services/SmsService.php`, which picks one of three drivers from `SMS_DRIVER`:
 
 | `SMS_DRIVER` | What happens |
 | :--- | :--- |
-| `log` | **Default.** Nothing is sent; the message is written to `storage/logs/laravel.log`, which is enough to complete a registration locally. |
+| `log` | **Default.** Nothing is sent; the message is written to `storage/logs/laravel.log`, which is enough to verify a phone number locally. |
 | `macrodroid` | An Android phone on your desk texts the code from its own SIM. Free, works on `localhost`, ideal for a live demo — see [docs/MacroDroidSms.md](docs/MacroDroidSms.md). |
 | `philsms` | Real SMS through the paid [PhilSMS](https://philsms.com/) gateway. Use this in production. |
 
@@ -137,7 +137,7 @@ PHILSMS_URL=https://dashboard.philsms.com/api/v3
 Whichever you pick, check it before you rely on it: `php artisan sms:test 09171234567`.
 
 ### 4.6 (Optional) Configure email
-By default `.env.example` ships with `MAIL_MAILER=log` — outgoing emails (e.g., password-reset codes) are written to `storage/logs/laravel.log` instead of being sent. To enable real email, set `MAIL_MAILER=smtp` and fill in the `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` lines with credentials from your SMTP provider (Gmail SMTP, Mailtrap, SendGrid, etc.).
+By default `.env.example` ships with `MAIL_MAILER=log` — outgoing emails (e.g., order slips) are written to `storage/logs/laravel.log` instead of being sent. To enable real email, set `MAIL_MAILER=smtp` and fill in the `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` lines with credentials from your SMTP provider (Gmail SMTP, Mailtrap, SendGrid, etc.).
 
 ---
 
@@ -150,17 +150,23 @@ php artisan migrate --seed
 This will:
 1. Create every table defined by the migrations in `database/migrations/`.
 2. Seed sample categories, suppliers, products, raw materials, textures, equipment, orders, and purchase orders.
-3. Create three default user accounts (see below).
+3. Create three demo accounts that own the sample data (see below).
 
-### Default seeded accounts
+### Seeded accounts, and your own admin
 
-| Role | Email | Password |
-| :--- | :--- | :--- |
-| Admin | `admin@gmail.com` | `password` |
-| Staff | `staff@gmail.com` | `password` |
-| Customer | `customer@gmail.com` | `password` |
+| Role | Email |
+| :--- | :--- |
+| Admin | `admin@fablab.test` |
+| Staff | `staff@fablab.test` |
+| Customer | `customer@fablab.test` |
 
-> **Change these immediately in production.** They exist only to let you log in on a fresh install.
+Nobody can sign in as these: sign-in is by Google only, and a `.test` address can't belong to a Google account. To look around as an admin, make your own Google account one:
+
+```bash
+php artisan users:create --role=admin --email=you@gmail.com
+```
+
+Run before your first sign-in, it makes the account; run after, it offers to change your customer account's role. To try the staff or customer pages, sign in with another Google account and give it that role on **Admin → Users**.
 
 ---
 
@@ -261,11 +267,11 @@ Navigate to **[http://localhost:8000](http://localhost:8000)** and log in with o
 
 Run through this 60-second smoke test to confirm everything works:
 
-1. Go to `http://localhost:8000/login`.
-2. Log in as `admin@gmail.com` / `password`. You should land on `/admin/dashboard` with KPIs.
-3. Log out, then log in as `customer@gmail.com` / `password`. You should land on `/customer/shop` and see seeded products.
+1. Go to `http://localhost:8000/login` (on the host your `GOOGLE_REDIRECT_URI` names).
+2. **Continue with Google** as the account you made an admin in §5. You should land on `/admin/dashboard` with KPIs.
+3. Log out, then continue with a second Google account. It becomes a customer: after the phone prompt (you can skip it) you should land on `/customer/shop` and see seeded products.
 4. Add a product to your cart — the cart icon count should update.
-5. Open `http://localhost:8000/admin/reports/materials` (after logging back in as admin) — the report page should render.
+5. Open `http://localhost:8000/admin/reports/materials` (after signing back in as the admin) — the report page should render.
 
 If all five pass, the system is set up correctly.
 
@@ -281,7 +287,8 @@ If all five pass, the system is set up correctly.
 | **`419 Page Expired`** on login forms | `APP_KEY` was changed after sessions were created. Clear `storage/framework/sessions/*` and your browser cookies. |
 | **Pages render unstyled** | The CSS comes from a CDN — check the machine's internet connection. |
 | **Images return 404** | You skipped `php artisan storage:link`. |
-| **OTP never arrives during registration** | Run `php artisan sms:test 09…` to see which driver is live and why it failed ([§4.5](#45-optional-configure-sms-gateway)). On the `log` driver the OTP is in `storage/logs/laravel.log` — registration can still be completed from there. |
+| **Phone code never arrives** | Run `php artisan sms:test 09…` to see which driver is live and why it failed ([§4.5](#45-optional-configure-sms-gateway)). On the `log` driver the code is in `storage/logs/laravel.log`. Verifying the phone is optional anyway (**Skip for now**). |
+| **"Google authentication failed."** | The site was opened on another host than `GOOGLE_REDIRECT_URI` names (`localhost` vs `127.0.0.1`), that URI isn't registered on the OAuth client, or `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` is wrong. |
 | **`Class "GD" not found` (PDF/image export)** | Enable `extension=gd` in `php.ini`. |
 | **Slow first page-load** | Run `php artisan config:cache && php artisan route:cache` in production. Skip in dev (changes won't pick up). |
 
@@ -328,5 +335,5 @@ The short version, for any production host:
   * * * * * cd /path/to/backend && php artisan schedule:run >> /dev/null 2>&1
   ```
   On Windows, register the same command as a Task Scheduler job running every minute.
-- Rotate the seeded admin/staff passwords — or remove the `UserSeeder` from `DatabaseSeeder` before deploying.
+- Make the real admin with `php artisan users:create --role=admin` and their Google email. On a real install, skip `--seed`: the demo accounts can't be signed into, but their sample orders and stock would mix with real ones.
 - Set proper file permissions on `storage/` and `bootstrap/cache/` (writable by the web server user).

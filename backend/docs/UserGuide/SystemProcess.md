@@ -267,7 +267,7 @@ Before you open the shop — or before you start recording — confirm all of th
 - [ ] Only products the studio has a model for (**t-shirt, mug, umbrella, bag**) are marked **customizable**
 - [ ] Customizable products have **textures ticked** — assign none and they offer plain colours only
 - [ ] Products that consume materials have a **BOM**
-- [ ] A **customer test account** is registered and verified
+- [ ] A **customer test account** exists: a second Google account that has signed in once
 
 ---
 
@@ -621,19 +621,17 @@ Files download as `inventory-materials[-department]-YYYY-MM-DD` and `inventory-e
 
 ## H1. Registration — Customer
 
-**Self-registration always produces a customer account.** The email address does not decide the role.
+**There is no sign-up form: the first Google sign-in makes the account**, always a customer.
 
-1. `/register` → full name, email, contact number, password (8+ characters, twice).
-2. Choose delivery for the verification code: **SMS** or **email**.
-3. Enter the 6-digit code (**expires 10 minutes after it's sent**; Resend Code issues a new one). The account activates and lands on the shop.
+1. `/login` → **Continue with Google** → pick the Google account. The account is made from its name, email and photo, already verified.
+2. The contact number prompt: save a number and enter the 6-digit code texted to it (**expires 10 minutes after it's sent**; Resend Code issues a new one), or **Skip for now**.
+3. The account lands on the shop.
 
-**Google sign-up** creates an already-verified customer instantly — no code, no phone step.
-
-Registering again with an email that was never verified simply updates the details and sends a fresh code.
+Later sign-ins find the account by its Google email, so that email can't be changed on the Profile.
 
 ## H2. Staff and admin accounts
 
-There is no staff or admin sign-up form. These accounts are **created directly in the database** — see `database/seeders/UserSeeder.php`, which creates one of each for a fresh install. **Change those passwords before any real deployment.** Roles are not editable in the UI either; changing someone's role is a database operation.
+There is no staff or admin sign-up. An admin gives the role on `/admin/users`: **Add User** with the email of the person's Google account before they first sign in, or **Role** on an account that already signed in as a customer. The first admin on a fresh server comes from `php artisan users:create --role=admin`. The demo data's accounts (`@fablab.test`) can't be signed into.
 
 ## H3. Sign-in routing
 
@@ -641,11 +639,11 @@ After sign-in each role lands on its own page: customers on the shop, staff on `
 
 ## H4. Password reset
 
-**Forgot Password** → enter email → the system shows the masked email and phone and asks which to send the code to → enter the 6-digit code (**expires 10 minutes after it's sent**) → set the new password.
+There are no passwords, so there is nothing to reset: Google looks after the sign-in. Someone locked out of their Google account recovers it with Google.
 
 ## H5. Enabling and disabling — Admin
 
-`/admin/users` lists every account. **Disable** locks an account out of both password and Google sign-in while leaving all its orders and history intact; **Enable** restores it. You cannot disable your own account.
+`/admin/users` lists every account. **Disable** locks an account out of sign-in while leaving all its orders and history intact; **Enable** restores it. You cannot disable your own account.
 
 **Prefer disabling to deleting** — it revokes access without touching order history.
 
@@ -705,8 +703,8 @@ A single continuous run that touches every major process in dependency order. Ro
 
 ## Before you hit record
 
-- [ ] Database seeded, admin and staff accounts known, scheduler running (`composer dev`)
-- [ ] A **customer test account** registered and verified — or record H1 live and use it
+- [ ] Database seeded, your admin and staff Google accounts given their roles, scheduler running (`composer dev`)
+- [ ] A **customer test account**: a second Google account signed in once — or record H1 live and use it
 - [ ] Product images and texture swatches ready on the desktop for upload
 - [ ] Mail working, so the transaction slip actually arrives (show the inbox on camera)
 - [ ] Browser zoom at ~110% and notifications from other apps silenced
@@ -723,7 +721,7 @@ A single continuous run that touches every major process in dependency order. Ro
 | 6 | Create a texture with a price modifier | A | [A4](#a4-textures--step-4) | 3 |
 | 7 | Create a product — *show the category dropdown filling from ch. 3* | A | [A5](#a5-products--step-5) | 4 |
 | 8 | Assign suppliers + default, then textures, then the BOM | A | [A6](#a6-product-suppliers-and-the-default-supplier--step-6)–[A8](#a8-bill-of-materials--step-8) | 4 |
-| 9 | Register and verify a customer | C | [H1](#h1-registration--customer) | 3 |
+| 9 | A customer's first Google sign-in | C | [H1](#h1-registration--customer) | 3 |
 | 10 | Browse, quick view, add to cart | C | [B1](#b1-browsing) | 2 |
 | 11 | Customize in the 3D studio — *watch the price climb* | C | [B2](#b2-customizing--the-3d-studio) | 4 |
 | 12 | Checkout — *show product stock drop in the admin tab* | C | [C1](#c1-checkout--customer) | 3 |

@@ -52,9 +52,11 @@ It asks two questions:
    place, type `https://fablab.cspc.edu.ph` instead.
 2. **How should FabLab start?**
    - `1` **Empty, with your own admin account.** Choose this for real use. You
-     type the admin's name, e-mail, mobile number and password.
-   - `2` **Demo data.** Sample products and orders, plus test accounts whose
-     password is `password`. For trying it out only, never on a public site.
+     type the e-mail of the admin's Google account, their name and mobile
+     number. There are no passwords: everyone signs in with Google.
+   - `2` **Demo data.** Sample products, orders and accounts, plus your own
+     admin account as in `1`. Nobody can sign in as the sample accounts. For
+     trying it out only.
    - `3` **Nothing yet.** Choose this if you will load an existing FabLab
      database next (§11).
 
@@ -63,8 +65,9 @@ database passwords. It builds the image (5 to 10 minutes the first time),
 starts the containers, creates the tables, and prints the site address.
 
 **Check:** `./fablab.sh status` shows all three containers `Up`, with
-`fablab-app` and `fablab-db` `(healthy)`. Then open the address and sign in as
-the admin.
+`fablab-app` and `fablab-db` `(healthy)`, and the address shows the FabLab
+landing page. Signing in comes after §4 and §5: it is by Google only, and
+Google needs the site's HTTPS address.
 
 ## 4. HTTPS and the subdomain
 
@@ -91,18 +94,21 @@ SESSION_SECURE_COOKIE=true
 
 Then run `./fablab.sh restart`.
 
-## 5. E-mail, SMS and Google sign-in
+## 5. Google sign-in, e-mail and SMS
 
-Until these are set up, the site writes e-mails and text messages to its log
-instead of sending them (`./fablab.sh logs` shows them). When the FabLab team
-gives you the account details, put them in `backend/docker/.env` and run
+Everyone signs in with Google, the admin included: there are no passwords.
+**Nobody can sign in until Google sign-in is set up**, and Google only accepts
+the site's `https://` address, so do §4 first. Until e-mail and SMS are set
+up, the site writes e-mails and text messages to its log instead of sending
+them (`./fablab.sh logs` shows them). When the FabLab team gives you the
+account details, put them in `backend/docker/.env` and run
 `./fablab.sh restart`:
 
 | For | Settings | Test |
 | :--- | :--- | :--- |
+| Google sign-in | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Sign in on the login page with the admin's Google account |
 | E-mail (Gmail with an App Password) | `MAIL_MAILER=smtp`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS` | `./fablab.sh artisan smtp:test <your e-mail>` |
 | SMS (UniSMS) | `SMS_DRIVER=unisms`, `UNISMS_API_KEY`, `UNISMS_SENDER`, `UNISMS_WEBHOOK_SECRET` | `./fablab.sh artisan sms:test <your mobile number>` |
-| Google sign-in | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | The Google button on the login page |
 
 §6 has the details, including what to register on the Google Cloud and UniSMS
 side.
@@ -115,7 +121,7 @@ Run these from `backend/docker/`:
 | :--- | :--- |
 | `./fablab.sh status` | Shows the containers, their health and the site address |
 | `./fablab.sh logs` | Follows the app's log (Ctrl+C stops) |
-| `./fablab.sh create-user` | Makes an admin or staff account (the app has no screen for this) |
+| `./fablab.sh create-user` | Makes an admin or staff account from the e-mail of their Google account. Once an admin can sign in, Admin → Users does the same. |
 | `./fablab.sh backup` | Saves the database, uploads and settings to `backups/<date-time>/` |
 | `./fablab.sh restore backups/<date-time>` | Puts a backup back, replacing the current data |
 | `./fablab.sh restart` | Applies changes made to `.env` |

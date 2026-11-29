@@ -5,9 +5,9 @@ reaches Globe, Smart, TNT, Sun and DITO, and unlike the MacroDroid setup there
 is no phone to keep charged and awake — you pay per message and UniSMS sends it.
 
 This is one of four drivers behind the same `SmsService`, so nothing else in the
-application changes. Registration OTPs, the resend button, password-reset
-codes and the order updates customers ask for at checkout (*Order updates*,
-in §3) all go out through whichever driver `SMS_DRIVER` names.
+application changes. The code that confirms a phone number, its resend button,
+and the order updates customers ask for at checkout (*Order updates*, in §3)
+all go out through whichever driver `SMS_DRIVER` names.
 
 | Driver | What sends the text |
 | :--- | :--- |
@@ -113,11 +113,11 @@ FabLab's code texts follow the example UniSMS gives:
 
 ```
 Your FABLAB OTP code is 123456 for account verification. Please do not share. Expires in 10 minutes.
-Your FABLAB OTP code is 123456 for password reset. Please do not share. Expires in 10 minutes.
 ```
 
-Keep that shape if you reword them, and keep the expiry true. Both kinds of
-code really do expire ten minutes after they are sent.
+Keep that shape if you reword it, and keep the expiry true. The code really
+does expire ten minutes after it is sent. (A password-reset code existed too,
+until sign-in became Google only on 2026-11-29.)
 
 ### Order updates
 
@@ -190,9 +190,9 @@ UniSMS message.failed for +639171234567 (reference msg_84e8b93b): Subscriber unr
 | Order texts | [`app/Notifications/Channels/SmsChannel.php`](../app/Notifications/Channels/SmsChannel.php), and `toSms()` on the three order notifications beside it |
 | Tests | [`tests/Feature/SmsSendingTest.php`](../tests/Feature/SmsSendingTest.php), [`tests/Feature/UniSmsWebhookTest.php`](../tests/Feature/UniSmsWebhookTest.php), [`tests/Feature/OrderUpdateChoiceTest.php`](../tests/Feature/OrderUpdateChoiceTest.php) |
 
-`send()` never throws. Registration and password reset call it inline, so a
-gateway that is down has to return `false` and let the page finish rather than
-500 on someone signing up.
+`send()` never throws. The phone-number code is sent inline, so a gateway that
+is down has to return `false` and let the page finish rather than 500 on
+someone saving their number.
 
 ---
 
