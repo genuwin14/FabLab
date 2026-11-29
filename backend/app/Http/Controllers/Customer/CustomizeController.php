@@ -20,7 +20,12 @@ class CustomizeController extends Controller
         $initialShape = 't-shirt'; // Default
 
         if ($designId) {
-            $design = \App\Models\CustomDesign::find($designId);
+            // Only one of the customer's own designs. The number is in the
+            // address bar, so any other would open someone else's artwork;
+            // a design that isn't theirs opens like one that doesn't exist.
+            $design = \App\Models\CustomDesign::where('custom_design_id', $designId)
+                ->where('user_id', auth()->id())
+                ->first();
             if ($design) {
                 $productId = $design->product_id;
                 $initialShape = $design->recipe['base_style'] ?? 't-shirt';
