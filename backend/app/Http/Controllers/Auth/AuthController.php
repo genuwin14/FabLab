@@ -138,7 +138,7 @@ class AuthController extends Controller
             \App\Support\Notifier::staffAndAdmins(new \App\Notifications\NewCustomerRegistered($user));
         }
 
-        Auth::login($user);
+        Auth::guard('web')->login($user);
 
         // A fresh session id for the signed-in visitor, so one picked up
         // before signing in can't be used to ride along.

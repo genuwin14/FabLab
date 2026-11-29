@@ -17,6 +17,12 @@
             'staff'    => 'Staff Member',
             'customer' => 'Customer',
         ];
+        // What each role can do, said where a role is given (Add and Change Role).
+        $roleHints = [
+            'customer' => 'Shops, customizes and orders. Sees only their own orders.',
+            'staff'    => 'Production, stock and purchase orders. Cannot approve orders or manage users.',
+            'admin'    => 'Everything: approving orders, prices, reports, and this Users page.',
+        ];
     @endphp
 
     <div class="d-flex vh-100" style="background-color: #f8f9fa; overflow: hidden;">
@@ -116,6 +122,12 @@
                                         <i class="bi bi-search small"></i>
                                         <span class="small fw-bold d-none d-lg-inline">Search</span>
                                     </button>
+                                    <button type="button"
+                                        class="btn btn-primary d-flex align-items-center justify-content-center gap-2 rounded-2 px-3"
+                                        data-bs-toggle="modal" data-bs-target="#addUserModal" title="Add a staff or admin">
+                                        <i class="bi bi-person-plus small"></i>
+                                        <span class="small fw-bold d-none d-lg-inline">Add User</span>
+                                    </button>
                                 </div>
                             </form>
                         </div>
@@ -160,11 +172,20 @@
                                                         <div>
                                                             <h6 class="fw-bold text-dark mb-0">
                                                                 {{ $user->fullname }}
+                                                                @if (auth()->id() == $user->id)
+                                                                    <span class="badge rounded-pill text-bg-light border fw-semibold ms-1">You</span>
+                                                                @endif
                                                             </h6>
-                                                            <small class="text-muted">
-                                                                <i class="bi bi-geo-alt-fill me-1"
-                                                                    style="font-size: 0.7rem;"></i>{{ Str::limit($user->address ?? 'No address', 30) }}
-                                                            </small>
+                                                            @if (! \App\Support\PhoneVerification::hasVerifiedChannel($user))
+                                                                {{-- Added on this page and waiting for its owner's first
+                                                                     Google sign-in, which verifies the email. --}}
+                                                                <small class="text-muted"><i class="bi bi-hourglass-split me-1" style="font-size: 0.7rem;"></i>Not signed in yet</small>
+                                                            @else
+                                                                <small class="text-muted">
+                                                                    <i class="bi bi-geo-alt-fill me-1"
+                                                                        style="font-size: 0.7rem;"></i>{{ Str::limit($user->address ?? 'No address', 30) }}
+                                                                </small>
+                                                            @endif
                                                         </div>
                                                     </div>
                                                 </td>
@@ -182,6 +203,19 @@
                                                     {{ $user->created_at->format('M d, Y') }}
                                                 </td>
                                                 <td class="text-end pe-4">
+                                                    <div class="d-inline-flex flex-nowrap gap-2 text-nowrap">
+                                                    {{-- Nobody changes their own role (Admin\UserController::updateRole). --}}
+                                                    @if (auth()->id() != $user->id)
+                                                        <button type="button"
+                                                            class="btn btn-outline-primary btn-sm table-action-btn px-3 fw-bold shadow-sm"
+                                                            data-bs-toggle="modal" data-bs-target="#roleModal"
+                                                            data-user-name="{{ $user->fullname }}"
+                                                            data-user-email="{{ $user->email }}"
+                                                            data-current-role="{{ $user->role }}"
+                                                            data-route="{{ route('admin.users.updateRole', $user->id) }}">
+                                                            <i class="bi bi-person-gear me-1"></i>Role
+                                                        </button>
+                                                    @endif
                                                     @if($user->status === 'active')
                                                         <button type="button"
                                                             class="btn btn-outline-danger btn-sm table-action-btn px-3 fw-bold shadow-sm"
@@ -203,6 +237,7 @@
                                                             <i class="bi bi-check-circle me-1"></i>Enable
                                                         </button>
                                                     @endif
+                                                    </div>
                                                 </td>
                                             </tr>
                                         @empty
@@ -246,8 +281,114 @@
 
     <!-- Include Status Modal -->
     @include('admin.users.components.modal-status')
+    @include('admin.users.components.modal-add-user')
+    @include('admin.users.components.modal-role')
 
     <style>
+        /* ============================================
+           Add User and Change Role modals (mirror the category modals)
+           ============================================ */
+        .user-form-modal .modal-content { border-radius: 18px; }
+        .user-form-modal-header {
+            background: linear-gradient(135deg, #05111a 0%, #0e2e45 100%);
+            padding: 18px 24px;
+            position: relative;
+        }
+        .user-form-modal-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 197, 8, 0.3), transparent);
+        }
+        .user-form-eyebrow {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: rgba(255, 197, 8, 0.85);
+        }
+        .user-form-eyebrow-divider { color: rgba(255, 255, 255, 0.2); font-weight: 300; }
+        .user-form-close-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: rgba(255, 255, 255, 0.85);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            transition: all 0.2s ease;
+        }
+        .user-form-close-btn:hover {
+            background: rgba(255, 197, 8, 0.12);
+            color: #ffc508;
+            border-color: rgba(255, 197, 8, 0.3);
+        }
+        .user-form-input {
+            background-color: #f8f9fa !important;
+            border: 1px solid transparent !important;
+            border-radius: 10px !important;
+            transition: all 0.2s ease;
+            padding: 0.6rem 0.85rem;
+        }
+        .user-form-input:focus {
+            background-color: #fff !important;
+            border-color: #ffc508 !important;
+            box-shadow: 0 0 0 3px rgba(255, 197, 8, 0.12) !important;
+        }
+        /* A role to pick: the whole card is the radio's label. */
+        .user-role-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px 14px;
+            border: 1px solid #e3e7ec;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+        .user-role-option .form-check-input { flex-shrink: 0; margin-top: 0.2rem !important; }
+        .user-role-option:hover { border-color: #ffc508; }
+        .user-role-option:has(input:checked) {
+            border-color: #ffc508;
+            background-color: rgba(255, 197, 8, 0.08);
+        }
+        .user-form-modal-footer {
+            background-color: #fff;
+            padding: 16px 24px;
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        .user-form-btn-cancel {
+            background-color: #f1f4f8;
+            border: 1px solid #e9ecef;
+            color: #6c757d;
+            font-weight: 600;
+        }
+        .user-form-btn-cancel:hover {
+            background-color: #e9ecef;
+            color: #0e2e45;
+        }
+        .user-form-btn-save {
+            background-color: #0e2e45;
+            border: 1px solid #0e2e45;
+            color: #fff;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        .user-form-btn-save:hover {
+            background-color: #ffc508;
+            border-color: #ffc508;
+            color: #0e2e45;
+        }
+
         /* ============================================
            User Status Modal Theme (mirrors product delete)
            ============================================ */

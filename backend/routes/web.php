@@ -161,6 +161,10 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::put('/admin/profile', [\App\Http\Controllers\Admin\ProfileController::class, 'update'])->name('admin.profile.update');
     // Admin Routes/Users
     Route::get('/admin/users', [\App\Http\Controllers\Admin\UserController::class, 'index'])->name('admin.users.index');
+    // Roles are given here: an account added ahead of its first Google
+    // sign-in, or an existing one moved to another role.
+    Route::post('/admin/users', [\App\Http\Controllers\Admin\UserController::class, 'store'])->name('admin.users.store');
+    Route::post('/admin/users/{id}/role', [\App\Http\Controllers\Admin\UserController::class, 'updateRole'])->name('admin.users.updateRole');
     Route::post('/admin/users/{id}/status', [\App\Http\Controllers\Admin\UserController::class, 'updateStatus'])->name('admin.users.updateStatus');
     // Admin Routes/Customization Pricing (what the 3D customizer charges per element)
     Route::get('/admin/customization-pricing', [\App\Http\Controllers\Admin\CustomizationPricingController::class, 'index'])->name('admin.customization-pricing.index');
