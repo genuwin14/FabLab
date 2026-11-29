@@ -263,7 +263,7 @@ setup_data() {
         if interactive; then
             printf '\n%s\n' "${BOLD}The database is empty. How should FabLab start?${RESET}"
             printf '  1) Empty, with your own admin account (for real use)\n'
-            printf '  2) Demo data: sample products and orders, and test accounts whose password is "password"\n'
+            printf '  2) Demo data: sample products, orders and accounts, plus your own admin account\n'
             printf '  3) Nothing yet: I will import a database next (./fablab.sh import-db)\n'
             while :; do
                 read -r -p "Choose 1, 2 or 3: " choice
@@ -287,9 +287,17 @@ setup_data() {
         demo)
             say "Loading the demo data"
             compose exec -T fablab-app php artisan db:seed --force --no-ansi
-            warn "The demo accounts admin@gmail.com, staff@gmail.com and customer@gmail.com"
-            note "all have the password \"password\", and made-up phone numbers. Change them"
-            note "(Profile page) or disable them before anyone else can reach the site."
+            # Sign-in is by Google only, and the demo accounts (@fablab.test)
+            # have addresses no Google account can have, so nobody can sign
+            # in as them. Looking around needs an admin of your own.
+            note "The demo accounts admin@fablab.test, staff@fablab.test and customer@fablab.test"
+            note "only own the sample data: nobody can sign in as them."
+            if interactive; then
+                say "Create your admin account (the email of your Google account)"
+                compose exec fablab-app php artisan users:create --role=admin
+            else
+                note "Next: ./fablab.sh create-user --role=admin, with the email of your Google account."
+            fi
             ;;
         none)
             note "No data loaded. Next: ./fablab.sh import-db <file>, or ./fablab.sh create-user"
@@ -315,7 +323,8 @@ summary() {
     note "Settings:  $ENV_FILE"
     printf '\n'
     note "Still to do (docs/DockerDeployment.md walks through each):"
-    note " - e-mail, SMS and Google sign-in settings in docker/.env, then ./fablab.sh restart"
+    note " - Google sign-in settings in docker/.env (nobody can sign in without them),"
+    note "   plus e-mail and SMS, then ./fablab.sh restart"
     note " - HTTPS in front of the site, then SESSION_SECURE_COOKIE=true"
     note " - a nightly ./fablab.sh backup"
 }
@@ -522,7 +531,7 @@ Day to day
   update                  Back up, rebuild from the code in this folder, restart
 
 Accounts and maintenance
-  create-user             Make an admin or staff account
+  create-user             Make an admin or staff account (by Google email)
   artisan <command...>    Run a php artisan command inside fablab-app
   shell                   Open a shell inside fablab-app
 

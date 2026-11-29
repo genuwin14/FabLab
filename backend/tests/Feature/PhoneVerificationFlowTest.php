@@ -11,13 +11,12 @@ use Tests\TestCase;
 /**
  * The panel: "Add phone number verification."
  *
- * Sign-up texted a code, but the code could be skipped by typing a page's
- * address, a number changed later was never checked, and signing up again
- * with an existing email took over any account whose phone wasn't verified
- * (email sign-ups, Google ones, staff made with users:create). Now every page
- * needs a verified phone or email, a new number must prove it gets texts
- * before it replaces a verified one, and only an unfinished customer sign-up
- * can be signed up for again.
+ * The code could once be skipped by typing a page's address, and a number
+ * changed later was never checked. Now every page needs a verified phone or
+ * email, and a new number must prove it gets texts before it replaces a
+ * verified one. Sign-in is by Google only, which confirms the email, so the
+ * gate matters for accounts from before that; the number checks matter to
+ * everyone.
  */
 class PhoneVerificationFlowTest extends TestCase
 {
@@ -37,43 +36,6 @@ class PhoneVerificationFlowTest extends TestCase
                 return true;
             });
         });
-    }
-
-    // ------------------------------------------------------ signing up again
-
-    public function test_signing_up_with_a_verified_accounts_email_is_refused(): void
-    {
-        $owner = $this->customer(['email_verified_at' => now(), 'phone_verified' => false]);
-
-        $this->post('/register', $this->registration())->assertSessionHasErrors('email');
-
-        $this->assertGuest();
-        $this->assertTrue(password_verify('owners-password', $owner->refresh()->password), 'The owner keeps their password.');
-    }
-
-    public function test_signing_up_with_a_staff_email_is_refused(): void
-    {
-        // What users:create makes without a phone: email verified, phone not.
-        $staff = User::create([
-            'fullname' => 'Staff', 'email' => 'taken@example.test', 'password' => 'owners-password',
-            'role' => 'staff', 'contact_number' => '', 'phone_verified' => false, 'email_verified_at' => now(),
-        ]);
-
-        $this->post('/register', $this->registration())->assertSessionHasErrors('email');
-
-        $this->assertGuest();
-        $this->assertSame('staff', $staff->refresh()->role);
-        $this->assertTrue(password_verify('owners-password', $staff->password));
-    }
-
-    public function test_an_unfinished_sign_up_can_be_tried_again(): void
-    {
-        $this->customer(['phone_verified' => false]);
-
-        $this->post('/register', $this->registration())->assertRedirect(route('verify.code'));
-
-        $this->assertAuthenticated();
-        $this->assertSame('Retried Name', User::where('email', 'taken@example.test')->value('fullname'));
     }
 
     // ------------------------------------------------------------ the gate
@@ -103,8 +65,11 @@ class PhoneVerificationFlowTest extends TestCase
 
     public function test_a_texted_code_confirms_the_phone_whatever_the_form_says(): void
     {
-        $this->post('/register', $this->registration(['verification_mode' => 'sms']))->assertRedirect(route('verify.code'));
-        $user = User::where('email', 'taken@example.test')->sole();
+        $user = $this->customer(['phone_verified' => false]);
+        Sanctum::actingAs($user);
+
+        $this->post(route('verify.code.resend'), ['verification_mode' => 'sms'])->assertRedirect(route('verify.code'));
+        $user->refresh();
 
         $this->post('/verify-code', ['otp' => $user->phone_verification_code, 'verification_mode' => 'email'])
             ->assertRedirect(route('customer.shop'));
@@ -200,21 +165,13 @@ class PhoneVerificationFlowTest extends TestCase
     private function customer(array $overrides = []): User
     {
         return User::create($overrides + [
-            'fullname' => 'Owner', 'email' => 'taken@example.test', 'password' => 'owners-password',
+            'fullname' => 'Owner', 'email' => 'taken@example.test', 'password' => null,
             'role' => 'customer', 'contact_number' => '09123456789',
         ]);
     }
 
-    private function registration(array $overrides = []): array
-    {
-        return $overrides + [
-            'name' => 'Retried Name', 'email' => 'taken@example.test', 'phone' => '09171112222',
-            'password' => 'new-password', 'password_confirmation' => 'new-password', 'verification_mode' => 'sms',
-        ];
-    }
-
     private function profile(array $overrides = []): array
     {
-        return $overrides + ['fullname' => 'Owner', 'email' => auth()->user()->email];
+        return $overrides + ['fullname' => 'Owner'];
     }
 }

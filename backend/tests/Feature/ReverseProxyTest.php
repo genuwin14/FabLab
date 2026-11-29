@@ -27,19 +27,21 @@ class ReverseProxyTest extends TestCase
     {
         config(['trustedproxy.proxies' => '10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,127.0.0.1']);
 
+        // The page's one link that matters: the Google button.
         $this->loginPageVia('172.18.0.1')
             ->assertOk()
-            ->assertSee('action="https://fablab.cspc.edu.ph/login"', false);
+            ->assertSee('href="https://fablab.cspc.edu.ph/login/google"', false);
     }
 
     public function test_headers_from_an_untrusted_address_are_ignored(): void
     {
         config(['trustedproxy.proxies' => '10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,127.0.0.1']);
 
-        $this->loginPageVia('203.0.113.9')
+        $page = $this->loginPageVia('203.0.113.9')
             ->assertOk()
-            ->assertDontSee('fablab.cspc.edu.ph')
-            ->assertSee('action="http://', false);
+            ->assertDontSee('fablab.cspc.edu.ph');
+
+        $this->assertMatchesRegularExpression('#href="http://[^"]+/login/google"#', $page->getContent());
     }
 
     public function test_no_proxy_is_trusted_unless_one_is_configured(): void

@@ -69,11 +69,13 @@
                                     </div>
                                 </div>
                                 <div class="col-md-6">
+                                    {{-- Sign-in finds the account by its Google email, so it is
+                                         shown but can't be changed (no name: never submitted). --}}
                                     <div class="form-floating profile-field">
-                                        <input type="email" name="email" class="form-control"
+                                        <input type="email" class="form-control"
                                             id="floatingEmail" placeholder="name@example.com"
-                                            value="{{ auth()->user()->email ?? '' }}" required>
-                                        <label for="floatingEmail">Email Address</label>
+                                            value="{{ auth()->user()->email ?? '' }}" disabled>
+                                        <label for="floatingEmail">Email Address (Google)</label>
                                     </div>
                                 </div>
                                 <div class="col-md-6">
@@ -86,59 +88,7 @@
                                 </div>
                             </div>
 
-                            <h6 class="profile-section-title">
-                                <i class="bi bi-shield-lock me-2"></i>Security
-                            </h6>
-
-                            <div class="row g-3">
-                                @if(empty(auth()->user()->password))
-                                    <div class="col-12" id="adminPasswordSetupContainer">
-                                        <button type="button" class="btn profile-btn-outline w-100 fw-semibold"
-                                            onclick="toggleAdminPasswordFields()">
-                                            <i class="bi bi-shield-lock me-2"></i>Set Account Password
-                                        </button>
-                                        <div class="text-muted small mt-2 text-center">
-                                            <i class="bi bi-info-circle me-1"></i>No password set. Add one to enable email login.
-                                        </div>
-                                    </div>
-
-                                    <div class="d-none w-100 row g-3" id="adminPasswordFields">
-                                        <div class="col-md-6">
-                                            <div class="form-floating profile-field">
-                                                <input type="password" name="password" class="form-control"
-                                                    id="floatingPass" placeholder="New Password">
-                                                <label for="floatingPass">New Password</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <div class="form-floating profile-field">
-                                                <input type="password" name="password_confirmation" class="form-control"
-                                                    id="floatingConfirm" placeholder="Confirm Password">
-                                                <label for="floatingConfirm">Confirm Password</label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                @else
-                                    <div class="col-12">
-                                        <div class="profile-secured-card">
-                                            <div class="d-flex align-items-center gap-3">
-                                                <div class="profile-secured-icon">
-                                                    <i class="bi bi-shield-fill-check"></i>
-                                                </div>
-                                                <div class="flex-grow-1">
-                                                    <p class="fw-bold mb-1 text-dark">Password Secured</p>
-                                                    <p class="small mb-0 text-muted">
-                                                        To change your password, use
-                                                        <a href="{{ route('password.request') }}" target="_blank"
-                                                           class="profile-link">Forgot Password</a>
-                                                        on the login page.
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                @endif
-                            </div>
+                            @include('shared.google-sign-in-card')
                         </div>
                     </div>
 
@@ -392,13 +342,5 @@
     var profileModal = document.getElementById('profileModal');
     if (profileModal) {
         document.body.appendChild(profileModal);
-    }
-
-    function toggleAdminPasswordFields() {
-        var container = document.getElementById('adminPasswordFields');
-        if (container) {
-            container.classList.toggle('d-none');
-            container.classList.toggle('d-flex');
-        }
     }
 </script>

@@ -6,128 +6,29 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\ValidationException;
+use Laravel\Socialite\Facades\Socialite;
 
-use Illuminate\Support\Facades\Storage;
-
+/**
+ * Signing in and out.
+ *
+ * What it is for: FabLab signs everyone in with Google, and only with Google.
+ * There is no sign-up form and no password; ICTU asked for it on 2026-11-29.
+ *
+ * How it works: the login page's one button sends the visitor to Google
+ * (redirectToGoogle). Google sends them back to handleGoogleCallback with
+ * their name, photo and confirmed email. The account is found by that email.
+ * If there is none, a customer account is made on the spot. Staff and admin
+ * accounts are customers given a role on the Users page, or accounts that
+ * `php artisan users:create` made before their owner's first sign-in.
+ *
+ * Because the email is what ties a person to their account, the profile
+ * pages show it but never change it.
+ */
 class AuthController extends Controller
 {
     public function showLoginForm()
     {
         return view('auth.login');
-    }
-
-    public function showRegisterForm()
-    {
-        return view('auth.register');
-    }
-
-    public function login(Request $request)
-    {
-        $credentials = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required'],
-        ]);
-
-        if (Auth::attempt($credentials)) {
-            // Check if user is active
-            if (Auth::user()->status === 'disabled') {
-                Auth::logout();
-                throw ValidationException::withMessages([
-                    'email' => 'Your account has been disabled. Please contact support.',
-                ]);
-            }
-
-            $request->session()->regenerate();
-
-            return $this->authenticated($request, Auth::user());
-        }
-
-        throw ValidationException::withMessages([
-            'email' => __('auth.failed'),
-        ]);
-    }
-
-    public function register(Request $request, \App\Services\SmsService $smsService)
-    {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255'],
-            'phone' => ['required', 'string', 'max:20'],
-            'password' => ['required', 'confirmed', 'min:8'],
-            'verification_mode' => ['required', 'in:sms,email'],
-        ]);
-
-        $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
-
-        $existingUser = User::where('email', $validated['email'])->first();
-
-        if ($existingUser) {
-            // Only a customer account that never verified anything can be
-            // signed up for again: someone retrying a registration they never
-            // finished. Any account verified on either channel (an email
-            // sign-up, a Google one, staff made with users:create) and any
-            // staff or admin account is taken. Going on would overwrite its
-            // password and sign a stranger in as its owner.
-            if (\App\Support\PhoneVerification::hasVerifiedChannel($existingUser) || $existingUser->role !== 'customer') {
-                throw ValidationException::withMessages([
-                    'email' => ['The email has already been taken.'],
-                ]);
-            }
-
-            // Email exists but unverified -> Update details and resend OTP
-            $user = $existingUser;
-            $user->update([
-                'fullname' => $validated['name'],
-                'contact_number' => $validated['phone'],
-                'password' => Hash::make($validated['password']),
-                'phone_verification_code' => $otp,
-                // Keep phone_verified as false
-            ]);
-        } else {
-            // New User
-            $user = User::create([
-                'fullname' => $validated['name'],
-                'email' => $validated['email'],
-                'contact_number' => $validated['phone'],
-                'password' => Hash::make($validated['password']),
-                'role' => 'customer',
-                'phone_verification_code' => $otp,
-                'phone_verified' => false,
-            ]);
-
-            \App\Support\Notifier::staffAndAdmins(new \App\Notifications\NewCustomerRegistered($user));
-        }
-
-        Auth::login($user);
-
-        // UniSMS fails a code text that doesn't name the brand, the code, its
-        // purpose and when it expires, so the code really does expire: the
-        // same ten-minute window as a password reset, checked in OtpController.
-        // The channel is recorded here rather than trusted from the code form
-        // later (see PhoneVerification), so the code proves what it went to.
-        session([
-            'phone_verification_expires' => now()->addMinutes(10),
-            'verification_channel' => $validated['verification_mode'],
-        ]);
-        session()->forget('pending_contact_number');
-
-        $message = "Your FABLAB OTP code is {$otp} for account verification. Please do not share. Expires in 10 minutes.";
-
-        if ($validated['verification_mode'] === 'email') {
-            // Send via Email
-            \Illuminate\Support\Facades\Mail::raw($message, function ($mail) use ($user) {
-                $mail->to($user->email)
-                    ->subject('FABLAB Account Verification');
-            });
-        } else {
-            // Send via SMS
-            $smsService->send($validated['phone'], $message);
-        }
-
-        // Redirect to OTP verification page
-        return redirect()->route('verify.code')->with('verification_mode', $validated['verification_mode']);
     }
 
     public function logout(Request $request)
@@ -175,63 +76,56 @@ class AuthController extends Controller
             ->with('success', 'Number saved. Enter the code we texted to verify it, or skip for now.');
     }
 
-    /**
-     * Where a successful sign-in lands.
-     *
-     * An account that has verified neither channel gets the verification modal
-     * over the login page instead of a dashboard. It stays signed in, because
-     * the verification request that follows needs the session.
-     */
-    protected function authenticated(Request $request, $user)
-    {
-        if (! $user->phone_verified && ! $user->email_verified_at) {
-            return view('auth.login', ['showVerificationModal' => true]);
-        }
-
-        return redirect()->intended(route($user->homeRoute()));
-    }
-
     public function redirectToGoogle()
     {
-        return \Laravel\Socialite\Facades\Socialite::driver('google')->redirect();
+        return Socialite::driver('google')->redirect();
     }
 
-    public function handleGoogleCallback()
+    /**
+     * Where Google sends the visitor back: sign them in, making a customer
+     * account the first time.
+     */
+    public function handleGoogleCallback(Request $request)
     {
         try {
-            $googleUser = \Laravel\Socialite\Facades\Socialite::driver('google')->user();
+            $googleUser = Socialite::driver('google')->user();
         } catch (\Exception $e) {
             return redirect()->route('login')->with('error', 'Google authentication failed.');
         }
 
-        $existingUser = User::where('email', $googleUser->getEmail())->first();
+        // The account is matched on its email, so the email has to be one
+        // Google has confirmed belongs to whoever is signing in. Without
+        // that check, anyone could open someone else's account by putting
+        // its address on a Google account.
+        $email = (string) $googleUser->getEmail();
+        $confirmed = filter_var($googleUser->getRaw()['email_verified'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
-        if ($existingUser) {
-            // Check if user is active
-            if ($existingUser->status === 'disabled') {
-                return redirect()->route('login')->with('error', 'Your account has been disabled. Please contact support.');
+        if ($email === '' || ! $confirmed) {
+            return redirect()->route('login')->with('error', 'Google has not confirmed the email address on that account, so it cannot be used to sign in.');
+        }
+
+        $user = User::where('email', $email)->first();
+
+        if ($user && $user->status === 'disabled') {
+            return redirect()->route('login')->with('error', 'Your account has been disabled. Please contact support.');
+        }
+
+        if ($user) {
+            // Google has just proven the email. That also completes an
+            // account an admin made for someone who had not signed in yet.
+            if ($user->email_verified_at === null) {
+                $user->email_verified_at = now();
             }
 
-            // Login existing user
-            Auth::login($existingUser);
-
-            // If no photo, use Google Avatar URL
-            if (!$existingUser->photo && $googleUser->getAvatar()) {
-                $existingUser->photo = $googleUser->getAvatar();
-                $existingUser->save();
+            if (! $user->photo && $googleUser->getAvatar()) {
+                $user->photo = $googleUser->getAvatar();
             }
 
-            // Still no way to reach them about an order — ask again (skippable).
-            if ($existingUser->role === 'customer' && blank($existingUser->contact_number)) {
-                return redirect()->route('profile.complete');
-            }
-
-            return $this->authenticated(request(), $existingUser);
+            $user->save();
         } else {
-            // Create new user
             $user = User::create([
-                'fullname' => $googleUser->getName(),
-                'email' => $googleUser->getEmail(),
+                'fullname' => $googleUser->getName() ?: $email,
+                'email' => $email,
                 'password' => null,
                 'role' => 'customer',
                 'email_verified_at' => now(),
@@ -242,160 +136,20 @@ class AuthController extends Controller
             ]);
 
             \App\Support\Notifier::staffAndAdmins(new \App\Notifications\NewCustomerRegistered($user));
+        }
 
-            Auth::login($user);
+        Auth::login($user);
 
-            // Google gives us a verified email but never a phone number.
+        // A fresh session id for the signed-in visitor, so one picked up
+        // before signing in can't be used to ride along.
+        $request->session()->regenerate();
+
+        // Google never gives a phone number, and a customer without one
+        // can't be texted about an order, so ask for one (skippable).
+        if ($user->role === 'customer' && blank($user->contact_number)) {
             return redirect()->route('profile.complete');
         }
-    }
 
-    // Forgot Password Methods
-
-    public function showForgotPasswordForm()
-    {
-        return view('auth.forgot-password');
-    }
-
-    public function checkUserForReset(Request $request)
-    {
-        $request->validate(['email' => 'required|email']);
-
-        $user = User::where('email', $request->email)->first();
-
-        if (!$user) {
-            throw ValidationException::withMessages([
-                'email' => ['We could not find an account with that email address.'],
-            ]);
-        }
-
-        // Mask Email
-        $emailParts = explode('@', $user->email);
-        $maskedEmail = substr($emailParts[0], 0, 2) . '***' . substr($emailParts[0], -1) . '@' . $emailParts[1];
-
-        // Mask Phone
-        $maskedPhone = 'Not available';
-        if ($user->contact_number) {
-            $maskedPhone = substr($user->contact_number, 0, 4) . '****' . substr($user->contact_number, -3);
-        }
-
-        return view('auth.forgot-password', [
-            'showMethodSelection' => true,
-            'email' => $user->email,
-            'maskedEmail' => $maskedEmail,
-            'maskedPhone' => $maskedPhone,
-        ]);
-    }
-
-    public function sendResetCode(Request $request, \App\Services\SmsService $smsService)
-    {
-        $request->validate([
-            'email' => 'required|email|exists:users,email',
-            'verification_mode' => 'required|in:sms,email',
-        ]);
-
-        $user = User::where('email', $request->email)->first();
-        $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
-
-        // The code lives in the session rather than a password_resets row —
-        // it's single-device by design and expires with the window below.
-        session([
-            'password_reset_otp' => $otp,
-            'password_reset_email' => $user->email,
-            'password_reset_expires' => now()->addMinutes(10),
-            'password_reset_mode' => $request->verification_mode,
-        ]);
-
-        // Worded the way UniSMS insists on for a code text; see register().
-        $message = "Your FABLAB OTP code is {$otp} for password reset. Please do not share. Expires in 10 minutes.";
-
-        if ($request->verification_mode === 'email') {
-            \Illuminate\Support\Facades\Mail::raw($message, function ($mail) use ($user) {
-                $mail->to($user->email)
-                    ->subject('FABLAB Password Reset Code');
-            });
-        } else {
-            if (!$user->contact_number) {
-                return back()->withErrors(['email' => 'User does not have a phone number linked.']);
-            }
-            $smsService->send($user->contact_number, $message);
-        }
-
-        return redirect()->route('password.verify.show');
-    }
-
-    public function showResetVerificationForm()
-    {
-        if (!session('password_reset_email')) {
-            return redirect()->route('password.request');
-        }
-
-        // Say where the code actually went. A texted code shows the phone's last
-        // four digits, as the sign-up code page does, not the email address.
-        $phoneEnding = null;
-        if (session('password_reset_mode') === 'sms') {
-            $phoneEnding = substr((string) User::where('email', session('password_reset_email'))->value('contact_number'), -4);
-        }
-
-        return view('auth.verify-reset-code', ['phoneEnding' => $phoneEnding]);
-    }
-    public function verifyResetCode(Request $request)
-    {
-        $request->validate([
-            'otp' => 'required|string|size:6',
-        ]);
-
-        $sessionOtp = session('password_reset_otp');
-        $sessionEmail = session('password_reset_email');
-        $expires = session('password_reset_expires');
-
-        if (!$sessionOtp || !$sessionEmail || now()->greaterThan($expires)) {
-            return redirect()->route('password.request')->withErrors(['email' => 'Session expired. Please try again.']);
-        }
-
-        if ($request->otp !== $sessionOtp) {
-            return back()->withErrors(['otp' => 'Invalid OTP code.']);
-        }
-
-        // The code checks out. Hold a one-time token so the reset form knows
-        // this email has been proven, and send them there.
-        session([
-            'password_reset_token' => \Illuminate\Support\Str::random(60),
-            'password_reset_verified_email' => $sessionEmail,
-        ]);
-
-        return redirect()->route('password.reset.form');
-    }
-    public function showResetPasswordForm()
-    {
-        if (!session('password_reset_token')) {
-            return redirect()->route('password.request');
-        }
-        return view('auth.reset-password');
-    }
-
-    public function resetPassword(Request $request)
-    {
-        $request->validate([
-            'password' => 'required|confirmed|min:8',
-        ]);
-
-        $token = session('password_reset_token');
-        $email = session('password_reset_verified_email');
-
-        if (!$token || !$email) {
-            return redirect()->route('login')->withErrors(['email' => 'Invalid session. Please try again.']);
-        }
-
-        $user = User::where('email', $email)->first();
-        if ($user) {
-            $user->password = Hash::make($request->password);
-            $user->save();
-        }
-
-        // Clear session
-        session()->forget(['password_reset_otp', 'password_reset_email', 'password_reset_expires', 'password_reset_mode', 'password_reset_token', 'password_reset_verified_email']);
-
-        return redirect()->route('login')->with('status', 'Password has been reset successfully. Please login.');
+        return redirect()->intended(route($user->homeRoute()));
     }
 }

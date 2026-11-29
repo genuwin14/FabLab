@@ -4,20 +4,22 @@ namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 
 class ProfileController extends Controller
 {
+    /**
+     * Save the profile pop-up. The email is not on the form: sign-in finds
+     * the account by its Google email, so changing it would lock the owner
+     * out (see Auth\AuthController). There is no password either.
+     */
     public function update(Request $request)
     {
         $user = auth()->user();
 
         $validated = $request->validate([
             'fullname' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . $user->id,
             'contact_number' => 'nullable|string|max:20',
-            'password' => 'nullable|min:8|confirmed',
             'degree' => 'nullable|string|max:100',
             'year' => 'nullable|string|max:10',
             'section' => 'nullable|string|max:10',
@@ -27,7 +29,6 @@ class ProfileController extends Controller
         ]);
 
         $user->fullname = $validated['fullname'];
-        $user->email = $validated['email'];
         $user->address = $validated['address'] ?? $user->address;
 
         // A new number has to prove it receives texts. One replacing a
@@ -48,10 +49,6 @@ class ProfileController extends Controller
         $user->year = $validated['year'] ?? $user->year;
         $user->section = $validated['section'] ?? $user->section;
         $user->gender = $validated['gender'] ?? $user->gender;
-
-        if ($request->filled('password')) {
-            $user->password = Hash::make($validated['password']);
-        }
 
         if ($request->hasFile('photo')) {
             if ($user->photo) {

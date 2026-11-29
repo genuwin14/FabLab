@@ -7,34 +7,31 @@ use App\Http\Controllers\Auth\AuthController;
 
 Route::get('/', [LandingController::class, 'index'])->name('landing');
 
-// Login Routes
+/*
+|--------------------------------------------------------------------------
+| Signing in: Google only
+|
+| ICTU asked for sign-in straight through a Google account, with no sign-up
+| form and no email and password (2026-11-29). The first Google sign-in
+| makes a customer account; an admin gives staff and admin roles on the
+| Users page. See App\Http\Controllers\Auth\AuthController.
+|--------------------------------------------------------------------------
+*/
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
-Route::post('/login', [AuthController::class, 'login']);
-
-// Register Routes
-Route::get('/register', [AuthController::class, 'showRegisterForm'])->name('register');
-Route::post('/register', [AuthController::class, 'register']);
-
-// Logout Routes
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-// Socialite Routes
 Route::get('/login/google', [AuthController::class, 'redirectToGoogle'])->name('auth.google');
 Route::get('/login/google/callback', [AuthController::class, 'handleGoogleCallback']);
 // The deployment guides, docker/.env.example and fablab.sh give Google this
 // address instead, so it must reach the same handler.
 Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallback']);
 
-// Forgot Password Routes
-Route::get('/forgot-password', [AuthController::class, 'showForgotPasswordForm'])->name('password.request');
-Route::post('/forgot-password', [AuthController::class, 'checkUserForReset'])->name('password.email.check');
-Route::post('/forgot-password/send', [AuthController::class, 'sendResetCode'])->name('password.code.send');
-Route::get('/forgot-password/verify', [AuthController::class, 'showResetVerificationForm'])->name('password.verify.show');
-Route::post('/forgot-password/verify', [AuthController::class, 'verifyResetCode'])->name('password.verify.submit');
-
-// Reset Password Routes
-Route::get('/reset-password', [AuthController::class, 'showResetPasswordForm'])->name('password.reset.form');
-Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update');
+// The old sign-up and password-reset pages, reached from a bookmark or an
+// old email, land on the sign-in page instead of a 404.
+Route::redirect('/register', '/login');
+Route::redirect('/forgot-password', '/login');
+Route::redirect('/forgot-password/verify', '/login');
+Route::redirect('/reset-password', '/login');
 
 // Protected Routes (Sanctum)
 Route::middleware(['auth:sanctum'])->group(function () {

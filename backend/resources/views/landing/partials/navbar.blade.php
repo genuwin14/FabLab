@@ -23,11 +23,11 @@
                     <a class="nav-link text-white text-opacity-75 hover-text-white px-3" href="#contact">Contact</a>
                 </li>
             </ul>
+            {{-- One button: signing in with Google also makes the account the
+                 first time, so there is no separate sign-up. --}}
             <div class="d-flex gap-2 mt-3 mt-lg-0 nav-actions">
-                <a href="{{ route('login') }}" class="btn btn-sm btn-link text-white text-decoration-none fw-medium">Log
+                <a href="{{ route('login') }}" class="btn btn-sm btn-accent rounded-pill px-4 fw-bold">Sign
                     in</a>
-                <a href="{{ route('register') }}" class="btn btn-sm btn-accent rounded-pill px-4 fw-bold">Get
-                    Started</a>
             </div>
         </div>
     </div>

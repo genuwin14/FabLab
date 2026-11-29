@@ -129,7 +129,9 @@ foreach ($spec in $specs) {
 
 Write-Host ''
 Write-Host "  Open http://localhost:$Port" -ForegroundColor White
-Write-Host '  Log in with a seeded account, e.g. admin@gmail.com / password' -ForegroundColor DarkGray
+Write-Host '  Sign in with Google, on the host GOOGLE_REDIRECT_URI names (localhost and 127.0.0.1 differ).' -ForegroundColor DarkGray
+Write-Host '  To make your Google account an admin:' -ForegroundColor DarkGray
+Write-Host '    php artisan users:create --role=admin --email=<your Google email>' -ForegroundColor DarkGray
 Write-Host '  Ctrl+C stops all three.' -ForegroundColor DarkGray
 Write-Host ''
 

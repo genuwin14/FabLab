@@ -24,12 +24,13 @@ class OtpVerificationTest extends TestCase
     /** The account-verification wording UniSMS delivers; group 1 is the code. */
     private const TEXT = '/^Your FABLAB OTP code is (\d{6}) for account verification\. Please do not share\. Expires in 10 minutes\.$/';
 
+    /** An account from before Google-only sign-in that never finished its code. */
     private function unverified(): User
     {
         return User::create([
             'fullname' => 'New Customer',
             'email' => 'new@example.test',
-            'password' => 'password',
+            'password' => null,
             'role' => 'customer',
             'contact_number' => '09123456789',
             'phone_verified' => false,
@@ -125,19 +126,25 @@ class OtpVerificationTest extends TestCase
         $this->assertFalse((bool) $user->refresh()->phone_verified);
     }
 
-    public function test_registering_by_sms_texts_a_code_unisms_will_deliver(): void
+    /** The number a Google customer gives after their first sign-in. */
+    public function test_giving_a_number_texts_a_code_unisms_will_deliver(): void
     {
         $sent = [];
         $this->catchTexts($sent);
 
-        $this->post('/register', [
-            'name' => 'New Customer',
+        $user = User::create([
+            'fullname' => 'New Customer',
             'email' => 'fresh@example.test',
-            'phone' => '09171234567',
-            'password' => 'password123',
-            'password_confirmation' => 'password123',
-            'verification_mode' => 'sms',
-        ])->assertRedirect(route('verify.code'));
+            'password' => null,
+            'role' => 'customer',
+            'contact_number' => '',
+            'phone_verified' => false,
+            'email_verified_at' => now(),
+        ]);
+        Sanctum::actingAs($user);
+
+        $this->post('/complete-profile', ['contact_number' => '09171234567'])
+            ->assertRedirect(route('verify.code'));
 
         $this->assertCount(1, $sent);
         [$to, $message] = $sent[0];
@@ -146,7 +153,7 @@ class OtpVerificationTest extends TestCase
 
         // The code in the text is the one on the account, and its clock has started.
         preg_match(self::TEXT, $message, $match);
-        $this->assertSame($match[1], User::where('email', 'fresh@example.test')->value('phone_verification_code'));
+        $this->assertSame($match[1], $user->refresh()->phone_verification_code);
         $this->assertTrue(now()->addMinutes(9)->lessThan(session('phone_verification_expires')));
         $this->assertTrue(now()->addMinutes(10)->greaterThanOrEqualTo(session('phone_verification_expires')));
     }
@@ -173,23 +180,5 @@ class OtpVerificationTest extends TestCase
 
         $this->assertTrue((bool) $user->refresh()->phone_verified);
         $this->assertNull(session('phone_verification_expires'));
-    }
-
-    /**
-     * Access is granted on either channel, so an account verified by email and
-     * carrying an unconfirmed phone number must still be able to sign in.
-     */
-    public function test_an_email_verified_account_can_sign_in(): void
-    {
-        // The state the email path leaves behind: email confirmed, phone not.
-        $user = $this->unverified();
-        $user->email_verified_at = now();
-        $user->phone_verification_code = null;
-        $user->save();
-
-        $this->post('/login', ['email' => 'new@example.test', 'password' => 'password'])
-            ->assertRedirect(route('customer.shop'));
-
-        $this->assertAuthenticatedAs($user);
     }
 }

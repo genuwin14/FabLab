@@ -138,8 +138,6 @@
                                                 Contact</th>
                                             <th class="py-3 text-primary small text-uppercase fw-bold border-0">
                                                 Joined</th>
-                                            <th class="py-3 text-primary small text-uppercase fw-bold border-0">
-                                                Password</th>
                                             <th
                                                 class="text-end pe-4 py-3 text-primary small text-uppercase fw-bold border-0">
                                                 Action</th>
@@ -183,19 +181,6 @@
                                                 <td class="text-muted small">
                                                     {{ $user->created_at->format('M d, Y') }}
                                                 </td>
-                                                <td>
-                                                    @if($user->password)
-                                                        <span class="d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill small fw-semibold"
-                                                            style="background-color: rgba(25,135,84,0.12); color: #198754;">
-                                                            <i class="bi bi-shield-check" style="font-size: 0.7rem;"></i>Verified
-                                                        </span>
-                                                    @else
-                                                        <span class="d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill small fw-semibold"
-                                                            style="background-color: rgba(108,117,125,0.15); color: #5a6268;">
-                                                            <i class="bi bi-shield-exclamation" style="font-size: 0.7rem;"></i>Not Set
-                                                        </span>
-                                                    @endif
-                                                </td>
                                                 <td class="text-end pe-4">
                                                     @if($user->status === 'active')
                                                         <button type="button"
@@ -222,7 +207,7 @@
                                             </tr>
                                         @empty
                                             <tr>
-                                                <td colspan="7" class="text-center py-5 text-muted">
+                                                <td colspan="6" class="text-center py-5 text-muted">
                                                     <i class="bi bi-people display-6 d-block mb-3 opacity-50"></i>
                                                     No users found.
                                                 </td>
