@@ -108,7 +108,7 @@
             <div class="col-lg-4">
                 <h6 class="fw-bold mb-4 text-white uppercase tracking-wider small">Order Online</h6>
                 <p class="text-white-50 small mb-3">Pick a product, design it in 3D, and follow your order until it's
-                    ready to collect at the FabLab.</p>
+                    ready for pickup or delivery.</p>
                 @auth
                     <a href="{{ route(auth()->user()->homeRoute()) }}" class="btn btn-accent fw-bold rounded-pill px-4">
                         {{ auth()->user()->role === 'customer' ? 'Go to Shop' : 'Go to Dashboard' }}

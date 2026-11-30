@@ -124,11 +124,12 @@
                     <div class="icon-wrapper-about">
                         <i class="bi bi-bag-check-fill fs-2 text-white transition-all"></i>
                     </div>
-                    {{-- The template promised shipping "anywhere in the world";
-                         FabLab orders are collected at the lab. --}}
-                    <h5 class="fw-bold text-white mb-3">Ready to Collect</h5>
-                    <p class="text-white-50 small mb-0 lh-lg">You're told when your order is done, by email or SMS,
-                        and you pick it up at the FabLab.</p>
+                    {{-- The template promised shipping "anywhere in the world". A
+                         personal order is picked up at the FabLab; an office
+                         order through Procurement is delivered (For Delivery). --}}
+                    <h5 class="fw-bold text-white mb-3">Pickup or Delivery</h5>
+                    <p class="text-white-50 small mb-0 lh-lg">You're told by email or SMS when your order is done:
+                        pick it up at the FabLab, or have it delivered if your office ordered through Procurement.</p>
                 </div>
             </div>
         </div>

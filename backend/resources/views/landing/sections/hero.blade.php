@@ -206,7 +206,8 @@
                         <i class="bi bi-check-circle-fill text-accent"></i> <span class="text-white-50 small">Premium
                             Quality</span>
                     </div>
-                    {{-- Orders are collected at the FabLab, not delivered. --}}
+                    {{-- The template said "Fast Delivery". Only office orders are
+                         delivered; personal orders are picked up at the FabLab. --}}
                     <div class="d-flex align-items-center gap-2">
                         <i class="bi bi-palette-fill text-accent"></i> <span class="text-white-50 small">Design It
                             in 3D</span>

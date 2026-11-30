@@ -82,7 +82,10 @@ class LandingTemplateLeftoversTest extends TestCase
         $this->get('/')->assertSee('aria-label="The FabLab on Facebook"', false);
     }
 
-    /** Orders are collected at the FabLab, and nothing is "100% secure". */
+    /**
+     * A personal order is picked up at the FabLab and an office order is
+     * delivered; nothing ships worldwide, and nothing is "100% secure".
+     */
     public function test_the_hero_and_about_promise_only_what_the_fablab_does(): void
     {
         $this->get('/')->assertOk()
@@ -91,7 +94,8 @@ class LandingTemplateLeftoversTest extends TestCase
             ->assertDontSee('Fast Delivery')
             ->assertDontSee('shipping')
             ->assertDontSee('100% Secure')
-            ->assertSee('Ready to Collect')
+            ->assertSee('Pickup or Delivery')
+            ->assertSee('have it delivered if your office ordered through Procurement')
             ->assertSee('Secure sign-in');
     }
 
