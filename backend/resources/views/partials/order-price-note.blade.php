@@ -32,6 +32,10 @@
         }
         .order-price-tag.is-estimate { background: rgba(255, 197, 8, 0.2); color: #7a5c00; }
         .order-price-tag.is-confirmed { background: rgba(25, 135, 84, 0.12); color: #198754; }
+        /* Dark mode (partials/dark-theme) */
+        [data-bs-theme="dark"] .order-price-tag.is-estimate { background: rgba(255, 197, 8, 0.16); color: #ffd45c; }
+        [data-bs-theme="dark"] .order-price-tag.is-confirmed { background: rgba(25, 135, 84, 0.22); color: #6fdd9b; }
+        [data-bs-theme="dark"] .order-price-was { color: var(--fl-text-muted); }
         .order-price-was {
             margin-left: 0.25rem;
             font-size: 0.68rem;

@@ -169,6 +169,54 @@
         border-color: var(--fl-primary-text);
     }
 
+    /* Order status pills set a dark ink on a faint tint, per status, inline.
+       Brightening the pill lifts every status (and any added later) enough
+       to read on a dark row. */
+    [data-bs-theme="dark"] .order-status-pill {
+        filter: brightness(1.7) saturate(1.1);
+    }
+
+    /* Charts (ApexCharts) draw their labels, grid and tooltips for a light
+       page. The SVG sets fill as an attribute, which CSS outranks. */
+    [data-bs-theme="dark"] .apexcharts-text tspan,
+    [data-bs-theme="dark"] .apexcharts-title-text,
+    [data-bs-theme="dark"] .apexcharts-subtitle-text {
+        fill: var(--fl-text-muted) !important;
+    }
+
+    [data-bs-theme="dark"] .apexcharts-datalabel-label,
+    [data-bs-theme="dark"] .apexcharts-datalabel-value {
+        fill: var(--fl-text) !important;
+    }
+
+    [data-bs-theme="dark"] .apexcharts-legend-text {
+        color: var(--fl-text) !important;
+    }
+
+    [data-bs-theme="dark"] .apexcharts-gridline,
+    [data-bs-theme="dark"] .apexcharts-xaxis line,
+    [data-bs-theme="dark"] .apexcharts-yaxis line,
+    [data-bs-theme="dark"] .apexcharts-xaxis-tick {
+        stroke: rgba(255, 255, 255, 0.08) !important;
+    }
+
+    [data-bs-theme="dark"] .apexcharts-tooltip.apexcharts-theme-light,
+    [data-bs-theme="dark"] .apexcharts-xaxistooltip,
+    [data-bs-theme="dark"] .apexcharts-menu {
+        background: var(--fl-surface-2) !important;
+        border-color: var(--fl-border) !important;
+        color: var(--fl-text) !important;
+    }
+
+    [data-bs-theme="dark"] .apexcharts-tooltip.apexcharts-theme-light .apexcharts-tooltip-title {
+        background: var(--fl-surface-3) !important;
+        border-color: var(--fl-border) !important;
+    }
+
+    [data-bs-theme="dark"] .apexcharts-menu-item:hover {
+        background: var(--fl-surface-3) !important;
+    }
+
     /* The switch: a sun on a dark page, a moon on a light one. */
     .theme-toggle .bi {
         transition: transform 0.3s ease;

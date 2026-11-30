@@ -70,5 +70,16 @@
             text-align: center;
         }
         .order-group-tab.active .order-group-count { background: #ffc508; color: #0e2e45; }
+
+        /* Dark mode (partials/dark-theme) */
+        [data-bs-theme="dark"] .order-group-tab {
+            background: var(--fl-surface);
+            border-color: var(--fl-border);
+            color: var(--fl-text);
+            box-shadow: none;
+        }
+        [data-bs-theme="dark"] .order-group-tab:hover { border-color: var(--fl-primary-text); color: #fff; }
+        [data-bs-theme="dark"] .order-group-tab.active { background: #1d4f75; border-color: #1d4f75; color: #fff; }
+        [data-bs-theme="dark"] .order-group-count { background: rgba(255, 255, 255, 0.08); }
     </style>
 @endonce

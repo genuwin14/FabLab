@@ -6,16 +6,27 @@
      neighbours already need. --}}
 @php
     $isOfficeOrder = filled($order->office) || $order->isPurchaseRequest();
-    $channelStyle = $order->isPurchaseRequest()
-        ? 'background-color: rgba(111, 66, 193, 0.12); color: #6f42c1;'
-        : 'background-color: rgba(32, 201, 151, 0.15); color: #0f8a6a;';
 @endphp
 <div class="d-flex flex-wrap align-items-center column-gap-2 row-gap-1 lh-sm">
-    <span class="d-inline-flex align-items-center rounded-pill fw-semibold flex-shrink-0"
-        style="{{ $channelStyle }} font-size: 0.65rem; padding: 1px 8px;">
+    <span class="order-channel-pill {{ $order->isPurchaseRequest() ? 'is-procurement' : 'is-paxs' }} d-inline-flex align-items-center rounded-pill fw-semibold flex-shrink-0">
         {{ $order->channel_label }}
     </span>
     <span class="fw-semibold text-dark small">
         <i class="bi {{ $isOfficeOrder ? 'bi-building' : 'bi-person' }} me-1 text-muted"></i>{{ $order->ordered_for }}
     </span>
 </div>
+
+@once
+    <style>
+        .order-channel-pill {
+            font-size: 0.65rem;
+            padding: 1px 8px;
+        }
+        .order-channel-pill.is-procurement { background-color: rgba(111, 66, 193, 0.12); color: #6f42c1; }
+        .order-channel-pill.is-paxs { background-color: rgba(32, 201, 151, 0.15); color: #0f8a6a; }
+
+        /* Dark mode (partials/dark-theme): the same hues, lifted to read on dark. */
+        [data-bs-theme="dark"] .order-channel-pill.is-procurement { background-color: rgba(163, 124, 240, 0.18); color: #c4a8ff; }
+        [data-bs-theme="dark"] .order-channel-pill.is-paxs { background-color: rgba(32, 201, 151, 0.18); color: #5fe0b8; }
+    </style>
+@endonce

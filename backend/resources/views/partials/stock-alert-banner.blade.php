@@ -162,6 +162,24 @@
         .stock-alert-review:hover { background: #05111a; color: #ffc508; }
         .stock-alert-close { font-size: 0.7rem; }
 
+        /* Dark mode (partials/dark-theme): a tinted strip, not a pale one. */
+        [data-bs-theme="dark"] .stock-alert-banner {
+            --stock-alert-ink: #ffd45c;
+            background: rgba(255, 197, 8, 0.1);
+            border-bottom-color: rgba(255, 197, 8, 0.3);
+            color: var(--fl-text);
+        }
+        [data-bs-theme="dark"] .stock-alert-banner.is-danger {
+            --stock-alert-ink: #ff8f9b;
+            background: rgba(220, 53, 69, 0.14);
+            border-bottom-color: rgba(220, 53, 69, 0.35);
+        }
+        [data-bs-theme="dark"] .stock-alert-list li.is-danger strong { color: #ff8f9b; }
+        [data-bs-theme="dark"] .stock-alert-list li span,
+        [data-bs-theme="dark"] .stock-alert-more { color: var(--fl-text-muted); }
+        [data-bs-theme="dark"] .stock-alert-review { background: #ffc508; color: #0e2e45; }
+        [data-bs-theme="dark"] .stock-alert-review:hover { background: #ffd43b; color: #0e2e45; }
+
         /* A phone gets the headline and the two buttons: the item list would
            take a third of the screen above every page, and Review stock has
            it in full. */
