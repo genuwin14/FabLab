@@ -12,8 +12,14 @@
     - Bootstrap 5.3 darkens its own components from data-bs-theme. The rules
       below cover what Bootstrap doesn't: utility classes that stay light on
       purpose (bg-white, bg-light, text-dark, btn-light), the app's navy
-      text-primary, and the light page backgrounds the role pages set inline.
-      Colours a page sets in its own <style> block are fixed page by page.
+      text-primary, the light page backgrounds the role pages set inline, and
+      the inks and pale tints pages write in style="".
+    - Colours a page sets in its own <style> block have dark twins at the end
+      of that block ("Dark mode (partials/dark-theme): the rules above ...").
+      A new light rule needs its twin, in the same palette: white and grey
+      panels take --fl-surface / -2 / -3, a pale tint becomes a dark tint of
+      its hue, dark text a light shade of its hue, light borders
+      rgba(255, 255, 255, 0.1). Text on gold keeps its navy.
     - Printing switches back to light, so nothing prints light-on-white.
 --}}
 <style>
