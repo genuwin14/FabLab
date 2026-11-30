@@ -135,7 +135,7 @@ If anything sold out between adding and submitting, the whole submission stops w
 
 ### Checking out
 
-When FabLab has set the final price, the order shows **Ready for Checkout** and you are told in the bell, and by email or text if you ticked them. The final price can differ from the estimate; the order shows both. You have **7 days** to answer; the order says by when.
+When FabLab has set the final price, the order shows **Ready for Checkout** and you are told in the bell, and by email or text if you ticked them. The final price can differ from the estimate; the notice gives both. You have **7 days** to answer; the order says by when.
 
 1. Open **My Orders** and press **Check Out** on the order.
 2. Choose **how you're paying**: **PAXS** or a **Purchase Request** (see below).
@@ -177,7 +177,7 @@ Once approved, a PR order is driven by paperwork rather than by the workshop que
 | **Ready for Pickup** | Waiting for you at the shop — go collect it | Staff |
 | **For Delivery** | A PR order on its way to your office | The Purchase Order |
 | **Completed** | Handed over. Done | Staff |
-| **Cancelled** | Not going ahead. The reason is shown on the order | You, an admin, staff, or the deadline |
+| **Cancelled** | Not going ahead. The reason is shown on the order, unless you cancelled it yourself | You, an admin, staff, or the deadline |
 
 Click **Details** on any order for the full picture: every line with its design preview, the receipt number (bring it to collect your order), the total, and the transaction slip. On an order Ready for Checkout, Details has the **Check Out** and **Decline** buttons too.
 
@@ -199,7 +199,7 @@ So if you need to cancel something that's already **Approved** or further along,
 
 ## 11. Your receipt
 
-Every order checked out at PAXS has a **transaction slip**: a PDF carrying the order number as a barcode, your details, the lines, and the total.
+Every approved order has a **transaction slip**: a PDF carrying the order number as a barcode, your details, the lines, and the total.
 
 - It's **emailed to you automatically** the moment you check out at PAXS, if you ticked **Email** when you submitted.
 - You can also open it any time from the order itself — the **View Slip** button on the order card, in the list, and inside the details panel. It opens the PDF in a new tab; print it or save it from there.
