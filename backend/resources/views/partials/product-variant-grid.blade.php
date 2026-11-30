@@ -48,6 +48,12 @@
         .variant-grid-table .variant-cell:disabled { background: #f8f9fa; color: #adb5bd; font-style: italic; }
         .variant-grid-table .variant-price { font-variant-numeric: tabular-nums; }
         .variant-grid-table .variant-swatch { display: inline-block; width: 11px; height: 11px; border-radius: 3px; border: 1px solid rgba(0,0,0,.15); vertical-align: -1px; margin-right: 4px; }
+
+        /* Dark mode (partials/dark-theme): the rules above, for a dark page. */
+        [data-bs-theme="dark"] .variant-grid-table thead th { background: var(--fl-surface-2); color: #95c6e9; }
+        [data-bs-theme="dark"] .variant-grid-table .variant-cell.is-out { color: #e698a0; }
+        [data-bs-theme="dark"] .variant-grid-table .variant-cell:disabled { background: var(--fl-surface-2); }
+        [data-bs-theme="dark"] .variant-grid-table .variant-swatch { border: 1px solid rgba(255, 255, 255, 0.1); }
     </style>
 
     <script>

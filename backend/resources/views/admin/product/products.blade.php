@@ -667,6 +667,27 @@
                 font-size: 0.85rem !important;
             }
         }
+
+        /* Dark mode (partials/dark-theme): the rules above, for a dark page. */
+        [data-bs-theme="dark"] .product-side-panel { background-color: var(--fl-surface-2); border-right: 1px solid rgba(255, 255, 255, 0.1); }
+        [data-bs-theme="dark"] .product-photo-edit { border: 2px solid rgba(255, 255, 255, 0.1); }
+        [data-bs-theme="dark"] .product-section-title { color: var(--fl-text-muted); border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+        [data-bs-theme="dark"] .product-field-input { background-color: var(--fl-surface-2) !important; }
+        [data-bs-theme="dark"] .product-field-input:focus { background-color: var(--fl-surface) !important; }
+        [data-bs-theme="dark"] .product-input-addon { background-color: var(--fl-surface-2); color: var(--fl-text-muted); }
+        [data-bs-theme="dark"] .product-secured-card { background-color: var(--fl-surface); border: 1px solid rgba(255, 255, 255, 0.1); }
+        [data-bs-theme="dark"] .product-tabs { border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+        [data-bs-theme="dark"] .product-tabs .nav-link { color: var(--fl-text-muted); }
+        [data-bs-theme="dark"] .product-tabs .nav-link:hover { color: #95c6e9; }
+        [data-bs-theme="dark"] .product-tabs .nav-link.active { color: #95c6e9; }
+        [data-bs-theme="dark"] .product-modal-footer { background-color: var(--fl-surface); border-top: 1px solid rgba(255, 255, 255, 0.1); }
+        [data-bs-theme="dark"] .product-btn-cancel { background-color: var(--fl-surface-2); border: 1px solid rgba(255, 255, 255, 0.1); color: var(--fl-text-muted); }
+        [data-bs-theme="dark"] .product-btn-cancel:hover { background-color: var(--fl-surface-3); color: #95c6e9; }
+        [data-bs-theme="dark"] .product-delete-modal-icon { border: 1px solid rgba(255, 255, 255, 0.1); }
+        [data-bs-theme="dark"] .product-delete-modal-body { background-color: var(--fl-surface); }
+        [data-bs-theme="dark"] .product-delete-modal-footer { background-color: var(--fl-surface); border-top: 1px solid rgba(255, 255, 255, 0.1); }
+        [data-bs-theme="dark"] .product-delete-cancel-btn { background-color: var(--fl-surface-2); border: 1px solid rgba(255, 255, 255, 0.1); color: var(--fl-text-muted); }
+        [data-bs-theme="dark"] .product-delete-cancel-btn:hover { background-color: var(--fl-surface-3); color: #95c6e9; }
     </style>
 
     <script>

@@ -497,6 +497,15 @@
                 padding: 12px 16px;
             }
         }
+
+        /* Dark mode (partials/dark-theme): the rules above, for a dark page. */
+        [data-bs-theme="dark"] .inventory-section-title { color: var(--fl-text-muted); border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+        [data-bs-theme="dark"] .inventory-field-input { background-color: var(--fl-surface-2) !important; }
+        [data-bs-theme="dark"] .inventory-field-input:focus { background-color: var(--fl-surface) !important; }
+        [data-bs-theme="dark"] .inventory-input-addon { background-color: var(--fl-surface-2); color: var(--fl-text-muted); }
+        [data-bs-theme="dark"] .inventory-modal-footer { background-color: var(--fl-surface); border-top: 1px solid rgba(255, 255, 255, 0.1); }
+        [data-bs-theme="dark"] .inventory-btn-cancel { background-color: var(--fl-surface-2); border: 1px solid rgba(255, 255, 255, 0.1); color: var(--fl-text-muted); }
+        [data-bs-theme="dark"] .inventory-btn-cancel:hover { background-color: var(--fl-surface-3); color: #95c6e9; }
     </style>
 
     <script>

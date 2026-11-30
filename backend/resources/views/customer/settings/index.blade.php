@@ -117,5 +117,9 @@
             .settings-form .d-flex.justify-content-end { justify-content: stretch !important; }
             .settings-form .d-flex.justify-content-end .btn { width: 100%; }
         }
+
+        /* Dark mode (partials/dark-theme): the rules above, for a dark page. */
+        [data-bs-theme="dark"] .settings-switch { border-color: rgba(255, 255, 255, 0.1); }
+        [data-bs-theme="dark"] .settings-switch:focus { border-color: rgba(255, 255, 255, 0.1); }
     </style>
 @endsection

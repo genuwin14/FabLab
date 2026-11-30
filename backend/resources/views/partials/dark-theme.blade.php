@@ -169,12 +169,42 @@
         border-color: var(--fl-primary-text);
     }
 
-    /* Order status pills set a dark ink on a faint tint, per status, inline.
-       Brightening the pill lifts every status (and any added later) enough
-       to read on a dark row. */
-    [data-bs-theme="dark"] .order-status-pill {
-        filter: brightness(1.7) saturate(1.1);
-    }
+    /* Inks the pages write inline (style="...; color: #0e2e45"), on status
+       pills, role labels, badges and the like. Each was picked for a light
+       page; on a dark one it takes a light shade of the same hue (worked out
+       the way the pages' own dark rules were). Only a text colour matches:
+       "background-color: #0e2e45" contains no "; color:" or leading "color:". */
+    @php
+        $inks = [
+            '#0e2e45' => 'var(--fl-primary-text)',
+            '#212529' => 'var(--fl-text)', '#333333' => 'var(--fl-text)', '#41464b' => 'var(--fl-text)',
+            '#495057' => 'var(--fl-text-muted)', '#6c757d' => 'var(--fl-text-muted)',
+            '#5a6268' => 'var(--fl-text-muted)', '#5c636a' => 'var(--fl-text-muted)',
+            '#997404' => '#f9dc86', '#7a5c00' => '#f9dc86', '#7a5b00' => '#f9dc86',
+            '#6c5200' => '#f9dc86', '#5c4a03' => '#f9dc86', '#664d03' => '#f9dc86',
+            '#198754' => '#93ebc2', '#0c6c3a' => '#8cf2bd', '#0f8a6a' => '#8cf2d8', '#0f5132' => '#93ebc2',
+            '#0d6efd' => '#86b4f9', '#0a58ca' => '#86b4f9', '#087990' => '#86e5f8', '#055160' => '#86e5f8',
+            '#dc3545' => '#ec929b', '#a02633' => '#e798a0', '#842029' => '#e798a0', '#58151c' => '#e798a0',
+            '#b95900' => '#f9bd86', '#6f42c1' => '#b69fe0',
+        ];
+    @endphp
+    @foreach ($inks as $ink => $lifted)
+        [data-bs-theme="dark"] :is([style^="color: {{ $ink }}" i], [style^="color:{{ $ink }}" i], [style*="; color: {{ $ink }}" i], [style*=";color: {{ $ink }}" i], [style*="; color:{{ $ink }}" i], [style*=";color:{{ $ink }}" i]) { color: {{ $lifted }} !important; }
+    @endforeach
+
+    /* The pale backgrounds those inks sit on inline (status badges like the
+       equipment's Serviceable / Non-Serviceable), as a dark tint of the same
+       hue, so the lifted ink above reads on them. */
+    @php
+        $tints = [
+            '#fff8e1' => '#372f15', '#fff3cd' => '#372f15', '#d1f3df' => '#153723', '#fbe1e3' => '#371518',
+            '#f7f9fb' => 'var(--fl-surface-2)', '#f2f4f7' => 'var(--fl-surface-2)', '#fdf3f4' => 'var(--fl-surface-2)',
+            '#e9ecef' => 'var(--fl-surface-3)',
+        ];
+    @endphp
+    @foreach ($tints as $tint => $dark)
+        [data-bs-theme="dark"] :is([style*="background-color: {{ $tint }}" i], [style*="background-color:{{ $tint }}" i], [style*="background: {{ $tint }}" i], [style*="background:{{ $tint }}" i]) { background-color: {{ $dark }} !important; }
+    @endforeach
 
     /* Charts (ApexCharts) draw their labels, grid and tooltips for a light
        page. The SVG sets fill as an attribute, which CSS outranks. */

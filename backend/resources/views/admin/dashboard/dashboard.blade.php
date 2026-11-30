@@ -359,6 +359,9 @@
 
             .top-products-list h6 { font-size: 0.78rem !important; }
         }
+
+        /* Dark mode (partials/dark-theme): the rules above, for a dark page. */
+        [data-bs-theme="dark"] .hover-bg-light:hover { background-color: var(--fl-surface-2); }
     </style>
 
     <script>

@@ -322,6 +322,21 @@
         .profile-modal-footer { flex-direction: column; }
         .profile-modal-footer .btn { width: 100%; }
     }
+
+    /* Dark mode (partials/dark-theme): the rules above, for a dark page. */
+    [data-bs-theme="dark"] .profile-side-panel { background-color: var(--fl-surface-2); border-right: 1px solid rgba(255, 255, 255, 0.1); }
+    [data-bs-theme="dark"] .profile-avatar-frame img { background-color: var(--fl-surface); border: 3px solid rgba(255, 255, 255, 0.1); }
+    [data-bs-theme="dark"] .profile-photo-edit { border: 2px solid rgba(255, 255, 255, 0.1); }
+    [data-bs-theme="dark"] .profile-section-title { color: var(--fl-text-muted); border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+    [data-bs-theme="dark"] .profile-field .form-control, [data-bs-theme="dark"] .profile-field .form-select { background-color: var(--fl-surface-2); }
+    [data-bs-theme="dark"] .profile-field .form-control:focus, [data-bs-theme="dark"] .profile-field .form-select:focus { background-color: var(--fl-surface); }
+    [data-bs-theme="dark"] .profile-field label { color: var(--fl-text-muted); }
+    [data-bs-theme="dark"] .profile-btn-outline { border: 1.5px dashed rgba(255, 255, 255, 0.1); color: #95c6e9; }
+    [data-bs-theme="dark"] .profile-btn-outline:hover { color: #95c6e9; }
+    [data-bs-theme="dark"] .profile-secured-card { background-color: var(--fl-surface-2); border: 1px solid rgba(255, 255, 255, 0.1); }
+    [data-bs-theme="dark"] .profile-secured-icon { color: #93ebc2; }
+    [data-bs-theme="dark"] .profile-link { color: #95c6e9; border-bottom: 1px dashed rgba(255, 255, 255, 0.1); }
+    [data-bs-theme="dark"] .profile-modal-footer { background-color: var(--fl-surface); border-top: 1px solid rgba(255, 255, 255, 0.1); }
 </style>
 
 <script>

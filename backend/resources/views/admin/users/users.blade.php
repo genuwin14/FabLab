@@ -553,5 +553,19 @@
                 padding: 12px 16px 16px;
             }
         }
+
+        /* Dark mode (partials/dark-theme): the rules above, for a dark page. */
+        [data-bs-theme="dark"] .user-form-input { background-color: var(--fl-surface-2) !important; }
+        [data-bs-theme="dark"] .user-form-input:focus { background-color: var(--fl-surface) !important; }
+        [data-bs-theme="dark"] .user-role-option { border: 1px solid rgba(255, 255, 255, 0.1); }
+        [data-bs-theme="dark"] .user-form-modal-footer { background-color: var(--fl-surface); border-top: 1px solid rgba(255, 255, 255, 0.1); }
+        [data-bs-theme="dark"] .user-form-btn-cancel { background-color: var(--fl-surface-2); border: 1px solid rgba(255, 255, 255, 0.1); color: var(--fl-text-muted); }
+        [data-bs-theme="dark"] .user-form-btn-cancel:hover { background-color: var(--fl-surface-3); color: #95c6e9; }
+        [data-bs-theme="dark"] .user-status-modal-icon.icon-disable { border: 1px solid rgba(255, 255, 255, 0.1); }
+        [data-bs-theme="dark"] .user-status-modal-icon.icon-enable { border: 1px solid rgba(255, 255, 255, 0.1); }
+        [data-bs-theme="dark"] .user-status-modal-body { background-color: var(--fl-surface); }
+        [data-bs-theme="dark"] .user-status-modal-footer { background-color: var(--fl-surface); border-top: 1px solid rgba(255, 255, 255, 0.1); }
+        [data-bs-theme="dark"] .user-status-cancel-btn { background-color: var(--fl-surface-2); border: 1px solid rgba(255, 255, 255, 0.1); color: var(--fl-text-muted); }
+        [data-bs-theme="dark"] .user-status-cancel-btn:hover { background-color: var(--fl-surface-3); color: #95c6e9; }
     </style>
 @endsection

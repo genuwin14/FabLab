@@ -184,4 +184,13 @@
     @media (max-width: 767.98px) {
         .order-item-details, .order-item-details-plain { grid-template-columns: 1fr; padding-left: 0; }
     }
+
+    /* Dark mode (partials/dark-theme): the rules above, for a dark page. */
+    [data-bs-theme="dark"] .order-item-toggle { background-color: var(--fl-surface); border: 1px solid rgba(255, 255, 255, 0.1); color: #95c6e9; }
+    [data-bs-theme="dark"] .order-item-details-heading { border-bottom: 1px solid rgba(255, 255, 255, 0.1); color: var(--fl-text-muted); }
+    [data-bs-theme="dark"] .order-item-cell { background-color: var(--fl-surface); border: 1px solid rgba(255, 255, 255, 0.1); color: var(--fl-text); }
+    [data-bs-theme="dark"] .order-item-facts dt { color: var(--fl-text-muted); }
+    [data-bs-theme="dark"] .order-item-facts dd { color: var(--fl-text); }
+    [data-bs-theme="dark"] .order-item-price td:first-child { color: var(--fl-text-muted); }
+    [data-bs-theme="dark"] .order-item-price .order-item-price-total td { border-top: 1px solid rgba(255, 255, 255, 0.1); color: var(--fl-text); }
 </style>

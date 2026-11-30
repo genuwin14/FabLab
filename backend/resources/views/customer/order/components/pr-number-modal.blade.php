@@ -75,6 +75,10 @@
         border-color: #ffc508;
         box-shadow: 0 0 0 3px rgba(255, 197, 8, 0.12);
     }
+
+    /* Dark mode (partials/dark-theme): the rules above, for a dark page. */
+    [data-bs-theme="dark"] .customer-pr-field { background-color: var(--fl-surface-2); }
+    [data-bs-theme="dark"] .customer-pr-field:focus { background-color: var(--fl-surface); }
 </style>
 
 <script>

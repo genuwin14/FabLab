@@ -130,6 +130,9 @@
         background: radial-gradient(circle, transparent 50%, #fff 50%) 0 0/20px 20px repeat-x;
         transform: rotate(180deg);
     }
+
+    /* Dark mode (partials/dark-theme): the rules above, for a dark page. */
+    [data-bs-theme="dark"] .receipt-jagged-edge { background: radial-gradient(circle, transparent 50%, var(--fl-surface) 50%) 0 0/20px 20px repeat-x; }
 </style>
 
 <script>

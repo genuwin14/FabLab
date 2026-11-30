@@ -450,6 +450,9 @@
         background-color: #fff8e0;
         font-weight: 600;
     }
+
+    /* Dark mode (partials/dark-theme): the rules above, for a dark page. */
+    [data-bs-theme="dark"] #reviewPriceBody .review-confirmed-price.is-changed { background-color: #373015; }
 </style>
 
 @include('admin.order.components.required-reason')

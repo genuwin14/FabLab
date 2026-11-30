@@ -271,6 +271,14 @@
 
             .order-materials .materials-adjust-hint { flex-direction: column; }
         }
+
+        /* Dark mode (partials/dark-theme): the rules above, for a dark page. */
+        [data-bs-theme="dark"] .order-materials .materials-print, [data-bs-theme="dark"] .order-materials .materials-print-stage { background-color: var(--fl-surface-3); }
+        [data-bs-theme="dark"] .order-materials .materials-print { border: 1px solid rgba(255, 255, 255, 0.1); }
+        [data-bs-theme="dark"] .order-materials .materials-print-figure figcaption { color: var(--fl-text-muted); }
+        [data-bs-theme="dark"] .order-materials .materials-ink-swatch { border: 1px solid rgba(255, 255, 255, 0.1); }
+        [data-bs-theme="dark"] .order-materials .materials-channel-chip { background: var(--fl-surface); border: 1px solid rgba(255, 255, 255, 0.1); color: var(--fl-text-muted); }
+        [data-bs-theme="dark"] .order-materials .materials-channel-chip.is-active { color: #95c6e9; }
     </style>
 
     <script>

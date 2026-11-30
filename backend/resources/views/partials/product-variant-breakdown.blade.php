@@ -82,6 +82,12 @@
             .variant-breakdown-table td.is-out { background: rgba(220, 53, 69, .12); color: #b02a37; font-weight: 700; }
             .variant-breakdown-table tfoot td { font-weight: 700; background: #f8f9fa; }
             .variant-breakdown-swatch { display: inline-block; width: 11px; height: 11px; border-radius: 3px; border: 1px solid rgba(0,0,0,.15); vertical-align: -1px; margin-right: 4px; }
+
+            /* Dark mode (partials/dark-theme): the rules above, for a dark page. */
+            [data-bs-theme="dark"] .variant-breakdown-table thead th { background: var(--fl-surface-2); color: #95c6e9; }
+            [data-bs-theme="dark"] .variant-breakdown-table td.is-out { color: #e698a0; }
+            [data-bs-theme="dark"] .variant-breakdown-table tfoot td { background: var(--fl-surface-2); }
+            [data-bs-theme="dark"] .variant-breakdown-swatch { border: 1px solid rgba(255, 255, 255, 0.1); }
         </style>
 
         <script>

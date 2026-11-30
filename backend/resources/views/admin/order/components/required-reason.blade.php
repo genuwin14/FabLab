@@ -28,6 +28,10 @@
             background-color: #fff8f8 !important;
             box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.12) !important;
         }
+
+        /* Dark mode (partials/dark-theme): the rules above, for a dark page. */
+        [data-bs-theme="dark"] .order-required-pill { color: #ec929b; }
+        [data-bs-theme="dark"] .order-field-input.is-invalid, [data-bs-theme="dark"] .order-field-input.is-invalid:focus { background-color: var(--fl-surface-2) !important; }
     </style>
 
     <script>

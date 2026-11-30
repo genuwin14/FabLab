@@ -393,6 +393,14 @@
             .import-preview-table th,
             .import-preview-table td { white-space: nowrap; }
         }
+
+        /* Dark mode (partials/dark-theme): the rules above, for a dark page. */
+        [data-bs-theme="dark"] .import-change { background-color: var(--fl-surface-2); border: 1px solid rgba(255, 255, 255, 0.1); }
+        [data-bs-theme="dark"] .import-change-label { color: var(--fl-text-muted); }
+        [data-bs-theme="dark"] .import-change-from { color: var(--fl-text-muted); }
+        [data-bs-theme="dark"] .import-change-to { color: #95c6e9; }
+        [data-bs-theme="dark"] .import-change-reported { background-color: var(--fl-surface); }
+        [data-bs-theme="dark"] .import-change-reported-value { color: var(--fl-text-muted); }
     </style>
 
     <script>

@@ -409,4 +409,10 @@
         /* Per-section card header: stack title and buttons */
         .paginated-section .card-header > .d-flex { gap: 0.5rem !important; }
     }
+
+    /* Dark mode (partials/dark-theme): the rules above, for a dark page. */
+    [data-bs-theme="dark"] .report-section-tabs { border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+    [data-bs-theme="dark"] .report-section-tabs .nav-link { color: var(--fl-text-muted); }
+    [data-bs-theme="dark"] .report-section-tabs .nav-link:hover { color: #95c6e9; }
+    [data-bs-theme="dark"] .report-section-tabs .nav-link.active { background: var(--fl-surface); color: #95c6e9; }
 </style>

@@ -441,6 +441,17 @@
                 padding-bottom: 0.6rem !important;
             }
         }
+
+        /* Dark mode (partials/dark-theme): the rules above, for a dark page. */
+        [data-bs-theme="dark"] .estimate-callout { background: #373015; color: #f9e186; }
+        [data-bs-theme="dark"] .estimate-callout strong { color: #95c6e9; }
+        [data-bs-theme="dark"] .checkout-option { border: 1px solid rgba(255, 255, 255, 0.1); }
+        [data-bs-theme="dark"] .checkout-option:hover { background-color: var(--fl-surface-2); }
+        [data-bs-theme="dark"] .btn-light:hover { background-color: var(--fl-surface-2); }
+        [data-bs-theme="dark"] .custom-radio-box { border: 1px solid rgba(255, 255, 255, 0.1); }
+        [data-bs-theme="dark"] .custom-radio-box:not(.disabled-payment):hover { background-color: var(--fl-surface-2); }
+        [data-bs-theme="dark"] .custom-radio-box:has(.form-check-input:checked) { background-color: #152537; }
+        [data-bs-theme="dark"] .disabled-payment { background-color: var(--fl-surface-2); }
     </style>
 
     @push('scripts')

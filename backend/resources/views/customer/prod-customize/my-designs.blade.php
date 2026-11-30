@@ -260,6 +260,13 @@
                 height: 32px;
             }
         }
+
+        /* Dark mode (partials/dark-theme): the rules above, for a dark page. */
+        [data-bs-theme="dark"] .btn-soft-primary { background-color: #152337; color: #86b4f9; }
+        [data-bs-theme="dark"] .btn-soft-danger { background-color: #371517; }
+        [data-bs-theme="dark"] .btn-soft-accent { background-color: #372f15; }
+        [data-bs-theme="dark"] .btn-soft-secondary { background-color: var(--fl-surface-2); color: var(--fl-text-muted); }
+        [data-bs-theme="dark"] .btn-dark-glass:hover { border-color: rgba(255, 255, 255, 0.1); }
     </style>
 
     @push('scripts')

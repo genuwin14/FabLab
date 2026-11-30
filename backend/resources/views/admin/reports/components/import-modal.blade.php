@@ -123,4 +123,9 @@
         border-color: #ffc508;
         color: #0e2e45;
     }
+
+    /* Dark mode (partials/dark-theme): the rules above, for a dark page. */
+    [data-bs-theme="dark"] .report-import-input { background-color: var(--fl-surface-2); }
+    [data-bs-theme="dark"] .report-import-input:focus { background-color: var(--fl-surface); }
+    [data-bs-theme="dark"] .report-import-footer { background-color: var(--fl-surface); border-top: 1px solid rgba(255, 255, 255, 0.1); }
 </style>

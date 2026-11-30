@@ -437,6 +437,12 @@
                 width: 100%;
             }
         }
+
+        /* Dark mode (partials/dark-theme): the rules above, for a dark page. */
+        [data-bs-theme="dark"] .app-alert-modal-body { background-color: var(--fl-surface); }
+        [data-bs-theme="dark"] .app-alert-modal-footer { background-color: var(--fl-surface); border-top: 1px solid rgba(255, 255, 255, 0.1); }
+        [data-bs-theme="dark"] .app-alert-cancel-btn { background-color: var(--fl-surface-2); border: 1px solid rgba(255, 255, 255, 0.1); color: var(--fl-text-muted); }
+        [data-bs-theme="dark"] .app-alert-cancel-btn:hover { background-color: var(--fl-surface-3); color: #95c6e9; }
     </style>
 
     <!-- Toast Container -->
@@ -1212,6 +1218,23 @@
                 grid-auto-flow: row;
             }
         }
+
+        /* Dark mode (partials/dark-theme): the rules above, for a dark page. */
+        [data-bs-theme="dark"] .qv-modal .modal-content { background-color: var(--fl-surface); }
+        [data-bs-theme="dark"] .qv-modal .qv-close { background: var(--fl-surface); color: #95c6e9; }
+        [data-bs-theme="dark"] .qv-modal .qv-rail { background-color: var(--fl-surface-2); }
+        [data-bs-theme="dark"] .qv-modal .qv-eyebrow { background: var(--fl-surface-2); color: #95c6e9; }
+        [data-bs-theme="dark"] .qv-modal .qv-title { color: var(--fl-text); }
+        [data-bs-theme="dark"] .qv-modal .qv-label { color: #95c6e9; }
+        [data-bs-theme="dark"] .qv-modal .qv-tile { background: var(--fl-surface); border: 1px solid rgba(255, 255, 255, 0.1); }
+        [data-bs-theme="dark"] .qv-modal .qv-tile-label { color: var(--fl-text-muted); }
+        [data-bs-theme="dark"] .qv-modal .qv-tile-value { color: #95c6e9; }
+        [data-bs-theme="dark"] .qv-modal .qv-meta-row { border-bottom: 1px dashed rgba(255, 255, 255, 0.1); }
+        [data-bs-theme="dark"] .qv-modal .qv-meta-key { color: var(--fl-text-muted); }
+        [data-bs-theme="dark"] .qv-modal .qv-meta-val { color: #95c6e9; }
+        [data-bs-theme="dark"] .qv-modal .qv-icon-danger { color: #ec929b; }
+        [data-bs-theme="dark"] .qv-modal .qv-icon-success { color: #93ebc2; }
+        [data-bs-theme="dark"] .qv-modal .qv-icon-primary { color: #95c6e9; }
     </style>
 </body>
 

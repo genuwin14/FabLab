@@ -450,6 +450,10 @@
                row under the title rather than a stub button beside it. */
             .pricing-save-btn { width: 100%; }
         }
+
+        /* Dark mode (partials/dark-theme): the rules above, for a dark page. */
+        [data-bs-theme="dark"] .ink-swatch { border: 1px solid rgba(255, 255, 255, 0.1); }
+        [data-bs-theme="dark"] .pricing-input .form-control:focus { border-color: rgba(255, 255, 255, 0.1); }
     </style>
 
     <script>

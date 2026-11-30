@@ -352,6 +352,15 @@
             .equipment-modal-header { padding: 14px 16px; }
             .equipment-modal-footer { padding: 12px 16px; }
         }
+
+        /* Dark mode (partials/dark-theme): the rules above, for a dark page. */
+        [data-bs-theme="dark"] .equipment-section-title { color: var(--fl-text-muted); border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+        [data-bs-theme="dark"] .equipment-field-input { background-color: var(--fl-surface-2) !important; }
+        [data-bs-theme="dark"] .equipment-field-input:focus { background-color: var(--fl-surface) !important; }
+        [data-bs-theme="dark"] .equipment-input-addon { background-color: var(--fl-surface-2); color: var(--fl-text-muted); }
+        [data-bs-theme="dark"] .equipment-modal-footer { background: linear-gradient(180deg, var(--fl-surface) 0%, var(--fl-surface-2) 100%); border-top: 1px solid rgba(255, 255, 255, 0.1); }
+        [data-bs-theme="dark"] .equipment-btn-cancel { color: var(--fl-text-muted); border: 1px solid rgba(255, 255, 255, 0.1); }
+        [data-bs-theme="dark"] .equipment-btn-cancel:hover { background-color: var(--fl-surface-2); color: var(--fl-text); }
     </style>
 
     <script>

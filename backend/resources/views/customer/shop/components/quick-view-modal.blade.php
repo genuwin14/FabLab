@@ -37,6 +37,10 @@
         #quickViewModal .qv-cell-facts { grid-area: facts; }
         #quickViewModal .qv-cell-details { grid-area: details; }
     }
+
+    /* Dark mode (partials/dark-theme): the rules above, for a dark page. */
+    [data-bs-theme="dark"] #quickViewModal .qv-size { background: var(--fl-surface); border: 2px solid rgba(255, 255, 255, 0.1); color: #95c6e9; }
+    [data-bs-theme="dark"] #quickViewModal .qv-colour { border: 3px solid rgba(255, 255, 255, 0.1); }
 </style>
 <div class="modal fade qv-modal" id="quickViewModal" tabindex="-1" aria-labelledby="quickViewModalLabel" aria-hidden="true"
     style="z-index: 1055;">

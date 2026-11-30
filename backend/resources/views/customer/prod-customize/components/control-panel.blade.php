@@ -147,6 +147,9 @@
                 content: ''; position: absolute; left: 10%; right: 10%; top: 50%; height: 2px;
                 background: #fff; transform: rotate(-45deg); box-shadow: 0 0 0 1px rgba(0,0,0,.4);
             }
+
+            /* Dark mode (partials/dark-theme): the rules above, for a dark page. */
+            [data-bs-theme="dark"] .color-option.is-out::after { background: var(--fl-surface); }
         </style>
 
 

@@ -54,5 +54,8 @@
         .sales-by-day-table thead th { position: sticky; top: 0; z-index: 1; background: #f8f9fa; }
         .sales-by-day-table tr.is-quiet td { color: #adb5bd !important; font-weight: 500 !important; }
         .sales-by-day-table tr.is-today td { background: rgba(255, 197, 8, 0.08); }
+
+        /* Dark mode (partials/dark-theme): the rules above, for a dark page. */
+        [data-bs-theme="dark"] .sales-by-day-table thead th { background: var(--fl-surface-2); }
     </style>
 @endonce

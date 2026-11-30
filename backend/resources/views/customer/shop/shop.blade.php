@@ -540,6 +540,11 @@
                 font-size: 0.85rem;
             }
         }
+
+        /* Dark mode (partials/dark-theme): the rules above, for a dark page. */
+        [data-bs-theme="dark"] .btn-white:hover { background: var(--fl-surface-2); }
+        [data-bs-theme="dark"] .pagination-rounded .page-link { color: #95c6e9; }
+        [data-bs-theme="dark"] .pagination-container .page-link { color: #95c6e9; }
     </style>
     @push('scripts')
     <script>

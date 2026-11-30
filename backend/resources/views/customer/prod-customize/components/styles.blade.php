@@ -415,4 +415,7 @@
             font-size: 1.25rem;
         }
     }
+
+    /* Dark mode (partials/dark-theme): the rules above, for a dark page. */
+    [data-bs-theme="dark"] .status-indicator.online { background-color: #153727; }
 </style>

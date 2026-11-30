@@ -337,5 +337,9 @@
                 text-align: left !important;
             }
         }
+
+        /* Dark mode (partials/dark-theme): the rules above, for a dark page. */
+        [data-bs-theme="dark"] .ink-swatch { border: 1px solid rgba(255, 255, 255, 0.1); }
+        [data-bs-theme="dark"] .pricing-readonly-badge { color: #95c6e9; border: 1px solid rgba(255, 255, 255, 0.1); }
     </style>
 @endsection
