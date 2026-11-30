@@ -54,6 +54,9 @@
                 <span class="action-badge cart-badge bg-accent text-primary" style="{{ $cartCount > 0 ? '' : 'display: none;' }}">{{ $cartCount }}</span>
             </a>
 
+            <!-- Dark / light mode -->
+            @include('partials.theme-toggle')
+
             <!-- Notifications Dropdown -->
             @include('partials.notification-bell')
 

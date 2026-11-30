@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+{{-- Only the admin, staff and customer pages switch between dark and light
+     (partials/dark-theme); the landing, sign-in and privacy pages are dark by design. --}}
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @if (request()->routeIs('admin.*', 'staff.*', 'customer.*', 'notifications.*')) data-themeable @endif>
 
 <head>
     <meta charset="utf-8">
@@ -256,6 +258,17 @@
             } catch (e) { /* localStorage unavailable */ }
         })();
 
+        // The same for dark mode (partials/dark-theme), so a dark page never
+        // flashes white while it loads.
+        (function () {
+            try {
+                var html = document.documentElement;
+                if (html.hasAttribute('data-themeable') && localStorage.getItem('fablab-theme') === 'dark') {
+                    html.setAttribute('data-bs-theme', 'dark');
+                }
+            } catch (e) { /* localStorage unavailable */ }
+        })();
+
         // Arm sidebar transitions only AFTER the JS sidebar handover and a paint,
         // so refresh/navigation never replays the collapse/expand animation.
         // Toggle clicks happen well after this, so they still animate normally.
@@ -267,6 +280,8 @@
             });
         });
     </script>
+
+    @include('partials.dark-theme')
 </head>
 
 <body>

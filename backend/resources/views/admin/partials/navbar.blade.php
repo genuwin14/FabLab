@@ -61,6 +61,9 @@
                 <span id="live-clock" class="text-white-50 small fw-medium"></span>
             </div>
 
+            <!-- Dark / light mode -->
+            @include('partials.theme-toggle')
+
             <!-- Notifications Dropdown -->
             @include('partials.notification-bell')
 
