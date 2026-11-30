@@ -20,7 +20,7 @@ Follow the steps in order. Copy and paste each command.
 | :--- | :--- |
 | Installing the tools | About 30 minutes, once |
 | Speed test | 2 minutes |
-| Security test | About 1 hour (there is a 10-minute version — see [Step 8](#step-8-short-version-for-a-live-demo)) |
+| Security test | About 1 hour (there is a 10-minute version — see [Step 8](#step-8--short-version-for-a-live-demo)) |
 
 ---
 
