@@ -22,7 +22,7 @@ The three role guides ([Customer](CustomerUserGuide.md) · [Staff](StaffUserGuid
 | :--- | :--- | :--- |
 | **A** | [Setup — building the catalog in dependency order](#part-a--setup-processes) | A |
 | **B** | [Selling — browse, customize, cart](#part-b--the-selling-process) | C |
-| **C** | [Ordering — checkout to hand-over](#part-c--the-order-process) | C → A → S |
+| **C** | [Ordering — submit, final price and checkout, to hand-over](#part-c--the-order-process) | C → A → C → S |
 | **D** | [Payment](#part-d--the-payment-process) | C → S |
 | **E** | [Inventory and stock movement](#part-e--the-inventory-process) | system, A, S |
 | **F** | [Procurement — restocking](#part-f--the-procurement-process) | S / A |
@@ -321,13 +321,15 @@ The first time a customer saves a **brand-new** design, staff and admins are not
 - **The same product with two different designs is two separate lines** — they're different things to make.
 - The cart is saved to the account, so it survives sign-out and follows the customer between devices.
 
-**→ Hand-off:** [Part C, checkout](#c1-checkout--customer).
+**→ Hand-off:** [Part C, submitting for approval](#c1-submit-for-approval--customer).
 
 ---
 
 # Part C — The order process
 
 This is the spine of the system. Three roles touch one order, in a fixed sequence, and **no step can be skipped or reversed**.
+
+**FabLab sets the final price before the customer checks out.** The customer submits the cart for approval, an admin sets the final price, and the customer then checks out at that price, or declines.
 
 There are **two payment paths**, chosen by the customer at checkout, and they differ in who moves the order through the middle:
 
@@ -336,9 +338,12 @@ There are **two payment paths**, chosen by the customer at checkout, and they di
 
 ```mermaid
 flowchart TD
-    A["C · Checkout<br/>status: pending<br/>product stock ↓"] --> B{"A · Review"}
-    B -- "Approve" --> C["status: approved<br/>materials + textures ↓<br/>slip emailed"]
+    A["C · Submit for approval<br/>status: pending<br/>product stock ↓"] --> B{"A · Review"}
+    B -- "Set final price" --> P["status: price_set (Ready for Checkout)<br/>materials + textures ↓<br/>customer told"]
     B -- "Reject + reason" --> X["status: cancelled<br/>product stock ↑"]
+    P -- "C · Check out at PAXS" --> C["status: approved<br/>slip emailed"]
+    P -- "C · Check out on a PR" --> PR["Part C-PR"]
+    P -. "C declines, or 7 days pass" .-> X
     C --> C2["A · Record payment<br/>status: paid"]
     C2 --> D["S · Process<br/>status: processing"]
     D --> E["S · Ready<br/>status: ready_for_pickup<br/>customer notified"]
@@ -349,39 +354,54 @@ flowchart TD
     E -. "A may cancel with reason" .-> X
 ```
 
-## C1. Checkout — Customer
+An order placed before prices came first had its payment chosen at checkout already; review approves it straight to `approved`, as it always did.
 
-**Where:** `/customer/cart` · **Detail:** [Customer §8](CustomerUserGuide.md#8-checking-out)
+## C1. Submit for approval — Customer
 
-1. Tick the lines to buy — part of a cart is fine, the rest stays.
-2. Choose the payment path, and say **who the order is for**: Personal, or an office by name. A Purchase Request must name its office. Then tick **how to be updated**: Email, SMS, both or neither.
-3. Review the **preview slip**, then confirm.
-4. The system re-verifies stock for every selected line, creates the order with a number of the form **`ORDR-YYYYMMDD-NNNN`** (the sequence restarts each day), **deducts product stock**, and clears only those lines from the cart.
-5. The customer lands on **My Orders** with the order at **Pending**.
+**Where:** `/customer/cart` · **Detail:** [Customer §8](CustomerUserGuide.md#8-submitting-an-order-and-checking-out)
 
-If anything sold out between adding and checking out, the **whole checkout stops** with a message naming the product — nothing is charged or reserved.
+1. Tick the lines to order — part of a cart is fine, the rest stays.
+2. Tick **how to be updated**: Email, SMS, both or neither.
+3. Review the **preview**, then press **Submit for Approval**.
+4. The system re-verifies stock for every selected line, creates the order with a number of the form **`ORDR-YYYYMMDD-NNNN`** (the sequence restarts each day), **holds the product stock**, and clears only those lines from the cart.
+5. The order is **Pending**, at the system's estimate.
 
-**Notifies:** all staff and admins ("New order placed"). The customer gets the bell, plus the email and text they ticked. Every later step reaches them the same way.
+If anything sold out between adding and submitting, the **whole submission stops** with a message naming the product — nothing is held or charged.
 
-## C2. Review — Admin
+**Notifies:** all staff and admins ("New order"). The customer gets the bell, plus the email and text they ticked. Every later step reaches them the same way.
+
+## C2. Set the final price — Admin
 
 **Where:** `/admin/orders` · **Detail:** [Admin §4](AdminUserGuide.md#4-reviewing-orders)
 
 **Only `pending` orders carry a Review button.** Everything else opens read-only.
 
-**Before approving, check:** the quantities look sane, any customization is something the shop can actually produce, and finished-goods stock covers it. The materials check is automatic.
+**Before setting the price, check:** the quantities look sane, any customization is something the shop can actually produce, and finished-goods stock covers it. The materials check is automatic. Correct any line's unit price if the job will cost more or less than the estimate.
 
-**Approve** does five things in one step:
+**Set Final Price** does four things in one step:
 
-1. Sets the order to `approved`.
-2. **Deducts raw materials** — BOM × quantity, for every line.
+1. Sets the order to `price_set` (**Ready for Checkout**), with a checkout deadline `FABLAB_CHECKOUT_DAYS` (default **7**) days away.
+2. **Reserves raw materials** — BOM × quantity, for every line, plus the design's measured ink and transfer paper.
 3. **Deducts texture stock** — one unit per ordered unit, for designs using a texture.
-4. **Emails the transaction slip** (PDF receipt with the order-number barcode), if the customer ticked Email.
-5. Notifies the customer, and texts them if they ticked SMS.
+4. **Tells the customer the final price** and the date to check out by: the bell, plus email and SMS as they ticked.
 
-Product stock was already taken at checkout, so approval doesn't touch it again. **Review runs once** — a reviewed order can't be reviewed again, otherwise a second approval would deduct materials twice.
+Product stock was already held at submission, so this doesn't touch it again. **Review runs once** — a reviewed order can't be reviewed again, otherwise a second review would reserve materials twice.
 
-**Reject** requires a **written reason**, which the customer reads on their order. The order becomes `cancelled` and product stock is returned; materials were never consumed, so there's nothing else to give back.
+**Reject** requires a **written reason**, which the customer reads on their order. The order becomes `cancelled` and product stock is returned; materials were never reserved, so there's nothing else to give back.
+
+## C2b. Check out or decline — Customer
+
+**Where:** `/customer/orders` · **Detail:** [Customer §8](CustomerUserGuide.md#checking-out)
+
+The order shows **Check Out** and **Decline**.
+
+- **Check Out** asks how the order is paid (**PAXS** or a **Purchase Request**) and who it is for: Personal, or an office by name. A Purchase Request must name its office.
+  - **PAXS**: the order becomes `approved`. The transaction slip is under **View Slip**, and emailed if the customer ticked Email.
+  - **Purchase Request**: the order becomes `awaiting_pr` — see [CPR1](#cpr1-checkout--customer).
+- **Decline**: the order becomes `cancelled`, and its product stock, materials and textures go back.
+- **Neither** by the deadline: `orders:close-unclaimed-prices`, scheduled daily at 00:20, cancels it the same way and tells the customer. Run it with `--dry-run` to see what would close without touching anything.
+
+A checkout after the deadline is refused. **Notifies:** all staff and admins, for each answer.
 
 ## C3. Production — Staff
 
@@ -392,6 +412,7 @@ Each row offers **exactly one forward step**:
 | Current status | Button | Becomes | Requires |
 | :--- | :--- | :--- | :--- |
 | `pending` | *(none — "Awaiting admin")* | — | — |
+| `price_set` | *(none — "Awaiting checkout")* | — | The customer checks out or declines |
 | `approved` | — | — | Shows *Awaiting payment*; the admin records the receipt, which moves it to `paid` |
 | `paid` | **Process** | `processing` | Nothing further — the dialog repeats the receipt number to check against the customer's copy |
 | `processing` | **Ready** | `ready_for_pickup` | — |
@@ -404,13 +425,13 @@ Each row offers **exactly one forward step**:
 | :--- | :--- | :--- | :--- |
 | `for_delivery` | **Complete** | `completed` | — |
 
-Two things staff never do: **approve an order** (admin only) and **cancel one** (ask an admin). Materials were already deducted at approval — staff make what was approved, and correct stock figures if real consumption differed.
+Two things staff never do: **price or approve an order** (admin only) and **cancel one** (ask an admin). Materials were already reserved when the price was set — staff make what was approved, and correct stock figures if real consumption differed.
 
 Every transition notifies the customer.
 
 ## C4. What the customer sees
 
-**My Orders** shows each status as it changes, plus a notification per change. **Details** opens every line with its design preview, the receipt number, the total, and the transaction slip. The customer can cancel **only while Pending** — or while **Awaiting PR**, before the request is pursued.
+**My Orders** shows each status as it changes, plus a notification per change. **Details** opens every line with its design preview, the receipt number, the total, and the transaction slip. Until checkout, how the order is paid and who it is for read *Chosen at checkout*. The customer can cancel while **Pending** or **Awaiting PR**, and decline while **Ready for Checkout**.
 
 ---
 
@@ -420,27 +441,25 @@ For departments buying through CSPC procurement rather than paying at PAXS. Mone
 
 ```mermaid
 flowchart TD
-    A["C · Checkout, method: PR<br/>status: awaiting_pr<br/>product stock ↓ · clock starts"] --> P["C · Enter PR number<br/>status: pending"]
-    A -. "window runs out, or closed by hand" .-> X["status: cancelled<br/>product stock ↑"]
-    P --> B{"A · Review"}
-    B -- "Approve" --> C["status: approved<br/>materials + textures ↓"]
-    B -- "Reject + reason" --> X
-    C --> N["A · Upload NOA<br/>status: processing<br/>production starts"]
+    S["C · Submit · A · Set final price<br/>status: price_set<br/>stock + materials held"] --> A["C · Check out, method: PR<br/>status: awaiting_pr<br/>clock starts"]
+    A --> P["C · Enter PR number<br/>status: approved"]
+    A -. "window runs out, or closed by hand" .-> X["status: cancelled<br/>stock + materials ↑"]
+    P --> N["A · Upload NOA<br/>status: processing<br/>production starts"]
     N --> O["A · Upload PO<br/>status: for_delivery"]
     O --> F["S · Complete<br/>status: completed"]
 ```
 
-**The rule that shapes everything else:** FabLab may not accept the order until procurement has approved the request, and a PR number is the only proof of that. So the order parks at `awaiting_pr` — *before* review — and no admin can approve it from there.
+**The rule that shapes everything else:** FabLab may not start on the order until procurement has approved the request, and a PR number is the only proof of that. So the order parks at `awaiting_pr` after checkout, and nothing moves until the number arrives.
 
 ## CPR1. Checkout — Customer
 
-Picking **Purchase Request** at `/customer/cart` holds the order at `awaiting_pr`. Product stock is deducted as normal, so the items are reserved while the request is processed. Staff and admins are **not** notified yet: there is nothing they can act on.
-
-The customer is sent to **procurement@cspc.edu.ph** to file the PR, with a deadline stamped on the order.
+Choosing **Purchase Request** when checking out a `price_set` order holds it at `awaiting_pr`, at the final price, which is what the PR has to state. Its product stock and the materials reserved at pricing stay held while the request is processed. The customer is sent to **procurement@cspc.edu.ph** to file the PR, with a deadline stamped on the order.
 
 ## CPR2. The PR number — Customer
 
-The customer enters the number from **My Orders**. That moves the order to `pending`, and *this* is when staff and admins are notified. From here the order behaves like any other up to approval.
+The customer enters the number from **My Orders**. The price was set and the materials reserved before checkout, so the number **approves** the order, and staff and admins are notified. It then waits for the Notice of Award.
+
+An order placed on a PR before prices came first goes to `pending` with its number instead, and is reviewed from there.
 
 A number submitted after the window has closed is refused.
 
@@ -461,11 +480,11 @@ Uploading the **PO** against a `processing` order moves it to `for_delivery`. Th
 | **Deadline** | `FABLAB_PR_DEADLINE_DAYS`, default **7 days**, stamped on each order at checkout |
 | **Automatic** | `orders:close-expired-prs`, scheduled daily at 00:15 |
 | **By hand** | Admin **Close** button on any order still `awaiting_pr` |
-| **Either way** | Order becomes `cancelled` and **product stock is returned** |
+| **Either way** | Order becomes `cancelled`; its **product stock is returned**, and the materials reserved when its price was set |
 
-Changing the config only affects orders placed afterwards — it never moves the goalposts on a customer who has already started. Run the sweep with `--dry-run` to see what would close without touching anything.
+Changing the config only affects orders checked out afterwards — it never moves the goalposts on a customer who has already started. Run the sweep with `--dry-run` to see what would close without touching anything.
 
-Only finished-goods stock comes back. An order this early was never approved, so it never consumed raw materials or textures.
+An order placed on a PR before prices came first never had materials reserved at this point, so only its finished goods come back.
 
 ## CPR6. Where the documents live
 
@@ -481,24 +500,23 @@ There is no card form, no payment gateway, and no online charge anywhere in the 
 
 ```mermaid
 flowchart LR
-    A["C · Checkout"] --> B["Preview slip:<br/>'Present this receipt at<br/>the PAXS for payment'"]
-    B --> C["A · Approve<br/>→ slip emailed as PDF"]
-    C --> D["C · Pays at the<br/>PAXS"]
+    A["A · Sets the final price"] --> B["C · Checks out at PAXS<br/>→ slip emailed as PDF"]
+    B --> D["C · Pays at the<br/>PAXS"]
     D --> E["A · Record payment<br/>types the receipt #"]
     E --> F["Receipt number stored on the order,<br/>shown to the customer, unlocks staff"]
 ```
 
 | Step | Who | What happens |
 | :--- | :--- | :--- |
-| 1 | Customer | The checkout preview slip states: **present this receipt at PAXS for payment** |
-| 2 | Admin | Approving emails the **transaction slip** to a customer who ticked Email — a PDF carrying the order number as a **Code 128 barcode**, the customer's details, the lines, and the total. It is always under **View Slip** on the order |
+| 1 | Customer | Checks out a priced order at **PAXS** from My Orders |
+| 2 | System | Checking out at PAXS emails the **transaction slip** to a customer who ticked Email — a PDF carrying the order number as a **Code 128 barcode**, the customer's details, the lines, and the total. It is always under **View Slip** on the order |
 | 3 | Customer | Pays at **PAXS**, presenting the slip. PAXS issues a receipt or transaction number |
 | 4 | Admin | **Record Payment** on the approved order: type the number on the official receipt PAXS issued. The order becomes `paid`. The customer is notified that their payment was received and told the receipt number is what they bring to collect |
 | 5 | Staff | The order now reads **Paid**, with its own card on the list; the **Process** button appears and the confirmation dialog repeats the receipt number. The number is **searchable** on both order lists |
 
 **Why the payment is recorded by the admin, before staff can start:** it's the gate between "paid for" and "being made", and it's how the shop reconciles takings at end of day. Search any order list by receipt number to find the order it belongs to.
 
-**Getting the receipt.** The slip is emailed automatically on approval, and **View Receipt** on the order card, in the list, or inside the details panel opens the PDF in a new tab at any time. It exists from `approved` onward — pending and cancelled orders have no slip.
+**Getting the receipt.** The slip is emailed automatically when the customer checks out at PAXS, and **View Slip** on the order card, in the list, or inside the details panel opens the PDF in a new tab at any time. It exists from `approved` onward — pending, Ready for Checkout and cancelled orders have no slip.
 
 ---
 
@@ -516,11 +534,13 @@ Stock moves on its own as orders and purchase orders progress. Three item types 
 
 | Event | Effect |
 | :--- | :--- |
-| Customer checks out | Product stock **↓** |
+| Customer submits an order for approval | Product stock **↓** |
 | Customer cancels a pending order | Product stock **↑** |
-| Admin **approves** an order | Raw materials **↓** (BOM × quantity) and the design's texture **↓**. Refused if it would go below zero |
+| Admin **sets the final price** (or approves an older order) | Raw materials **↓** (BOM × quantity) and the design's texture **↓**. Refused if it would go below zero |
+| Customer **declines** the price, or the checkout deadline passes | Product stock **↑**, materials **↑**, textures **↑** |
+| A priced PR order is closed or dropped while awaiting its number | Product stock **↑**, materials **↑**, textures **↑** |
 | Admin **rejects** at review | Product stock **↑** (materials were never taken) |
-| Admin cancels an approved / processing / ready order | Product stock **↑**, materials **↑**, textures **↑** |
+| Admin cancels a Ready for Checkout / approved / processing / ready order | Product stock **↑**, materials **↑**, textures **↑** |
 | Purchase order marked **`delivered`** | Every line **↑** |
 | Purchase order moved **back out of** `delivered` | The same amounts **↓** |
 
@@ -671,9 +691,9 @@ Approval is **refused** if it would take any material or texture below zero. The
 
 **The fix:** restock via a [purchase order](#part-f--the-procurement-process), mark it `delivered`, then approve the order again. Or correct the stock figure manually if it was simply mis-counted.
 
-## I4. Checkout blocked — sold out
+## I4. Submission blocked — sold out
 
-If a selected line's stock no longer covers it, the **entire checkout stops** with a message naming the product. Nothing is reserved or charged. The customer adjusts the quantity or removes the line and tries again.
+If a selected line's stock no longer covers it, the **entire submission stops** with a message naming the product. Nothing is reserved or charged. The customer adjusts the quantity or removes the line and tries again.
 
 ## I5. Product missing from the shop
 
@@ -724,8 +744,9 @@ A single continuous run that touches every major process in dependency order. Ro
 | 9 | A customer's first Google sign-in | C | [H1](#h1-registration--customer) | 3 |
 | 10 | Browse, quick view, add to cart | C | [B1](#b1-browsing) | 2 |
 | 11 | Customize in the 3D studio — *watch the price climb* | C | [B2](#b2-customizing--the-3d-studio) | 4 |
-| 12 | Checkout — *show product stock drop in the admin tab* | C | [C1](#c1-checkout--customer) | 3 |
-| 13 | Admin reviews and approves — *show materials and texture drop* | A | [C2](#c2-review--admin) | 4 |
+| 12 | Submit for approval — *show product stock drop in the admin tab* | C | [C1](#c1-submit-for-approval--customer) | 3 |
+| 13 | Admin sets the final price — *show materials and texture drop, and the customer's notice* | A | [C2](#c2-set-the-final-price--admin) | 4 |
+| 13b | Customer checks out at PAXS (or declines) | C | [C2b](#c2b-check-out-or-decline--customer) | 2 |
 | 14 | The emailed transaction slip and the barcode | C | [Part D](#part-d--the-payment-process) | 2 |
 | 15 | Admin records the payment, then staff process | A, S | [C3](#c3-production--staff) | 3 |
 | 16 | Ready for pickup → completed | S | [C3](#c3-production--staff) | 2 |
@@ -740,7 +761,7 @@ A single continuous run that touches every major process in dependency order. Ro
 These are the points where a viewer understands the system rather than just the buttons:
 
 1. **Chapter 7** — open the category dropdown and show it contains exactly what you made in chapter 3. That's the dependency made visible.
-2. **Chapter 12 → 13** — have the admin product list open in a second tab. Stock drops at checkout, then materials drop at approval. Two separate events, and explaining why is the heart of the system.
+2. **Chapter 12 → 13** — have the admin product list open in a second tab. Stock drops at submission, then materials drop when the price is set. Two separate events, and explaining why is the heart of the system.
 3. **Chapter 15** — look at the staff list before the payment is recorded, so the *Awaiting payment* badge is seen in place of the Process button, not just described.
 4. **Chapter 18** — show the material's stock figure before and after marking the PO `delivered`. That one click is the entire restock.
 5. **Chapter 20** — deliberately approve an order that outruns its materials so the shortfall message appears on camera.
@@ -761,13 +782,15 @@ To force the refused approval: edit the raw material and drop its stock below wh
 
 | Status | Set by | Stock effect |
 | :--- | :--- | :--- |
-| `pending` | System, at checkout | Product stock already deducted |
-| `approved` | **Admin review only** | Raw materials and textures reserved; slip emailed |
+| `pending` | System, when the customer submits | Product stock already deducted |
+| `price_set` | **Admin review** — Ready for Checkout | Raw materials and textures reserved; the customer is told the price |
+| `awaiting_pr` | Customer, checking out on a PR | None |
+| `approved` | Customer checking out at PAXS, or a PR number (older orders: admin review) | Slip emailed (PAXS) |
 | `paid` | Admin — **records the PAXS receipt** | None; the customer is emailed the receipt number |
 | `processing` | Staff — **only once the admin has recorded the payment** | None |
 | `ready_for_pickup` | Staff | None |
 | `completed` | Staff | None — now counts as revenue |
-| `cancelled` | Customer (while pending), or Admin | Everything the order took is returned |
+| `cancelled` | Customer (while pending or awaiting PR, or declining), Admin, or a deadline | Everything the order took is returned |
 
 ## K3. Purchase order statuses
 
@@ -809,6 +832,6 @@ To force the refused approval: edit the raw material and drop its stock below wh
 
 The full matrix is in [README §10](README.md#10-who-can-do-what). The three that decide the shape of every process:
 
-- **Only an admin approves or rejects an order.** Staff see *Awaiting admin* and nothing else.
+- **Only an admin sets the price, approves or rejects an order.** Staff see *Awaiting admin* (and *Awaiting checkout* while the customer decides) and nothing else.
 - **Only staff move an order through production** — one step at a time, no skipping, no going back. (Admins may use the staff screens when nobody's on duty.)
 - **Only an admin creates or deletes catalog items**, assigns suppliers, textures, and BOMs, and exports reports. Staff edit what already exists.

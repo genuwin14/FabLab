@@ -63,9 +63,11 @@ This is the single most important flow in the system, and all three roles touch 
 
 ```mermaid
 flowchart TD
-    A["Customer checks out<br/>status: pending"] --> B{"Admin reviews"}
-    B -- "Approve" --> C["status: approved<br/>materials deducted<br/>slip emailed"]
+    A["Customer submits for approval<br/>status: pending<br/>stock held"] --> B{"Admin reviews"}
+    B -- "Set final price" --> P["status: price_set (Ready for Checkout)<br/>materials reserved<br/>customer told"]
     B -- "Reject + reason" --> X["status: cancelled<br/>product stock returned"]
+    P -- "Check out at PAXS" --> C["status: approved<br/>slip emailed"]
+    P -- "Decline, or 7 days pass" --> X
     C --> C2["Admin: records payment<br/>status: paid"]
     C2 --> D["Staff: processing"]
     D --> E["Staff: ready_for_pickup"]
@@ -77,8 +79,9 @@ Step by step, with who does what:
 
 | # | Step | Role | Where | Result |
 | :-- | :--- | :--- | :--- | :--- |
-| 1 | Place the order | Customer | [Customer §8](CustomerUserGuide.md#8-checking-out) | Order created as `pending`; **product stock is deducted immediately**; staff and admins are notified |
-| 2 | Review it | Admin | [Admin §4](AdminUserGuide.md#4-reviewing-orders) | `approved` (raw materials and textures deducted, transaction slip emailed if the customer ticked Email) or `cancelled` with a reason (stock returned) |
+| 1 | Submit for approval | Customer | [Customer §8](CustomerUserGuide.md#8-submitting-an-order-and-checking-out) | Order created as `pending` at the estimate; **product stock is held immediately**; staff and admins are notified |
+| 2 | Set the final price | Admin | [Admin §4](AdminUserGuide.md#4-reviewing-orders) | `price_set` (raw materials and textures reserved; the customer is told the price by the bell, email or SMS, with 7 days to check out) or `cancelled` with a reason (stock returned) |
+| 2b | Check out | Customer | [Customer §8](CustomerUserGuide.md#checking-out) | PAXS: `approved`, transaction slip emailed if the customer ticked Email. A Purchase Request: `awaiting_pr` until its number. Or **Decline**: `cancelled`, everything returned (so too after 7 days unanswered) |
 | 3 | Record the payment | Admin | [Admin §4](AdminUserGuide.md#recording-the-payment) | `paid` — the PAXS receipt number is on the order and the customer is told it is the number to bring |
 | 3b | Prepare it | Staff | [Staff §4](StaffUserGuide.md#4-processing-orders) | `processing` — offered only once the payment is recorded |
 | 4 | Set it aside | Staff | [Staff §4](StaffUserGuide.md#4-processing-orders) | `ready_for_pickup`; the customer is notified to collect |
@@ -108,17 +111,19 @@ If an item has no default supplier, it can't be pre-filled into a PO. Admins can
 
 | Status | Set by | What it means | Stock effect |
 | :--- | :--- | :--- | :--- |
-| `pending` | The system, at checkout | Waiting for admin review | Product stock already deducted |
-| `approved` | Admin review only | Accepted; waiting for the customer to pay at PAXS | Raw materials and textures reserved; slip emailed to the customer |
+| `pending` | The system, when the customer submits | Waiting for an admin to set the final price | Product stock already held |
+| `price_set` | Admin review | **Ready for Checkout**: the final price is set; the customer checks out or declines within 7 days | Raw materials and textures reserved; the customer is told the price |
+| `awaiting_pr` | The customer, checking out on a Purchase Request | Waiting for the PR number | None |
+| `approved` | The customer checking out at PAXS, a PR number, or (for older orders) admin review | Accepted; waiting for the customer to pay at PAXS, or for a PR order's Notice of Award | Slip emailed to the customer (PAXS) |
 | `paid` | Admin records the receipt | Paid; queued for staff to start | None — the customer is emailed the receipt number to bring |
 | `processing` | Staff | Being made; only reachable once the admin has recorded the payment | None |
 | `ready_for_pickup` | Staff | Waiting for the customer to collect | None |
 | `completed` | Staff | Handed over; counts as a sale | None |
-| `cancelled` | Customer (while `pending`), or Admin (rejecting at review, or cancelling any time before hand-over) | Order is dead | Everything it took is returned: product stock, and materials and textures if it had been approved |
+| `cancelled` | Customer (while `pending` or `awaiting_pr`, or declining at `price_set`), Admin (rejecting at review, or cancelling any time before hand-over), or the deadline (an unanswered price or a missing PR number) | Order is dead | Everything it took is returned: product stock, and materials and textures if its price had been set |
 
 Three limits worth knowing:
 
-- Staff cannot set `approved` — that transition exists only in the admin review screen.
+- Staff cannot set the price or approve — those happen only in the admin review screen and at the customer's checkout.
 - **Staff advance one step at a time.** `approved` → `processing` → `ready_for_pickup` → `completed`, no skipping and no going back.
 - **A completed order cannot be cancelled.** Up to hand-over an admin can cancel and the stock comes back; once it's `completed`, it's closed.
 
@@ -172,7 +177,9 @@ The bell in the top bar polls every 30 seconds, and again whenever you come back
 
 | Event | Goes to | Links to |
 | :--- | :--- | :--- |
-| New order placed | Staff + Admins | Their orders list, filtered to that order |
+| New order submitted | Staff + Admins | Their orders list, filtered to that order |
+| Customer checked out, declined, or entered a PR number | Staff + Admins | Their orders list, filtered to that order |
+| Final price set (with the date to check out by) | The customer who owns it | That order's details on their orders page |
 | New custom design saved | Staff + Admins | Their dashboard |
 | New customer registered | Staff + Admins | The Users list filtered to that customer (admins); the dashboard (staff) |
 | Order status changed | The customer who owns it | That order's details on their orders page |
@@ -190,11 +197,11 @@ The overdue check runs daily at 07:00 and flags POs still `sent` or `confirmed` 
 
 | Area | Customer | Staff | Admin |
 | :--- | :--- | :--- | :--- |
-| Shop, cart, checkout | Full | — | — |
+| Shop, cart, submitting for approval, checkout | Full | — | — |
 | Customization studio, My Designs | Full | — | — |
-| Own orders (view, cancel while pending, receipt) | Full | — | — |
+| Own orders (view, check out or decline at the final price, cancel while pending, receipt) | Full | — | — |
 | All orders — list and filter | — | Yes | Yes |
-| Order review (approve / reject) | — | — | **Yes** |
+| Order review (set the final price / approve / reject) | — | — | **Yes** |
 | Order production statuses | — | **Yes** | — |
 | Products | — | Edit | Create, edit, delete, plus suppliers, textures, bill of materials |
 | Raw materials, Textures | — | Edit | Create, edit, delete |

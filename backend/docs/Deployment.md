@@ -300,6 +300,7 @@ PHILSMS_API_TOKEN=
 PHILSMS_SENDER=FabLabs
 
 FABLAB_PR_DEADLINE_DAYS=7
+FABLAB_CHECKOUT_DAYS=7
 FABLAB_PROCUREMENT_EMAIL=procurement@cspc.edu.ph
 ```
 
@@ -459,12 +460,13 @@ Replace `/home/u123456789/domains/your-domain.com/fablab` below with your real p
 * * * * * /usr/bin/php /home/u123456789/domains/your-domain.com/fablab/artisan schedule:run >> /dev/null 2>&1
 ```
 
-This single line drives all three scheduled tasks:
+This single line drives all four scheduled tasks:
 
 | Task | When | What it does |
 | :--- | :--- | :--- |
 | `notifications:check-overdue-pos` | Daily 07:00 | Flags purchase orders past their expected date. |
 | `orders:close-expired-prs` | Daily 00:15 | Closes orders whose purchase-request deadline has passed. |
+| `orders:close-unclaimed-prices` | Daily 00:20 | Cancels priced orders the customer didn't check out or decline in time, returning their stock. |
 | `stock:retune-thresholds` | 1st of month, 01:30 | Recalculates low-stock thresholds from the previous month. |
 
 ### 9.2 Queue worker

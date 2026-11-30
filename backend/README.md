@@ -220,10 +220,12 @@ php artisan schedule:work      # only for the daily overdue purchase-order check
 php artisan queue:listen       # only if you later move work onto the queue
 ```
 
-> Scheduled tasks are registered in `bootstrap/app.php` — currently just the
-> overdue purchase-order check, which runs daily at 07:00. Without a scheduler
-> process (or the cron entry in [§12](#12-production-deployment-notes) in
-> production) that check never runs, and overdue POs raise no notification.
+> Scheduled tasks are registered in `bootstrap/app.php`: the overdue
+> purchase-order check (daily 07:00), the two order sweeps that close a lapsed
+> Purchase Request window (00:15) and a final price nobody checked out (00:20),
+> and the monthly threshold retune. Without a scheduler process (or the cron
+> entry in [§12](#12-production-deployment-notes) in production) none of them
+> runs: overdue POs raise no notification, and lapsed orders keep their stock.
 
 ### All three at once on Windows — no Node needed
 

@@ -2,7 +2,7 @@
 
 Everything a customer can do in the FABLAB Inventory Monitoring System: creating an account, browsing, designing your own version of a product, ordering, and following that order until you collect it.
 
-**New here?** The [User Guides hub](README.md) explains how your orders travel through the shop. The short version: you place an order, an **admin reviews it**, then **staff produce it** and tell you when to collect. You'll see each step on your orders page.
+**New here?** The [User Guides hub](README.md) explains how your orders travel through the shop. The short version: you submit an order, an **admin sets the final price**, you **check out** (or decline), then **staff produce it** and tell you when to collect. You'll see each step on your orders page.
 
 | | |
 | :--- | :--- |
@@ -119,31 +119,44 @@ From here you can:
 
 ---
 
-## 8. Checking out
+## 8. Submitting an order and checking out
 
-1. Tick the lines you want to buy. You can check out part of your cart and leave the rest.
-2. Choose **how you're paying** — see below.
-3. Say **who the order is for**: **Personal**, or an **Office** — type the office's name, and any office you ordered for before is offered back as you type. A Purchase Request is always filed by an office, so choosing it selects Office for you.
-4. Tick **how we should update you**: **Email** (each update, and your transaction slip, goes to your email address), **SMS** (a short text at each step, to the phone number on your account), both, or neither. The bell and My Orders show every update whatever you tick. The boxes start as you left them on your last order; a first order starts with Email ticked. With no phone number on your account, SMS is greyed out until you add one in your Profile.
-5. Review the preview slip, then confirm.
-6. The system re-verifies stock for every selected line, creates the order under a number like `ORDR-20260827-0001` (the date it was placed plus that day’s sequence), deducts the stock, and clears just those lines from your cart.
-7. You land on **My Orders**.
+Ordering takes two steps. You submit your cart for approval, FabLab sets the final price, and then you check out (or decline) at that price.
 
-If anything sold out between adding and checking out, the whole checkout stops with a message naming the product, and nothing is charged or reserved.
+### Submitting for approval
+
+1. Tick the lines you want to order. You can submit part of your cart and leave the rest.
+2. Tick **how we should update you**: **Email** (each update, the final price and your transaction slip go to your email address), **SMS** (a short text at each step, to the phone number on your account), both, or neither. The bell and My Orders show every update whatever you tick. The boxes start as you left them on your last order; a first order starts with Email ticked. With no phone number on your account, SMS is greyed out until you add one in your Profile.
+3. Review the preview, then press **Submit for Approval**.
+4. The system re-verifies stock for every selected line, creates the order under a number like `ORDR-20260827-0001` (the date it was placed plus that day's sequence), holds the stock for it, and clears just those lines from your cart.
+5. The order is **Pending**: FabLab reviews it and sets the final price. You can still cancel it.
+
+If anything sold out between adding and submitting, the whole submission stops with a message naming the product, and nothing is held. Nothing is charged until you check out.
+
+### Checking out
+
+When FabLab has set the final price, the order shows **Ready for Checkout** and you are told in the bell, and by email or text if you ticked them. The final price can differ from the estimate; the order shows both. You have **7 days** to answer; the order says by when.
+
+1. Open **My Orders** and press **Check Out** on the order.
+2. Choose **how you're paying**: **PAXS** or a **Purchase Request** (see below).
+3. Say **who the order is for**: **Personal**, or an **Office**. Type the office's name; any office you ordered for before is offered back as you type. A Purchase Request is always filed by an office, so choosing it selects Office for you.
+4. Press **Check Out**.
+
+If you don't want it at that price, press **Decline** instead: the order is cancelled, its items go back on the shelf, and nothing is charged. If you do neither by the deadline, the order is cancelled on its own and the items are released; you can submit it again.
 
 ### Paying at PAXS
 
-The order starts at **Pending**, and staff and admins are notified straight away. An admin reviews it next — [Admin Guide §4](AdminUserGuide.md#4-reviewing-orders). Once it is approved, present your transaction slip at PAXS to pay.
+Checking out at PAXS approves the order straight away. Your transaction slip is ready under **View Slip**, and emailed to you if you ticked Email. Present it at PAXS to pay, and keep the official receipt: its number is what you show to collect the order.
 
 ### Paying by Purchase Request
 
-For departments buying through CSPC procurement. The order starts at **Awaiting PR** and **nothing happens until you come back with a PR number** — FabLab isn't allowed to accept the order before procurement has approved the request.
+For departments buying through CSPC procurement. Checking out on a Purchase Request moves the order to **Awaiting PR**: FabLab isn't allowed to start before procurement has approved the request.
 
-1. File your Purchase Request with **procurement@cspc.edu.ph**.
+1. File your Purchase Request with **procurement@cspc.edu.ph**, for the final price.
 2. When procurement issues your **PR number**, open the order in **My Orders** and press **Enter PR Number**.
-3. The order moves to **Pending** and an admin reviews it from there.
+3. The order is **Approved**, and FabLab starts on it once the Notice of Award is in.
 
-Your items are held for **7 days** while you do this. If no PR number arrives by the deadline, the order closes on its own and the stock is released — you can place it again. You can also cancel it yourself while it's waiting.
+Your items are held for **7 days** while you do this. If no PR number arrives by the deadline, the order closes on its own and the stock is released. You can also cancel it yourself while it's waiting.
 
 Once approved, a PR order is driven by paperwork rather than by the workshop queue: FabLab uploads the **Notice of Award** to start production, then the **Purchase Order** to send it out. Your order will show **For Delivery** rather than Ready for Pickup — a PR order is delivered, not collected.
 
@@ -151,29 +164,32 @@ Once approved, a PR order is driven by paperwork rather than by the workshop que
 
 ## 9. Tracking your orders
 
-**My Orders** lists your orders newest first, with their lines and totals. Each one says who it is for — Personal or the office's name — and whether it is paid at **PAXS** or through **Procurement**.
+**My Orders** lists your orders newest first, with their lines and totals. Each one says who it is for — Personal or the office's name — and whether it is paid at **PAXS** or through **Procurement**. Until you check out, it says *Chosen at checkout* instead.
 
 | Status | What it means for you | Who set it |
 | :--- | :--- | :--- |
-| **Pending** | Submitted, waiting for the shop to review it. You can still cancel | The system, at checkout |
-| **Approved** | Accepted. Your transaction slip is under **View Slip**, and emailed to you if you ticked Email — pay at PAXS with it | An admin |
+| **Pending** | Submitted, waiting for FabLab to set the final price. You can still cancel | The system, when you submit |
+| **Ready for Checkout** | The final price is set. **Check Out** or **Decline** by the date shown | An admin |
+| **Awaiting PR** | Checked out on a Purchase Request; enter the PR number when procurement issues it | You, at checkout |
+| **Approved** | Accepted. Your transaction slip is under **View Slip** (and emailed to you if you ticked Email) — pay at PAXS with it. A PR order waits here for its Notice of Award | You, at checkout (PAXS), or your PR number |
 | **Paid** | Your payment has been recorded. Details shows your **receipt number**, the number to bring when collecting, and production can start | An admin |
-| **Processing** | Being made | Staff |
+| **Processing** | Being made | Staff, or the Notice of Award |
 | **Ready for Pickup** | Waiting for you at the shop — go collect it | Staff |
+| **For Delivery** | A PR order on its way to your office | The Purchase Order |
 | **Completed** | Handed over. Done | Staff |
-| **Cancelled** | Not going ahead. If the shop cancelled it, the reason is shown on the order | You, an admin, or staff |
+| **Cancelled** | Not going ahead. The reason is shown on the order | You, an admin, staff, or the deadline |
 
-Click **Details** on any order for the full picture: every line with its design preview, the receipt number (bring it to collect your order), the total, and the transaction slip.
+Click **Details** on any order for the full picture: every line with its design preview, the receipt number (bring it to collect your order), the total, and the transaction slip. On an order Ready for Checkout, Details has the **Check Out** and **Decline** buttons too.
 
-Each change also arrives as a notification, as long as notifications are on in your [Settings](#13-profile-and-settings) — and clicking it opens that order's details straight away. If you ticked **Email** or **SMS** at checkout, each change is emailed or texted to you as well; **Details** shows which you chose under *Updates via*.
+Each change also arrives as a notification, as long as notifications are on in your [Settings](#13-profile-and-settings) — and clicking it opens that order's details straight away. If you ticked **Email** or **SMS** when you submitted, each change is emailed or texted to you as well; **Details** shows which you chose under *Updates via*.
 
-**Hand-off:** the production statuses are driven by staff — [Staff Guide §4](StaffUserGuide.md#4-processing-orders). Approval and rejection are an admin decision — [Admin Guide §4](AdminUserGuide.md#4-reviewing-orders).
+**Hand-off:** the final price is an admin's call — [Admin Guide §4](AdminUserGuide.md#4-reviewing-orders). The production statuses are driven by staff — [Staff Guide §4](StaffUserGuide.md#4-processing-orders).
 
 ---
 
 ## 10. Cancelling an order
 
-You can cancel **only while the order is still Pending**. Click **Cancel** on the order; the stock goes back to the shop immediately.
+You can cancel while the order is **Pending**, or while it is **Awaiting PR**: click **Cancel** on the order. When it is **Ready for Checkout**, **Decline** does the same. Either way, the stock goes back to the shop immediately.
 
 The shop can also stop an order — at review, or later while it's being made. Either way they must give a reason, which then appears on your order, and you're notified.
 
@@ -183,12 +199,12 @@ So if you need to cancel something that's already **Approved** or further along,
 
 ## 11. Your receipt
 
-Every approved order has a **transaction slip**: a PDF carrying the order number as a barcode, your details, the lines, and the total.
+Every order checked out at PAXS has a **transaction slip**: a PDF carrying the order number as a barcode, your details, the lines, and the total.
 
-- It's **emailed to you automatically** the moment an admin approves the order, if you ticked **Email** at checkout.
-- You can also open it any time from the order itself — the **View Receipt** button on the order card, in the list, and inside the details panel. It opens the PDF in a new tab; print it or save it from there.
+- It's **emailed to you automatically** the moment you check out at PAXS, if you ticked **Email** when you submitted.
+- You can also open it any time from the order itself — the **View Slip** button on the order card, in the list, and inside the details panel. It opens the PDF in a new tab; print it or save it from there.
 
-The slip is available once the order reaches Approved, and stays available through Processing, Ready for Pickup, and Completed. Pending and cancelled orders have no slip.
+The slip is available once the order reaches Approved, and stays available through Processing, Ready for Pickup, and Completed. Pending, Ready for Checkout and cancelled orders have no slip.
 
 ---
 
@@ -196,9 +212,9 @@ The slip is available once the order reaches Approved, and stays available throu
 
 The **bell** in the top bar carries an unread count and refreshes every 30 seconds. Click it for your ten most recent notifications, or **View all** for the full list (20 per page). A new notification also pops up as a toast in the bottom-right corner of whatever page you are on, for about eight seconds; click it to open the page it refers to. If several arrive at once you get the three newest and one "N more" toast, and a toast is never shown twice.
 
-You'll be notified when your order status changes. From the list you can click a notification to open the order it refers to, **mark all as read**, or delete individual items.
+You'll be notified when FabLab sets the final price of your order (with the date to check out by), and when your order status changes. From the list you can click a notification to open the order it refers to, **mark all as read**, or delete individual items.
 
-To stop in-app notifications, switch them off in Settings. That switch is about the bell only: order emails and texts follow what you ticked when you placed each order, and the code that confirms your phone number is sent regardless.
+To stop in-app notifications, switch them off in Settings. That switch is about the bell only: order emails and texts follow what you ticked when you submitted each order, and the code that confirms your phone number is sent regardless.
 
 ---
 
@@ -227,13 +243,13 @@ Because the two lines carry different designs, or one is customized and the othe
 Use **Resend Code**, and check the number on your Profile. SMS delivery depends on the shop's gateway being configured. You don't need the code to use the shop: tap **Skip for now** and verify the number later from your Profile.
 
 **Why is my order still Pending?**
-Every order waits for a human review. Nothing moves until an admin approves it.
+Every order waits for a human review: an admin sets the final price. You are told when it is set, and then you check out.
 
 **My order was cancelled — why?**
 Open the order: a cancellation made by the shop always carries a reason.
 
-**Can I change the quantity after checking out?**
-No. Cancel while it's still Pending and order again, or ask the shop.
+**Can I change the quantity after submitting?**
+No. Cancel while it's still Pending (or decline it when it is Ready for Checkout) and order again, or ask the shop.
 
 **A product I want isn't in the shop.**
 It's either out of the active catalog or has no price set yet. Ask the shop — an admin controls both.

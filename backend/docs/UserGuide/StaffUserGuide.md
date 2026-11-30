@@ -23,16 +23,15 @@ You land on the Staff Dashboard. If sign-in is refused with an "account has been
 ## 2. Where you fit in the workflow
 
 ```
-Customer checks out          Admin reviews             YOU                        Customer
-  status: pending      →     approve / reject     →    processing            →    collects
-  stock deducted             materials deducted        ready_for_pickup           completed
-                             slip emailed
+Customer submits     Admin sets the price     Customer             YOU                  Customer
+  status: pending  →   materials reserved   →   checks out    →    processing       →   collects
+  stock held           customer told            and pays           ready_for_pickup     completed
 ```
 
 Two things to take from this:
 
-- **You never approve orders.** A pending order shows *Awaiting admin* in your list and nothing else — see [Admin Guide §4](AdminUserGuide.md#4-reviewing-orders).
-- **Materials are already reserved before you start.** Approval set aside the bill of materials, the design's texture, and the design's ink and transfer paper — measured from the flat print the customer's design produced, not typed by anyone. The **Materials To Be Consumed** panel on the status modal shows the working under each line, including the print size of every panel so you know what to cut. Your job is to make what was approved and to correct stock figures if the real consumption differed.
+- **You never price or approve orders.** A pending order shows *Awaiting admin* in your list, and one whose price is set shows *Awaiting checkout* until the customer checks out — see [Admin Guide §4](AdminUserGuide.md#4-reviewing-orders).
+- **Materials are already reserved before you start.** Setting the price set aside the bill of materials, the design's texture, and the design's ink and transfer paper — measured from the flat print the customer's design produced, not typed by anyone. The **Materials To Be Consumed** panel on the status modal shows the working under each line, including the print size of every panel so you know what to cut. Your job is to make what was approved and to correct stock figures if the real consumption differed.
 
 ---
 
@@ -71,6 +70,7 @@ Each row offers exactly one forward step, so the pipeline can't be skipped:
 | Current status | Button | Becomes |
 | :--- | :--- | :--- |
 | `pending` | *(none — "Awaiting admin")* | — |
+| `price_set` | *(none — "Awaiting checkout")* | — |
 | `approved` | — (*Awaiting payment*) | — |
 | `paid` | **Process** | `processing` |
 | `processing` | **Ready** | `ready_for_pickup` |

@@ -21,10 +21,10 @@ Sign in at `/login` with **Continue with Google**, using the Google account whos
 ## 2. Where you fit in the workflow
 
 ```
-Customer checks out          YOU                        Staff                      Customer
-  status: pending      →     approve / reject     →     processing            →    collects
-  product stock down         materials down             ready_for_pickup           completed
-                             slip emailed
+Customer submits      YOU                     Customer                    Staff                Customer
+  status: pending  →  set the final price  →  checks out or declines  →  processing        →  collects
+  product stock down  materials reserved      PAXS: slip emailed         ready_for_pickup     completed
+                      customer told           PR: awaits the PR number
 ```
 
 You are also half of procurement: purchase orders are shared ground with staff, and the two of you see the same inventory watchlist and the same sales numbers.
@@ -53,26 +53,27 @@ Revenue counts `completed` orders only — an approved order that hasn't been ha
 
 `/admin/orders` lists every order in the system, newest first, 10 per page. Search by order number, receipt number, customer name, or office; filter by status or by date (today / this week / this month).
 
-Under each customer's email the list shows how the order is paid — a **PAXS** or **Procurement** tag — and who it is for: **Personal**, or the office the customer named at checkout. The Review and View windows repeat both, and add how the customer asked to be updated: **Email**, **SMS**, **Email + SMS**, or **In-app only**. A customer who says no email arrived may simply not have ticked it.
+Under each customer's email the list shows how the order is paid — a **PAXS** or **Procurement** tag — and who it is for: **Personal**, or the office the customer named at checkout. Until the customer checks out, it says *Chosen at checkout*. The Review and View windows repeat both, and add how the customer asked to be updated: **Email**, **SMS**, **Email + SMS**, or **In-app only**. A customer who says no email arrived may simply not have ticked it.
 
 **Export** downloads the orders the filters are showing — every page of them, not just the one on screen — as a **PDF**, a **Word** document, or a **CSV** for Excel, named `orders-YYYY-MM-DD`. Each row carries the order number, date, customer, who it is for, PAXS or Procurement, the items, the receipt or PR number, the status, and the total; the heading repeats the filters, and the summary gives the count and the value of the orders not cancelled.
 
-**Only `pending` orders carry a Review button.** Everything else opens read-only, showing the customer, the lines, any customization with its preview, the total, the receipt number recorded at payment, and the cancellation reason if there is one.
+**Only `pending` orders carry a Review button.** Customers submit their cart for approval, so a pending order is waiting for you to set its final price; an order placed before prices came first had its payment chosen already, and Review approves it as it always did. Everything else opens read-only, showing the customer, the lines, any customization with its preview, the total, the receipt number recorded at payment, and the cancellation reason if there is one.
 
-### Approving
+### Setting the final price (approving)
 
-Open **Review** and check the lines and any customization — clicking a tailored line's thumbnail opens the design in the same 3D inspector the read-only view uses, so you can turn it round before judging its materials. Then **Approve**, and in one step the system:
+Open **Review** and check the lines and any customization — clicking a tailored line's thumbnail opens the design in the same 3D inspector the read-only view uses, so you can turn it round before judging its materials. Correct a unit price under **Price Confirmation** if the job will cost more or less than the estimate. Then press **Set Final Price** (on an older order, **Approve Order**), and in one step the system:
 
-1. Sets the order to `approved`.
+1. Sets the order to `price_set` (**Ready for Checkout**) and gives the customer **7 days** (`FABLAB_CHECKOUT_DAYS`) to check out or decline. An older order goes straight to `approved`.
 2. **Reserves raw materials** — for every line, the product's bill of materials × the quantity ordered, plus whatever the design's customization options draw.
 3. **Reserves the design's ink and transfer paper, measured from its artwork.** Nobody types either figure. When the customer saved the design, the studio exported the flat print and the system measured how much of the product's printable area each of the four inks covers, and boxed the artwork on each panel. Approval multiplies the coverage by the printable area and by each ink's rate, and draws the fraction of a transfer sheet the cut piece takes, margin included (see [§8](#8-raw-materials)). The **Materials Required** panel on the review modal shows the working under each line, the print size of every panel, and the panels themselves cropped from the print. Each ink bottle carries its channel's colour swatch, and **Show where the magenta prints** (or cyan, yellow, black) repaints the enlarged print with only that ink, heavier where more goes down, so you can see exactly what a bottle is being charged for; the chips above the print switch between inks and full colour. You can still correct a figure if the artwork in front of you says otherwise. A print too big for the sheet is flagged there, because the printers cannot do it in one piece. A design saved before prints were kept is estimated from its recipe instead, and the panel says so.
 4. **Deducts texture stock** — one unit per ordered unit, for designs that use a texture.
-5. **Emails the customer their transaction slip** (the PDF receipt with the order-number barcode), if they ticked Email at checkout. Either way it is under **View Slip** on their order.
-6. Notifies the customer that the status changed, and texts them if they ticked SMS.
+5. **Tells the customer the final price**, and the date to check out by: in the bell, plus by email and SMS as they ticked when they submitted. (An older order is emailed its transaction slip instead.)
 
-Product stock was already deducted at checkout, so approval does not touch it again.
+Product stock was already held when the customer submitted, so this does not touch it again.
 
-Review runs once. An order that has already been reviewed can't be reviewed again — otherwise a second approval would deduct its materials twice.
+The customer then checks out on My Orders, choosing how to pay and who the order is for. At **PAXS** the order becomes `approved` and their transaction slip is emailed, if they ticked Email. On a **Purchase Request** it waits at `awaiting_pr` for the PR number ([below](#purchase-request-orders)). Or they **decline**, which cancels the order and returns its product stock and reserved materials; a price left unanswered past the deadline is cancelled the same way, overnight. You get a bell for each of these.
+
+Review runs once. An order that has already been reviewed can't be reviewed again — otherwise a second approval would reserve its materials twice.
 
 ### Rejecting
 
@@ -90,7 +91,7 @@ Approval is **refused** when the order would take any material or texture below 
 
 ### Recording the payment
 
-Approval sends the customer their transaction slip; they take it to **PAXS**, pay, and walk away with an **official receipt**. Nothing moves until you record that.
+Checking out at PAXS gives the customer their transaction slip; they take it to **PAXS**, pay, and walk away with an **official receipt**. Nothing moves until you record that.
 
 An approved PAXS order shows **Awaiting payment** under its status and a **Record Payment** button. Open it, type the number on the official receipt, and save. In one step the system:
 
@@ -104,17 +105,17 @@ Purchase Request orders never come through here — they are paid through procur
 
 ### Cancelling after approval
 
-Orders that are `approved`, `paid`, `processing`, or `ready_for_pickup` carry a **Cancel** button in the orders list. It asks for a reason, then returns everything the order took — product stock, raw materials, and textures — and notifies the customer.
+Orders that are `price_set` (Ready for Checkout), `approved`, `paid`, `processing`, or `ready_for_pickup` carry a **Cancel** button in the orders list. It asks for a reason, then returns everything the order took — product stock, raw materials, and textures — and notifies the customer.
 
 A `completed` order can't be cancelled: it's already in the customer's hands.
 
 ### Purchase Request orders
 
-An order placed on a **Purchase Request** doesn't reach you straight away. It waits at **Awaiting PR** until the customer returns the number CSPC procurement issued — that number is the only proof the request was approved, and FabLab can't accept the order without it. You'll see it appear for review once the number lands.
+A customer who checks out on a **Purchase Request** leaves the order at **Awaiting PR** until they enter the number CSPC procurement issued — that number is the only proof the request was approved, and FabLab can't start without it. Its price was set and its materials reserved before checkout, so the number approves it straight away, and you get a bell. (An older order, placed on a PR before prices came first, goes to review when its number lands.)
 
-While it waits, the row shows the PR deadline and a **Close** button. Closing asks for a reason and returns the product stock. You don't have to: the deadline does the same thing on its own.
+While it waits, the row shows the PR deadline and a **Close** button. Closing asks for a reason and returns the product stock, and the materials reserved for it. You don't have to: the deadline does the same thing on its own.
 
-Once you've approved one, **you** move it through the middle rather than staff, because each document is an approval in effect:
+Once one is approved, **you** move it through the middle rather than staff, because each document is an approval in effect:
 
 | Upload | On an order that is | Moves it to | Meaning |
 | :--- | :--- | :--- | :--- |
@@ -125,7 +126,7 @@ The **Upload** button in the orders list always offers whichever document is nex
 
 Staff take it from `for_delivery` with the usual **Complete**. A PR order is *delivered*, not collected, so it never passes through `ready_for_pickup`.
 
-**Hand-off:** approving a PAXS order hands it to staff, who take it through `processing` → `ready_for_pickup` → `completed` ([Staff Guide §4](StaffUserGuide.md#4-processing-orders)). The customer watches the same statuses ([Customer Guide §9](CustomerUserGuide.md#9-tracking-your-orders)).
+**Hand-off:** once a PAXS order is checked out and paid, it goes to staff, who take it through `processing` → `ready_for_pickup` → `completed` ([Staff Guide §4](StaffUserGuide.md#4-processing-orders)). The customer watches the same statuses ([Customer Guide §9](CustomerUserGuide.md#9-tracking-your-orders)).
 
 ---
 
