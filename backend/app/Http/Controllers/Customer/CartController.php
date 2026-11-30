@@ -27,13 +27,6 @@ class CartController extends Controller
 
         return view('customer.cart.index', [
             'cart' => $this->cartForView(),
-            // Offered back as the customer types, so someone who orders for
-            // the same office every time does not have to spell it out again.
-            'pastOffices' => \App\Models\Order::where('user_id', auth()->id())
-                ->whereNotNull('office')
-                ->distinct()
-                ->orderBy('office')
-                ->pluck('office'),
             'updates' => $this->updateDefaults(),
         ]);
     }
@@ -235,27 +228,32 @@ class CartController extends Controller
     }
 
     /**
-     * Checkout and create order
+     * Submit the selected lines for approval (ICTU suggestions #11).
+     *
+     * This used to be checkout. The order now goes to FabLab first, at the
+     * system's estimate: an admin reviews it and sets the final price
+     * (Admin\OrderController::review), and the customer checks out from My
+     * Orders after that, choosing PAXS or a Purchase Request, or declines
+     * (Customer\OrderController::checkout / decline).
+     *
+     * The stock is taken now, as checkout took it, so the items are held
+     * while the order waits. Only how to hear about it is asked here; how to
+     * pay and who it is for are asked at checkout, once the price is known.
      */
-    public function checkout(Request $request)
+    public function submit(Request $request)
     {
         $selectedItems = $request->input('selected_items', []);
 
-        // The page checks out over AJAX and reads the answer as JSON. A
+        // The page submits over AJAX and reads the answer as JSON. A
         // redirect here would come back as an HTML page and show as a bare
-        // "Checkout failed", so the reason has to travel as JSON too.
+        // "Submit failed", so the reason has to travel as JSON too.
         if (empty($selectedItems)) {
-            return $this->checkoutRefused($request, 'Please select at least one item to checkout.');
+            return $this->checkoutRefused($request, 'Please select at least one item to submit.');
         }
 
         $request->validate([
-            'payment_method' => 'nullable|in:' . implode(',', \App\Models\Order::METHODS),
-            'ordered_for' => 'nullable|in:personal,office',
-            'office' => 'nullable|string|max:255',
             'notify_email' => 'nullable|boolean',
             'notify_sms' => 'nullable|boolean',
-        ], [
-            'office.max' => 'The office name is too long — keep it under 255 characters.',
         ]);
 
         // How the customer wants to hear about this order besides the bell.
@@ -268,33 +266,11 @@ class CartController extends Controller
             return $this->checkoutRefused($request, 'There is no phone number on your account to text. Add one in your Profile, or untick SMS.');
         }
 
-        $method = $request->input('payment_method', \App\Models\Order::METHOD_CASH);
+        $lines = $this->linesForKeys($selectedItems);
 
-        // Who the order is for. A Purchase Request is filed by an office, so
-        // one is required there whatever the form said; a PAXS order is
-        // personal unless the customer names an office.
-        $forOffice = $method === \App\Models\Order::METHOD_PR || $request->input('ordered_for') === 'office';
-        $office = $forOffice ? \Illuminate\Support\Str::squish((string) $request->input('office')) : '';
-
-        if ($forOffice && $office === '') {
-            return $this->checkoutRefused($request, $method === \App\Models\Order::METHOD_PR
-                ? 'A Purchase Request is filed by an office. Enter which office this order is for.'
-                : 'Enter which office this order is for.');
-        }
-
-        $checkoutLines = $this->linesForKeys($selectedItems);
-
-        if ($checkoutLines->isEmpty()) {
+        if ($lines->isEmpty()) {
             return $this->checkoutRefused($request, 'Selected items are no longer available in cart.');
         }
-
-        // A Purchase Request order can't be reviewed until procurement issues a
-        // PR number, so it parks short of pending and starts its clock.
-        $isPurchaseRequest = $method === \App\Models\Order::METHOD_PR;
-        $status = $isPurchaseRequest ? 'awaiting_pr' : 'pending';
-        $prDeadline = $isPurchaseRequest
-            ? now()->addDays((int) config('fablab.pr_deadline_days'))->endOfDay()
-            : null;
 
         try {
             \Illuminate\Support\Facades\DB::beginTransaction();
@@ -302,7 +278,7 @@ class CartController extends Controller
             $stock = app(ProductStockService::class);
 
             $total = 0;
-            foreach ($checkoutLines as $line) {
+            foreach ($lines as $line) {
                 $total += $line->price * $line->quantity;
 
                 // Verify stock again just in case — of the cell the line takes.
@@ -316,9 +292,9 @@ class CartController extends Controller
                 }
             }
 
-            // Create Order. Two customers checking out in the same moment can
-            // read the same daily sequence, so let the unique index settle it
-            // and take the next number on the retry.
+            // Two customers submitting in the same moment can read the same
+            // daily sequence, so let the unique index settle it and take the
+            // next number on the retry.
             $order = null;
 
             for ($attempt = 1; $attempt <= 5; $attempt++) {
@@ -326,14 +302,14 @@ class CartController extends Controller
                     $order = \App\Models\Order::create([
                         'order_number' => \App\Models\Order::nextOrderNumber(),
                         'user_id' => auth()->id(),
-                        'status' => $status,
-                        'payment_method' => $method,
-                        'office' => $office !== '' ? $office : null,
+                        'status' => 'pending',
+                        'price_first' => true,
+                        // Asked at checkout; the column needs a value meanwhile,
+                        // and nothing reads it until then (hasChosenPayment()).
+                        'payment_method' => \App\Models\Order::METHOD_CASH,
                         'notify_email' => $notifyEmail,
                         'notify_sms' => $notifySms,
-                        'pr_deadline' => $prDeadline,
-                        // An estimate until the shop approves the order,
-                        // which may confirm it at a different figure.
+                        // An estimate until FabLab sets the final price.
                         'total_amount' => $total,
                         'estimated_total' => $total,
                     ]);
@@ -346,8 +322,7 @@ class CartController extends Controller
                 }
             }
 
-            // Create Order Items
-            foreach ($checkoutLines as $line) {
+            foreach ($lines as $line) {
                 \App\Models\OrderItem::create([
                     'order_id' => $order->order_id,
                     'product_id' => $line->product_id,
@@ -358,42 +333,26 @@ class CartController extends Controller
                     'estimated_price' => $line->price,
                 ]);
 
-                // Decrease Stock, in the cell the line took.
+                // Held for the order, from the cell the line took.
                 $stock->take($line->product, $line->productVariant, (int) $line->quantity);
             }
 
-            // Only the checked-out lines leave the cart; the rest stay put.
-            CartItem::whereIn('cart_item_id', $checkoutLines->pluck('cart_item_id'))->delete();
+            // Only the submitted lines leave the cart; the rest stay put.
+            CartItem::whereIn('cart_item_id', $lines->pluck('cart_item_id'))->delete();
 
             \Illuminate\Support\Facades\DB::commit();
 
             $order->loadMissing('user', 'orderItems.product');
 
-            // A PR order isn't reviewable yet, so there is nothing for staff to
-            // act on. They hear about it when the PR number lands.
-            if (! $isPurchaseRequest) {
-                \App\Support\Notifier::staffAndAdmins(new \App\Notifications\NewOrderPlaced($order));
-            }
+            // Staff and admins have an order to price.
+            \App\Support\Notifier::staffAndAdmins(new \App\Notifications\NewOrderPlaced($order));
 
-            // The customer's confirmation goes out either way — a PR order
-            // needs its filing instructions in writing precisely because
-            // nothing else will email them until an admin reviews it.
             \App\Support\Notifier::customer($order->user, new \App\Notifications\OrderPlaced($order));
 
-            $message = $isPurchaseRequest
-                ? sprintf(
-                    'Order placed. File your Purchase Request with %s and enter the PR number here by %s — the order is held until then.',
-                    config('fablab.procurement_email'),
-                    $order->pr_deadline->format('j M Y')
-                )
-                : 'Order placed successfully!';
+            $message = 'Order submitted for approval. FabLab will set the final price, and you check out from My Orders after that.';
 
             if ($request->ajax() || $request->wantsJson()) {
-                return response()->json([
-                    'success' => true,
-                    'message' => $message,
-                    'awaiting_pr' => $isPurchaseRequest,
-                ]);
+                return response()->json(['success' => true, 'message' => $message]);
             }
 
             return redirect()->route('customer.orders.index')->with('success', $message);
@@ -404,11 +363,11 @@ class CartController extends Controller
             if ($request->ajax() || $request->wantsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Checkout failed: ' . $e->getMessage()
+                    'message' => 'Submitting failed: ' . $e->getMessage()
                 ], 500);
             }
 
-            return redirect()->back()->with('error', 'Checkout failed: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Submitting failed: ' . $e->getMessage());
         }
     }
 

@@ -84,14 +84,23 @@ class OrderController extends Controller
             }
         }
 
-        DB::transaction(function () use ($order, $request, $stock, $overrides) {
+        // An order submitted for approval (ICTU suggestions #11) has its price
+        // set here and waits for the customer to check out; one placed the
+        // old way already chose how to pay, so approving it is the last word.
+        $setsPrice = $request->status === 'approved' && $order->isPriceFirst();
+
+        DB::transaction(function () use ($order, $request, $stock, $overrides, $setsPrice) {
             if ($request->status === 'approved') {
                 $this->confirmPrices($order, (array) $request->input('confirmed_prices', []));
             }
 
             $order->update([
-                'status' => $request->status,
+                'status' => $setsPrice ? 'price_set' : $request->status,
                 'reason' => $request->reason,
+                // How long the customer has to check out or decline.
+                'checkout_deadline' => $setsPrice
+                    ? now()->addDays((int) config('fablab.checkout_days'))->endOfDay()
+                    : $order->checkout_deadline,
             ]);
 
             if ($request->status === 'approved') {
@@ -105,6 +114,19 @@ class OrderController extends Controller
                 $stock->returnProducts($order);
             }
         });
+
+        if ($setsPrice) {
+            // ICTU suggestions #12: the bell, plus email and SMS as the
+            // customer chose when they submitted.
+            \App\Support\Notifier::customer($order->user, new \App\Notifications\OrderPriced($order));
+
+            return redirect()->back()->with('success', sprintf(
+                'Final price set at ₱%s. %s has until %s to check out or decline.',
+                number_format((float) $order->total_amount, 2),
+                $order->user->fullname ?? 'The customer',
+                $order->checkout_deadline->format('j M Y')
+            ));
+        }
 
         // The slip is the approval email, so it goes where the customer asked
         // for email. Without it they open the same PDF with View Slip.
@@ -198,7 +220,9 @@ class OrderController extends Controller
 
         $order = Order::with(['user', 'orderItems.product.rawMaterials', 'orderItems.customDesign'])->findOrFail($id);
 
-        $cancellable = ['approved', 'paid', 'processing', 'ready_for_pickup', 'for_delivery'];
+        // A priced order waiting on checkout can be called off too: it holds
+        // its items and the materials reserved when its price was set.
+        $cancellable = ['price_set', 'approved', 'paid', 'processing', 'ready_for_pickup', 'for_delivery'];
 
         if (! in_array($order->status, $cancellable, true)) {
             $message = match ($order->status) {

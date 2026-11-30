@@ -53,7 +53,7 @@ class PriceConfirmationTest extends TestCase
         Sanctum::actingAs($this->customer);
         CartItem::create(['user_id' => $this->customer->id, 'product_id' => $this->product->product_id, 'quantity' => 2, 'price' => 100]);
 
-        $this->postJson(route('customer.cart.checkout'), ['selected_items' => [(string) $this->product->product_id]])
+        $this->postJson(route('customer.cart.submit'), ['selected_items' => [(string) $this->product->product_id]])
             ->assertOk()->assertJson(['success' => true]);
 
         $order = Order::with('orderItems')->sole();

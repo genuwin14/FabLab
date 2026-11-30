@@ -8,12 +8,18 @@
     $isOfficeOrder = filled($order->office) || $order->isPurchaseRequest();
 @endphp
 <div class="d-flex flex-wrap align-items-center column-gap-2 row-gap-1 lh-sm">
-    <span class="order-channel-pill {{ $order->isPurchaseRequest() ? 'is-procurement' : 'is-paxs' }} d-inline-flex align-items-center rounded-pill fw-semibold flex-shrink-0">
-        {{ $order->channel_label }}
-    </span>
-    <span class="fw-semibold text-dark small">
-        <i class="bi {{ $isOfficeOrder ? 'bi-building' : 'bi-person' }} me-1 text-muted"></i>{{ $order->ordered_for }}
-    </span>
+    {{-- Submitted for approval and not checked out yet: neither is chosen
+         (ICTU suggestions #11), so say that once rather than twice. --}}
+    @if (! $order->hasChosenPayment())
+        <span class="text-muted small"><i class="bi bi-hourglass-split me-1"></i>Chosen at checkout</span>
+    @else
+        <span class="order-channel-pill {{ $order->isPurchaseRequest() ? 'is-procurement' : 'is-paxs' }} d-inline-flex align-items-center rounded-pill fw-semibold flex-shrink-0">
+            {{ $order->channel_label }}
+        </span>
+        <span class="fw-semibold text-dark small">
+            <i class="bi {{ $isOfficeOrder ? 'bi-building' : 'bi-person' }} me-1 text-muted"></i>{{ $order->ordered_for }}
+        </span>
+    @endif
 </div>
 
 @once

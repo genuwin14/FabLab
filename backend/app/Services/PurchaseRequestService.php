@@ -23,9 +23,11 @@ class PurchaseRequestService
     /**
      * Release an order that is still waiting on its PR number.
      *
-     * Only finished-goods stock comes back. An order this early was never
-     * approved, so it never consumed raw materials or textures — running the
-     * full restore here would hand back stock the order never took.
+     * Its finished goods come back. Materials and textures come back only if
+     * the order had them set aside: one priced before checkout (ICTU
+     * suggestions #11) reserved them when its price was set, while one placed
+     * the old way waits here before review, so running the full restore for
+     * it would hand back stock it never took.
      */
     public function close(Order $order, string $reason): bool
     {
@@ -33,13 +35,19 @@ class PurchaseRequestService
             return false;
         }
 
-        DB::transaction(function () use ($order, $reason) {
+        $committed = $order->hasMaterialsCommitted();
+
+        DB::transaction(function () use ($order, $reason, $committed) {
             $order->update([
                 'status' => 'cancelled',
                 'reason' => $reason,
             ]);
 
             $this->stock->returnProducts($order);
+
+            if ($committed) {
+                $this->stock->restore($order);
+            }
         });
 
         $order->loadMissing('user');

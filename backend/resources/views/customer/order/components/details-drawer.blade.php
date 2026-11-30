@@ -2,6 +2,7 @@
 @php
     $statusColors = [
         'pending' => 'bg-warning text-dark',
+        'price_set' => 'bg-accent text-primary',
         'approved' => 'bg-info text-white',
         'paid' => 'bg-success text-white',
         'processing' => 'bg-info text-white',
@@ -119,10 +120,21 @@
                     <span class="fw-bold text-primary fs-5 ms-1">₱{{ number_format($order->total_amount, 2) }}</span>
                 </span>
             </div>
-            @if(in_array($order->status, ['pending', 'awaiting_pr'], true))
+            @if(in_array($order->status, ['pending', 'awaiting_pr'], true) && ! $order->priceIsConfirmed())
                 <p class="small text-muted mb-2">
-                    <i class="bi bi-info-circle me-1"></i>The system's estimate. FabLab confirms the final price when it
-                    reviews your order, and the confirmed amount is the one on your transaction slip.
+                    <i class="bi bi-info-circle me-1"></i>The system's estimate.
+                    @if($order->isPriceFirst())
+                        FabLab sets the final price when it reviews your order, and you check out after that.
+                    @else
+                        FabLab confirms the final price when it reviews your order, and the confirmed amount is the
+                        one on your transaction slip.
+                    @endif
+                </p>
+            @endif
+            @if($order->awaitsCheckout())
+                <p class="small text-muted mb-2">
+                    <i class="bi bi-tag me-1"></i>The final price, set by FabLab. Check out by
+                    <strong>{{ $order->checkout_deadline?->format('j M Y') ?? 'the deadline' }}</strong>, or decline it.
                 </p>
             @endif
             <div class="d-flex justify-content-between align-items-center">
@@ -256,6 +268,27 @@
                     <span class="fw-bold">Order Cancelled</span><br>
                     Reason: {{ $order->reason }}
                 </div>
+            </div>
+        @endif
+
+        {{-- Waiting on the customer: the same two choices the list offers. --}}
+        @if($order->awaitsCheckout())
+            <div class="d-flex gap-2 mt-3">
+                <button type="button" class="btn btn-accent rounded-pill fw-bold flex-grow-1"
+                    data-bs-toggle="modal" data-bs-target="#checkoutOrderModal"
+                    data-order-number="{{ $order->order_number }}"
+                    data-total="₱{{ number_format($order->total_amount, 2) }}"
+                    data-deadline="{{ $order->checkout_deadline?->format('j M Y') }}"
+                    data-url="{{ route('customer.orders.checkout', $order->order_id) }}">
+                    <i class="bi bi-bag-check me-1"></i> Check Out
+                </button>
+                <button type="button" class="btn btn-outline-danger rounded-pill fw-bold"
+                    data-bs-toggle="modal" data-bs-target="#declineOrderModal"
+                    data-order-number="{{ $order->order_number }}"
+                    data-total="₱{{ number_format($order->total_amount, 2) }}"
+                    data-url="{{ route('customer.orders.decline', $order->order_id) }}">
+                    Decline
+                </button>
             </div>
         @endif
 

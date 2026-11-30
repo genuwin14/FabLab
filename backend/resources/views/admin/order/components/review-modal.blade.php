@@ -62,10 +62,16 @@
                         <h6 class="order-section-title">
                             <i class="bi bi-tags me-2"></i>Price Confirmation
                         </h6>
-                        <p class="small text-muted mb-2">
+                        {{-- Which one shows follows the order (setReviewFlow below). --}}
+                        <p class="small text-muted mb-2" data-review-flow="approve">
                             The customer saw the system's estimate. Approving confirms it, so change a unit price first
                             if the job will cost more or less. The customer is told the confirmed total, and it is the
                             amount on the transaction slip.
+                        </p>
+                        <p class="small text-muted mb-2" data-review-flow="price-first" hidden>
+                            The customer saw the system's estimate. Setting the final price sends it to them, so change a
+                            unit price first if the job will cost more or less. They then have
+                            {{ config('fablab.checkout_days') }} days to check out (PAXS or a Purchase Request) or decline it.
                         </p>
                         <div class="table-responsive border rounded-3 mb-3 overflow-hidden">
                             <table class="table align-middle mb-0 modal-table">
@@ -331,6 +337,31 @@
         return valid;
     }
 
+    /**
+     * Approving an order the customer submitted for approval sets its final
+     * price and sends it to them to check out (ICTU suggestions #11); one
+     * placed the old way, with its payment already chosen, is approved
+     * outright. The explanation and the button follow whichever this is.
+     */
+    function setReviewFlow(priceFirst) {
+        const modal = document.getElementById('reviewOrderModal');
+        modal.dataset.flow = priceFirst ? 'price-first' : 'approve';
+        modal.querySelectorAll('[data-review-flow]').forEach(function (el) {
+            el.hidden = el.dataset.reviewFlow !== modal.dataset.flow;
+        });
+
+        const btn = document.getElementById('btnApproveOrder');
+        if (btn) {
+            btn.querySelector('.btn-text').innerHTML = approveLabel();
+        }
+    }
+
+    function approveLabel() {
+        return document.getElementById('reviewOrderModal').dataset.flow === 'price-first'
+            ? '<i class="bi bi-tag me-1"></i>Set Final Price'
+            : '<i class="bi bi-check-lg me-1"></i>Approve Order';
+    }
+
     function submitReviewWithLoading(status) {
         if (status === 'approved' && !confirmedPricesValid()) {
             return;
@@ -375,7 +406,7 @@
                 if (btn) {
                     btn.disabled = false;
                     btn.querySelector('.spinner-border').classList.add('d-none');
-                    btn.querySelector('.btn-text').innerHTML = '<i class="bi bi-check-lg me-1"></i>Approve Order';
+                    btn.querySelector('.btn-text').innerHTML = approveLabel();
                 }
             });
         }

@@ -252,12 +252,16 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::post('/customer/cart/add', [\App\Http\Controllers\Customer\CartController::class, 'add'])->name('customer.cart.add');
     Route::post('/customer/cart/update', [\App\Http\Controllers\Customer\CartController::class, 'update'])->name('customer.cart.update');
     Route::post('/customer/cart/remove', [\App\Http\Controllers\Customer\CartController::class, 'remove'])->name('customer.cart.remove');
-    Route::post('/customer/cart/checkout', [\App\Http\Controllers\Customer\CartController::class, 'checkout'])->name('customer.cart.checkout');
+    // Submitting asks FabLab for the final price; checkout comes after, on My Orders.
+    Route::post('/customer/cart/submit', [\App\Http\Controllers\Customer\CartController::class, 'submit'])->name('customer.cart.submit');
     Route::get('/customer/cart/count', [\App\Http\Controllers\Customer\CartController::class, 'count'])->name('customer.cart.count');
 
     // Customer Routes/Orders
     Route::get('/customer/orders', [\App\Http\Controllers\Customer\OrderController::class, 'index'])->name('customer.orders.index');
     Route::post('/customer/orders/{id}/cancel', [\App\Http\Controllers\Customer\OrderController::class, 'cancel'])->name('customer.orders.cancel');
+    // Once FabLab has set the final price: check out (PAXS or a Purchase Request), or decline.
+    Route::post('/customer/orders/{id}/checkout', [\App\Http\Controllers\Customer\OrderController::class, 'checkout'])->name('customer.orders.checkout');
+    Route::post('/customer/orders/{id}/decline', [\App\Http\Controllers\Customer\OrderController::class, 'decline'])->name('customer.orders.decline');
     // Procurement's PR number is what releases a held order for review.
     Route::post('/customer/orders/{id}/pr-number', [\App\Http\Controllers\Customer\OrderController::class, 'submitPrNumber'])->name('customer.orders.prNumber');
     Route::get('/customer/orders/{id}/receipt', [\App\Http\Controllers\Customer\OrderController::class, 'receipt'])->name('customer.orders.receipt');

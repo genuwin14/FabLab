@@ -42,7 +42,9 @@ class AppServiceProvider extends ServiceProvider
             $latestActiveOrder = null;
             if (\Illuminate\Support\Facades\Auth::check()) {
                 $userId = \Illuminate\Support\Facades\Auth::id();
-                $activeStatuses = ['pending', 'processing'];
+                // A priced order waiting on the customer's checkout is the
+                // one most worth a nudge.
+                $activeStatuses = ['pending', 'price_set', 'processing'];
 
                 $count = \App\Models\Order::where('user_id', $userId)
                     ->whereIn('status', $activeStatuses)

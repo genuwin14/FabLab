@@ -14,10 +14,10 @@ use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 /**
- * Checkout confirms itself to the customer by email as well as the in-app
- * bell — including a Purchase Request order, which gets its filing
- * instructions in writing because nothing else emails the customer until an
- * admin reviews it.
+ * Submitting an order confirms itself to the customer by email as well as
+ * the in-app bell. Since ICTU suggestions #11 the confirmation says FabLab
+ * sets the final price, and that checking out comes after. An order placed
+ * the old way on a Purchase Request got its filing instructions in it.
  */
 class OrderPlacedEmailTest extends TestCase
 {
@@ -43,7 +43,8 @@ class OrderPlacedEmailTest extends TestCase
         ]);
     }
 
-    private function checkout(string $method): Order
+    /** Submit two mugs for approval, as the cart does. */
+    private function submit(array $fields = []): Order
     {
         Sanctum::actingAs($this->customer);
 
@@ -54,21 +55,18 @@ class OrderPlacedEmailTest extends TestCase
             'price' => 100,
         ]);
 
-        $this->post(route('customer.cart.checkout'), [
+        $this->post(route('customer.cart.submit'), $fields + [
             'selected_items' => [(string) $line->cart_item_id],
-            'payment_method' => $method,
-            // A Purchase Request is always filed by an office.
-            'office' => $method === Order::METHOD_PR ? 'Office of the Registrar' : null,
         ]);
 
         return Order::latest('order_id')->first();
     }
 
-    public function test_checkout_emails_the_customer_a_confirmation(): void
+    public function test_submitting_emails_the_customer_a_confirmation(): void
     {
         Notification::fake();
 
-        $this->checkout(Order::METHOD_CASH);
+        $this->submit();
 
         Notification::assertSentTo(
             $this->customer,
@@ -78,9 +76,9 @@ class OrderPlacedEmailTest extends TestCase
         );
     }
 
-    public function test_a_cash_confirmation_lists_the_items_and_says_review_is_next(): void
+    public function test_the_confirmation_lists_the_items_and_says_the_price_comes_next(): void
     {
-        $order = $this->checkout(Order::METHOD_CASH);
+        $order = $this->submit();
 
         $mail = (new OrderPlaced($order))->toMail($this->customer);
         $html = view($mail->view, $mail->viewData)->render();
@@ -88,25 +86,32 @@ class OrderPlacedEmailTest extends TestCase
         $this->assertStringContainsString("Order {$order->order_number} - Received", $mail->subject);
         $this->assertStringContainsString('Mug', $html);
         $this->assertStringContainsString('200.00', $html);
-        $this->assertStringContainsString('awaiting review', $html);
+        $this->assertStringContainsString('sets the final price', $html);
+        $this->assertStringContainsString('check', $html);
+        $this->assertStringNotContainsString('transaction slip', $html);
     }
 
-    public function test_a_pr_confirmation_carries_the_filing_instructions(): void
+    /** An order placed the old way on a Purchase Request carried the filing instructions. */
+    public function test_an_old_style_pr_confirmation_carries_the_filing_instructions(): void
     {
-        config(['fablab.pr_deadline_days' => 3, 'fablab.procurement_email' => 'procurement@example.test']);
+        config(['fablab.procurement_email' => 'procurement@example.test']);
 
-        $order = $this->checkout(Order::METHOD_PR);
+        $order = Order::create([
+            'order_number' => 'ORDR-20261101-0001', 'user_id' => $this->customer->id, 'status' => 'awaiting_pr',
+            'payment_method' => Order::METHOD_PR, 'office' => 'Registrar', 'total_amount' => 200,
+            'pr_deadline' => now()->setDate(2026, 11, 8),
+        ]);
 
         $mail = (new OrderPlaced($order))->toMail($this->customer);
         $html = view($mail->view, $mail->viewData)->render();
 
         $this->assertStringContainsString('procurement@example.test', $html);
-        $this->assertStringContainsString($order->pr_deadline->format('j M Y'), $html);
+        $this->assertStringContainsString('8 Nov 2026', $html);
     }
 
     /**
      * The Settings switch is about the in-app bell. The confirmation email
-     * follows what the customer ticked at checkout.
+     * follows what the customer ticked when submitting.
      */
     public function test_turning_notifications_off_silences_the_bell_but_not_the_confirmation_email(): void
     {
@@ -114,7 +119,7 @@ class OrderPlacedEmailTest extends TestCase
 
         $this->customer->update(['notifications_enabled' => false]);
 
-        $this->checkout(Order::METHOD_CASH);
+        $this->submit();
 
         Notification::assertSentTo(
             $this->customer,
@@ -129,18 +134,7 @@ class OrderPlacedEmailTest extends TestCase
 
         $this->customer->update(['notifications_enabled' => false]);
 
-        Sanctum::actingAs($this->customer);
-        $line = CartItem::create([
-            'user_id' => $this->customer->id, 'product_id' => $this->product->product_id,
-            'quantity' => 1, 'price' => 100,
-        ]);
-
-        $this->post(route('customer.cart.checkout'), [
-            'selected_items' => [$line->lineKey()],
-            'payment_method' => Order::METHOD_CASH,
-            'notify_email' => 0,
-            'notify_sms' => 0,
-        ]);
+        $this->submit(['notify_email' => 0, 'notify_sms' => 0]);
 
         $this->assertSame(1, Order::count());
         Notification::assertNotSentTo($this->customer, OrderPlaced::class);

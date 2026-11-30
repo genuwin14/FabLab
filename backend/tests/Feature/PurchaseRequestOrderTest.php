@@ -17,9 +17,11 @@ use Tests\TestCase;
 
 /**
  * The Purchase Request path, for buyers going through CSPC procurement rather
- * than PAXS. The order is held until procurement issues a PR number,
- * then the Notice of Award starts production and the Purchase Order releases
- * it for delivery. Nobody at FabLab can jump ahead of the paperwork.
+ * than PAXS. Since ICTU suggestions #11 FabLab prices the order first, and
+ * the customer chooses a Purchase Request when checking out. The order is
+ * then held until procurement issues a PR number, which approves it; the
+ * Notice of Award starts production and the Purchase Order releases it for
+ * delivery. Nobody at FabLab can jump ahead of the paperwork.
  */
 class PurchaseRequestOrderTest extends TestCase
 {
@@ -49,7 +51,7 @@ class PurchaseRequestOrderTest extends TestCase
 
     // ---------------------------------------------------------------- checkout
 
-    public function test_choosing_pr_holds_the_order_short_of_review(): void
+    public function test_checking_out_on_a_pr_holds_the_order_for_its_number(): void
     {
         $order = $this->checkout(Order::METHOD_PR);
 
@@ -59,24 +61,25 @@ class PurchaseRequestOrderTest extends TestCase
         $this->assertNull($order->pr_number);
     }
 
-    public function test_the_cashier_path_is_untouched(): void
+    /** PAXS approves it at once: the price is set, and the slip is ready. */
+    public function test_checking_out_at_paxs_approves_it(): void
     {
         $order = $this->checkout(Order::METHOD_CASH);
 
-        $this->assertSame('pending', $order->status);
+        $this->assertSame('approved', $order->status);
+        $this->assertSame(Order::METHOD_CASH, $order->payment_method);
         $this->assertNull($order->pr_deadline);
     }
 
-    public function test_checkout_defaults_to_cash_when_no_method_is_sent(): void
+    public function test_checkout_asks_how_the_order_is_paid(): void
     {
+        $order = $this->priced();
+
         Sanctum::actingAs($this->customer);
-        $this->cartLine();
+        $this->post(route('customer.orders.checkout', $order->order_id), [])
+            ->assertSessionHasErrors('payment_method');
 
-        $this->post(route('customer.cart.checkout'), [
-            'selected_items' => [$this->cartKey()],
-        ]);
-
-        $this->assertSame(Order::METHOD_CASH, Order::first()->payment_method);
+        $this->assertSame('price_set', $order->refresh()->status);
     }
 
     public function test_the_window_is_the_configured_number_of_days(): void
@@ -89,17 +92,19 @@ class PurchaseRequestOrderTest extends TestCase
         $this->assertSame('2026-08-30', $order->pr_deadline->toDateString());
     }
 
-    public function test_a_held_order_does_not_disturb_staff_yet(): void
+    /** Once when there is a price to set, and once when it is checked out. */
+    public function test_staff_hear_when_it_is_submitted_and_checked_out(): void
     {
         $this->checkout(Order::METHOD_PR);
 
-        $this->assertSame(0, $this->admin->notifications()->count());
-        $this->assertSame(0, $this->staff->notifications()->count());
+        $this->assertSame(2, $this->admin->notifications()->count());
+        $this->assertSame(2, $this->staff->notifications()->count());
     }
 
     // --------------------------------------------------------------- PR number
 
-    public function test_the_pr_number_releases_the_order_for_review(): void
+    /** Priced before checkout, so nothing is left to review: the number approves it. */
+    public function test_the_pr_number_approves_a_priced_order(): void
     {
         $order = $this->checkout(Order::METHOD_PR);
 
@@ -107,19 +112,38 @@ class PurchaseRequestOrderTest extends TestCase
         $this->post(route('customer.orders.prNumber', $order->order_id), ['pr_number' => 'PR-2026-001']);
 
         $order->refresh();
-        $this->assertSame('pending', $order->status);
+        $this->assertSame('approved', $order->status);
         $this->assertSame('PR-2026-001', $order->pr_number);
     }
 
-    public function test_staff_hear_about_it_only_once_it_is_reviewable(): void
+    /** An order placed before prices came first still goes to review with its number. */
+    public function test_an_old_style_pr_order_goes_to_review_with_its_number(): void
+    {
+        $order = Order::create([
+            'order_number' => 'ORDR-20261101-0001', 'user_id' => $this->customer->id,
+            'status' => 'awaiting_pr', 'payment_method' => Order::METHOD_PR, 'office' => 'Registrar',
+            'pr_deadline' => now()->addDays(7), 'total_amount' => 200,
+        ]);
+
+        Sanctum::actingAs($this->customer);
+        $this->post(route('customer.orders.prNumber', $order->order_id), ['pr_number' => 'PR-OLD-1']);
+
+        $this->assertSame('pending', $order->refresh()->status);
+    }
+
+    public function test_staff_hear_about_the_pr_number(): void
     {
         $order = $this->checkout(Order::METHOD_PR);
+        $before = $this->admin->notifications()->count();
 
         Sanctum::actingAs($this->customer);
         $this->post(route('customer.orders.prNumber', $order->order_id), ['pr_number' => 'PR-2026-001']);
 
-        $this->assertSame(1, $this->admin->notifications()->count());
-        $this->assertSame(1, $this->staff->notifications()->count());
+        $this->assertSame($before + 1, $this->admin->notifications()->count());
+        // They land within the same second, so look for it rather than take the "latest".
+        $this->assertTrue($this->admin->notifications()->get()->contains(
+            fn ($notification) => str_contains($notification->data['body'], 'PR-2026-001')
+        ));
     }
 
     public function test_a_lapsed_window_refuses_a_late_pr_number(): void
@@ -422,19 +446,37 @@ class PurchaseRequestOrderTest extends TestCase
         return (string) CartItem::where('user_id', $this->customer->id)->first()->cart_item_id;
     }
 
+    /**
+     * An order taken from the cart to checkout: submitted for approval,
+     * priced by the admin, and checked out by the customer.
+     */
     private function checkout(string $method): Order
     {
-        Sanctum::actingAs($this->customer);
-        $this->cartLine();
+        $order = $this->priced();
 
-        $this->post(route('customer.cart.checkout'), [
-            'selected_items' => [$this->cartKey()],
+        Sanctum::actingAs($this->customer);
+        $this->post(route('customer.orders.checkout', $order->order_id), [
             'payment_method' => $method,
             // A Purchase Request is always filed by an office.
             'office' => $method === Order::METHOD_PR ? 'Office of the Registrar' : null,
         ]);
 
-        return Order::latest('order_id')->first();
+        return $order->refresh();
+    }
+
+    /** Submitted from the cart and priced by the admin: Ready for Checkout. */
+    private function priced(): Order
+    {
+        Sanctum::actingAs($this->customer);
+        $this->cartLine();
+        $this->post(route('customer.cart.submit'), ['selected_items' => [$this->cartKey()]]);
+
+        $order = Order::latest('order_id')->first();
+
+        Sanctum::actingAs($this->admin);
+        $this->post(route('admin.orders.review', $order->order_id), ['status' => 'approved']);
+
+        return $order->refresh();
     }
 
     /** A PR order that has its number and has cleared admin review. */

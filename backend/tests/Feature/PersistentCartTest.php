@@ -146,7 +146,7 @@ class PersistentCartTest extends TestCase
         $this->addToCart(2);
         $this->postJson(route('customer.cart.add'), ['product_id' => $second->product_id, 'quantity' => 1])->assertOk();
 
-        $this->post(route('customer.cart.checkout'), [
+        $this->post(route('customer.cart.submit'), [
             'selected_items' => [(string) $this->product->product_id],
         ])->assertRedirect(route('customer.orders.index'));
 
@@ -176,7 +176,7 @@ class PersistentCartTest extends TestCase
 
         \Illuminate\Support\Facades\Notification::fake();
 
-        $this->post(route('customer.cart.checkout'), [
+        $this->post(route('customer.cart.submit'), [
             'selected_items' => [(string) $this->product->product_id],
         ])->assertRedirect(route('customer.orders.index'));
 

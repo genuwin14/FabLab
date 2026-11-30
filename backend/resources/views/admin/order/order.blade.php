@@ -222,6 +222,7 @@
                                                             'approved' => ['rgba(13, 110, 253, 0.12)', '#0d6efd', 'bi-clipboard-check'],
                                                             'paid' => ['rgba(32, 201, 151, 0.15)', '#0f8a6a', 'bi-cash-coin'],
                                                             'processing' => ['rgba(13, 202, 240, 0.15)', '#087990', 'bi-arrow-repeat'],
+                                                            'price_set' => ['rgba(253, 126, 20, 0.14)', '#b95900', 'bi-tag'],
                                                             'awaiting_pr' => ['rgba(108, 117, 125, 0.15)', '#5c636a', 'bi-file-earmark-text'],
                                                             'ready_for_pickup' => ['rgba(255, 193, 7, 0.18)', '#997404', 'bi-bag-check'],
                                                             'for_delivery' => ['rgba(111, 66, 193, 0.14)', '#6f42c1', 'bi-truck'],
@@ -302,9 +303,10 @@
                                                                 </a>
                                                             @endif
                                                         @endforeach
-                                                        @if(in_array($order->status, ['approved', 'paid', 'processing', 'ready_for_pickup', 'for_delivery']))
+                                                        @if(in_array($order->status, ['price_set', 'approved', 'paid', 'processing', 'ready_for_pickup', 'for_delivery']))
                                                             {{-- Past review but not yet handed over: cancelling here
-                                                                 returns the stock and the materials it consumed. --}}
+                                                                 returns the stock and the materials it consumed
+                                                                 (or, waiting on checkout, set aside). --}}
                                                             {{-- The label hides when the table is short of room;
                                                                  the title still says what the icon does. --}}
                                                             <button class="btn btn-outline-danger btn-sm table-action-btn px-3 fw-bold shadow-sm btn-review-order collapses-to-icon"
@@ -685,6 +687,8 @@
                         : `/admin/orders/${order.order_id}/review`;
 
                     setReviewMode(mode);
+                    // An order submitted for approval gets its price set, not approved.
+                    setReviewFlow(!!order.price_first);
 
                     document.getElementById('reviewOrderNumber').textContent = '#' + order.order_number;
                     document.getElementById('reviewCustomerName').textContent = order.user ? (order.user.fullname || order.user.name || 'Guest') : 'Guest';

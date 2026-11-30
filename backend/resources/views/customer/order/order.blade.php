@@ -345,7 +345,7 @@
                                                 <select id="orderStatusFilter"
                                                     class="form-select rounded-2 w-100">
                                                     <option value="">All Statuses</option>
-                                                    @foreach(['pending', 'awaiting_pr', 'approved', 'paid', 'processing', 'ready_for_pickup', 'for_delivery', 'completed', 'cancelled'] as $s)
+                                                    @foreach(\App\Models\Order::STATUSES as $s)
                                                         <option value="{{ $s }}">
                                                             {{ \App\Models\Order::statusLabel($s) }}
                                                         </option>
@@ -396,6 +396,7 @@
                                                 @php
                                                     $statusColors = [
                                                         'pending' => 'bg-warning text-dark',
+                                                        'price_set' => 'bg-accent text-primary',
                                                         'processing' => 'bg-info text-white',
                                                         'awaiting_pr' => 'bg-secondary text-white',
                                                         'ready_for_pickup' => 'bg-primary text-white',
@@ -443,7 +444,27 @@
                                                     <i class="bi bi-hourglass-split me-2 mt-1"></i>
                                                     <div class="lh-sm">
                                                         <span class="fw-bold">Waiting for Approval</span><br>
-                                                        Please wait for admin approval before paying.
+                                                        @if($order->isPriceFirst())
+                                                            FabLab is reviewing your order and will set the final price. You check out after that.
+                                                        @else
+                                                            Please wait for admin approval before paying.
+                                                        @endif
+                                                    </div>
+                                                </div>
+                                            @endif
+
+                                            {{-- ICTU suggestions #11: the price is set, and the order waits on the customer. --}}
+                                            @if($order->awaitsCheckout())
+                                                <div class="alert d-flex align-items-start mb-3 p-2 small border-0 rounded-3 text-dark"
+                                                    style="background-color: rgba(255, 197, 8, 0.15);" role="alert">
+                                                    <i class="bi bi-tag-fill me-2 mt-1"></i>
+                                                    <div class="lh-sm">
+                                                        <span class="fw-bold">Final Price Set - Action Required</span><br>
+                                                        Check out by {{ $order->checkout_deadline?->format('j M Y') ?? 'the deadline' }}
+                                                        @if(! is_null($order->checkoutDaysRemaining()))
+                                                            ({{ $order->checkoutDaysRemaining() === 0 ? 'today' : $order->checkoutDaysRemaining() . ' ' . \Illuminate\Support\Str::plural('day', $order->checkoutDaysRemaining()) . ' left' }}),
+                                                        @endif
+                                                        or decline it. Your items are held until then.
                                                     </div>
                                                 </div>
                                             @endif
@@ -530,6 +551,24 @@
                                                             data-url="{{ route('customer.orders.prNumber', $order->order_id) }}">
                                                             <i class="bi bi-file-earmark-text me-1"></i>Enter PR Number
                                                         </button>
+                                                    @elseif($order->awaitsCheckout())
+                                                        <button type="button"
+                                                            class="btn btn-accent btn-sm table-action-btn shadow-sm flex-grow-1 fw-bold"
+                                                            data-bs-toggle="modal" data-bs-target="#checkoutOrderModal"
+                                                            data-order-number="{{ $order->order_number }}"
+                                                            data-total="₱{{ number_format($order->total_amount, 2) }}"
+                                                            data-deadline="{{ $order->checkout_deadline?->format('j M Y') }}"
+                                                            data-url="{{ route('customer.orders.checkout', $order->order_id) }}">
+                                                            <i class="bi bi-bag-check me-1"></i>Check Out
+                                                        </button>
+                                                        <button type="button"
+                                                            class="btn btn-outline-danger btn-sm table-action-btn shadow-sm fw-bold"
+                                                            data-bs-toggle="modal" data-bs-target="#declineOrderModal"
+                                                            data-order-number="{{ $order->order_number }}"
+                                                            data-total="₱{{ number_format($order->total_amount, 2) }}"
+                                                            data-url="{{ route('customer.orders.decline', $order->order_id) }}">
+                                                            Decline
+                                                        </button>
                                                     @elseif($order->status == 'pending')
                                                         <button type="button"
                                                             class="btn btn-outline-danger btn-sm table-action-btn shadow-sm flex-grow-1 fw-bold"
@@ -579,6 +618,7 @@
                                                         'approved' => ['rgba(13, 110, 253, 0.12)', '#0d6efd', 'bi-clipboard-check'],
                                                         'paid' => ['rgba(32, 201, 151, 0.15)', '#0f8a6a', 'bi-cash-coin'],
                                                         'processing' => ['rgba(13, 202, 240, 0.15)', '#087990', 'bi-arrow-repeat'],
+                                                        'price_set' => ['rgba(253, 126, 20, 0.14)', '#b95900', 'bi-tag'],
                                                         'awaiting_pr' => ['rgba(108, 117, 125, 0.15)', '#5c636a', 'bi-file-earmark-text'],
                                                         'ready_for_pickup' => ['rgba(255, 193, 7, 0.18)', '#997404', 'bi-bag-check'],
                                                         'for_delivery' => ['rgba(111, 66, 193, 0.14)', '#6f42c1', 'bi-truck'],
@@ -621,6 +661,24 @@
                                                                     data-deadline="{{ $order->pr_deadline?->format('j M Y') }}"
                                                                     data-url="{{ route('customer.orders.prNumber', $order->order_id) }}">
                                                                     <i class="bi bi-file-earmark-text me-1"></i>PR Number
+                                                                </button>
+                                                            @elseif($order->awaitsCheckout())
+                                                                <button type="button"
+                                                                    class="btn btn-accent btn-sm table-action-btn px-3 fw-bold shadow-sm"
+                                                                    data-bs-toggle="modal" data-bs-target="#checkoutOrderModal"
+                                                                    data-order-number="{{ $order->order_number }}"
+                                                                    data-total="₱{{ number_format($order->total_amount, 2) }}"
+                                                                    data-deadline="{{ $order->checkout_deadline?->format('j M Y') }}"
+                                                                    data-url="{{ route('customer.orders.checkout', $order->order_id) }}">
+                                                                    <i class="bi bi-bag-check me-1"></i>Check Out
+                                                                </button>
+                                                                <button type="button"
+                                                                    class="btn btn-outline-danger btn-sm table-action-btn px-3 fw-bold shadow-sm"
+                                                                    data-bs-toggle="modal" data-bs-target="#declineOrderModal"
+                                                                    data-order-number="{{ $order->order_number }}"
+                                                                    data-total="₱{{ number_format($order->total_amount, 2) }}"
+                                                                    data-url="{{ route('customer.orders.decline', $order->order_id) }}">
+                                                                    <i class="bi bi-x-lg me-1"></i>Decline
                                                                 </button>
                                                             @elseif($order->status == 'pending')
                                                                 <button type="button"
@@ -677,6 +735,8 @@
 
     @include('customer.order.components.cancel-modal')
     @include('customer.order.components.pr-number-modal')
+    @include('customer.order.components.checkout-modal')
+    @include('customer.order.components.decline-modal')
 
     @push('scripts')
         <script>

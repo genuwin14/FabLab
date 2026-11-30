@@ -123,7 +123,7 @@ class ProductVariantStockTest extends TestCase
         // And the cart takes it without asking for a size or colour.
         Sanctum::actingAs($this->customer);
         $this->postJson(route('customer.cart.add'), ['product_id' => $mug->product_id, 'quantity' => 2])->assertOk();
-        $this->post(route('customer.cart.checkout'), ['selected_items' => [(string) $mug->product_id]])->assertRedirect();
+        $this->post(route('customer.cart.submit'), ['selected_items' => [(string) $mug->product_id]])->assertRedirect();
 
         $this->assertSame(18, $mug->fresh()->stock);
     }
@@ -181,7 +181,7 @@ class ProductVariantStockTest extends TestCase
         $this->add(['size' => 'large', 'color_id' => $this->navy->color_id], 2)->assertOk();
 
         $key = $this->shirt->product_id . '_v_' . $cell->product_variant_id;
-        $this->post(route('customer.cart.checkout'), ['selected_items' => [$key]])->assertRedirect();
+        $this->post(route('customer.cart.submit'), ['selected_items' => [$key]])->assertRedirect();
 
         $this->assertSame(3, $cell->fresh()->stock);
         $this->assertSame(103, $this->shirt->fresh()->stock, '100 in the first cell, 5 in Navy L, 2 sold.');
@@ -200,7 +200,7 @@ class ProductVariantStockTest extends TestCase
         $cell = $this->setCell('large', $this->navy, 5);
         Sanctum::actingAs($this->customer);
         $this->add(['size' => 'large', 'color_id' => $this->navy->color_id], 2)->assertOk();
-        $this->post(route('customer.cart.checkout'), ['selected_items' => [$this->shirt->product_id . '_v_' . $cell->product_variant_id]])->assertRedirect();
+        $this->post(route('customer.cart.submit'), ['selected_items' => [$this->shirt->product_id . '_v_' . $cell->product_variant_id]])->assertRedirect();
 
         $order = Order::where('user_id', $this->customer->id)->sole();
         $this->post("/customer/orders/{$order->order_id}/cancel")->assertRedirect();
@@ -240,7 +240,7 @@ class ProductVariantStockTest extends TestCase
         $key = CartItem::keyFor($line->product_id, $line->custom_design_id, $line->product_variant_id);
         $this->assertSame($this->shirt->product_id . '_custom_' . $line->custom_design_id, $key);
 
-        $this->postJson(route('customer.cart.checkout'), ['selected_items' => [$key]])
+        $this->postJson(route('customer.cart.submit'), ['selected_items' => [$key]])
             ->assertOk()
             ->assertJsonPath('success', true);
 
@@ -253,7 +253,7 @@ class ProductVariantStockTest extends TestCase
     {
         Sanctum::actingAs($this->customer);
 
-        $this->postJson(route('customer.cart.checkout'), ['selected_items' => ['999_custom_999']])
+        $this->postJson(route('customer.cart.submit'), ['selected_items' => ['999_custom_999']])
             ->assertStatus(422)
             ->assertJsonPath('success', false)
             ->assertJsonPath('message', 'Selected items are no longer available in cart.');

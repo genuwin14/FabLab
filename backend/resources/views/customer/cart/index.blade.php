@@ -161,88 +161,6 @@
                                         <span class="fw-medium">₱0.00</span>
                                     </div>
 
-                                    <div class="mb-3">
-                                        <label class="form-label fw-semibold small text-uppercase text-muted">How are you paying?</label>
-
-                                        <div class="checkout-option mb-2">
-                                            <input class="form-check-input" type="radio" name="payment_method"
-                                                id="paymentMethodCash" value="cash" checked>
-                                            <label class="form-check-label" for="paymentMethodCash">
-                                                <span class="fw-semibold">PAXS</span>
-                                                <span class="d-block text-muted">Pay over the counter against your transaction slip.</span>
-                                            </label>
-                                        </div>
-
-                                        <div class="checkout-option">
-                                            <input class="form-check-input" type="radio" name="payment_method"
-                                                id="paymentMethodPr" value="pr">
-                                            <label class="form-check-label" for="paymentMethodPr">
-                                                <span class="fw-semibold">Purchase Request (PR)</span>
-                                                <span class="d-block text-muted">For departments buying through CSPC procurement.</span>
-                                            </label>
-                                        </div>
-                                    </div>
-
-                                    <div class="alert alert-info border-0 rounded-3 mb-4 d-flex align-items-start" data-notice="cash">
-                                        <i class="bi bi-info-circle-fill me-2 fs-5 mt-1"></i>
-                                        <div class="small">
-                                            <strong>Payment Notice:</strong><br>
-                                            After placing your order, a transaction slip will be generated. Please present this slip at <strong>PAXS</strong> for payment.
-                                        </div>
-                                    </div>
-
-                                    {{-- Hidden with d-none rather than the hidden attribute: these alerts carry
-                                         d-flex, and Bootstrap's display utilities are !important, so they would
-                                         win over the browser's default for [hidden] and show both notices. --}}
-                                    <div class="alert alert-warning border-0 rounded-3 mb-4 d-none align-items-start" data-notice="pr">
-                                        <i class="bi bi-clock-history me-2 fs-5 mt-1"></i>
-                                        <div class="small">
-                                            <strong>Purchase Request:</strong><br>
-                                            File your PR with <strong>{{ config('fablab.procurement_email') }}</strong>, then enter the PR number on your order.
-                                            You have <strong>{{ config('fablab.pr_deadline_days') }} days</strong> — the order is held until the number arrives, and closes if it doesn't.
-                                        </div>
-                                    </div>
-
-                                    {{-- Who the order is for. A Purchase Request is filed by an
-                                         office, so choosing one selects Office and locks Personal
-                                         out — see syncOrderedFor() below. --}}
-                                    <div class="mb-3">
-                                        <label class="form-label fw-semibold small text-uppercase text-muted">Who is this order for?</label>
-
-                                        <div class="checkout-option mb-2">
-                                            <input class="form-check-input" type="radio" name="ordered_for"
-                                                id="orderedForPersonal" value="personal" checked>
-                                            <label class="form-check-label" for="orderedForPersonal">
-                                                <span class="fw-semibold">Personal</span>
-                                                <span class="d-block text-muted">You are buying this for yourself.</span>
-                                            </label>
-                                        </div>
-
-                                        <div class="checkout-option">
-                                            <input class="form-check-input" type="radio" name="ordered_for"
-                                                id="orderedForOffice" value="office">
-                                            <label class="form-check-label" for="orderedForOffice">
-                                                <span class="fw-semibold">Office</span>
-                                                <span class="d-block text-muted">For a CSPC office or department.</span>
-                                            </label>
-                                        </div>
-
-                                        <div class="mt-2 d-none" id="officeField">
-                                            <label for="officeInput" class="visually-hidden">Office name</label>
-                                            <input type="text" id="officeInput" class="form-control" maxlength="255"
-                                                list="officeSuggestions" autocomplete="off"
-                                                placeholder="e.g. Office of the Registrar">
-                                            <datalist id="officeSuggestions">
-                                                @foreach($pastOffices as $pastOffice)
-                                                    <option value="{{ $pastOffice }}"></option>
-                                                @endforeach
-                                            </datalist>
-                                            <div class="form-text d-none" id="officePrHint">
-                                                A Purchase Request is filed by an office, so name the office buying this.
-                                            </div>
-                                        </div>
-                                    </div>
-
                                     {{-- How the customer hears about this order besides the bell,
                                          which always rings. The boxes start as they were on the
                                          customer's last order — see CartController::updateDefaults(). --}}
@@ -254,7 +172,7 @@
                                                 {{ $updates['email'] ? 'checked' : '' }}>
                                             <label class="form-check-label" for="notifyEmail">
                                                 <span class="fw-semibold">Email</span>
-                                                <span class="d-block text-muted text-break">Updates go to {{ auth()->user()->email }}, and so does your transaction slip.</span>
+                                                <span class="d-block text-muted text-break">Updates go to {{ auth()->user()->email }}, including the final price and your transaction slip.</span>
                                             </label>
                                         </div>
 
@@ -281,26 +199,27 @@
                                         <h4 class="fw-bold text-primary mb-0" id="summaryTotal">₱{{ number_format($total ?? 0, 2) }}</h4>
                                     </div>
 
-                                    {{-- The panel: the cost the system gives is an estimate, and the
-                                         shop confirms it. Said here, where the customer commits to it. --}}
+                                    {{-- The panel: the cost the system gives is an estimate. Since
+                                         ICTU suggestions #11 FabLab sets the final price before the
+                                         customer checks out, so this says what happens instead. --}}
                                     <div class="estimate-callout mb-4" role="note">
                                         <i class="bi bi-exclamation-circle-fill"></i>
                                         <div>
                                             <strong>This is an estimate, not the final price.</strong>
-                                            FabLab reviews your order and confirms the final amount before you pay.
-                                            The confirmed amount is the one on your transaction slip.
+                                            Submit your order and FabLab sets the final price. You check out from My
+                                            Orders after that, paying at PAXS or through a Purchase Request, or decline it.
                                         </div>
                                     </div>
 
-                                    <form id="checkoutForm" action="{{ route('customer.cart.checkout') }}" method="POST">
+                                    <form id="checkoutForm" action="{{ route('customer.cart.submit') }}" method="POST">
                                         @csrf
                                         <div id="selectedItemsContainer"></div>
                                         <button type="submit" id="checkoutBtn" class="btn btn-primary w-100 py-3 rounded-pill fw-bold shadow-sm mb-3" {{ count($cart) == 0 ? 'disabled' : '' }}>
-                                            Proceed to Checkout
+                                            Submit for Approval
                                         </button>
                                     </form>
                                     <p class="text-center text-muted small mb-0">
-                                        <i class="bi bi-shield-check me-1"></i> Secure checkout powered by FABLAB
+                                        <i class="bi bi-shield-check me-1"></i> Nothing is charged until you check out.
                                     </p>
                                 </div>
                             </div>
@@ -497,33 +416,6 @@
                 updateSummary();
             });
 
-            // --- Who the order is for ---
-            // A Purchase Request is always an office's, so choosing it selects
-            // Office and takes Personal off the table until PAXS is back.
-            function syncOrderedFor() {
-                const isPr = $('input[name="payment_method"]:checked').val() === 'pr';
-
-                if (isPr) {
-                    $('#orderedForOffice').prop('checked', true);
-                }
-                $('#orderedForPersonal').prop('disabled', isPr);
-
-                $('#officeField').toggleClass('d-none', !$('#orderedForOffice').is(':checked'));
-                $('#officePrHint').toggleClass('d-none', !isPr);
-            }
-
-            function orderedFor() {
-                const forOffice = $('#orderedForOffice').is(':checked');
-
-                return {
-                    forOffice: forOffice,
-                    office: forOffice ? $.trim($('#officeInput').val()) : '',
-                };
-            }
-
-            // The browser may restore the radios on a back-navigation.
-            syncOrderedFor();
-
             // --- How the customer wants to hear about the order ---
             function updateChoice() {
                 return {
@@ -534,14 +426,10 @@
                 };
             }
 
-            $('input[name="ordered_for"]').on('change', function () {
-                syncOrderedFor();
-                if (orderedFor().forOffice && !orderedFor().office) {
-                    $('#officeInput').trigger('focus');
-                }
-            });
-
-            // --- Preview & Checkout Logic ---
+            // --- Preview & Submit ---
+            // How the order is paid for and who it is for are asked at
+            // checkout, once FabLab has set the final price (My Orders), so
+            // the preview only lists the items and the updates choice.
             $('#checkoutBtn').on('click', function(e) {
                 e.preventDefault();
 
@@ -551,29 +439,14 @@
                      return;
                 }
 
-                // Asked here rather than after Confirm, so the preview slip
-                // never shows an order the server would turn down.
-                const isPr = $('input[name="payment_method"]:checked').val() === 'pr';
-                const buyer = orderedFor();
-                if (buyer.forOffice && !buyer.office) {
-                    showToast(isPr
-                        ? 'A Purchase Request is filed by an office. Enter which office this order is for.'
-                        : 'Enter which office this order is for.', 'error');
-                    $('#officeInput').trigger('focus');
-                    return;
-                }
-
-                $('#previewOrderedFor').text(buyer.forOffice ? buyer.office : 'Personal');
-                $('#previewChannel').text(isPr ? 'Procurement' : 'PAXS');
-                $('[data-preview-next]').each(function () {
-                    this.hidden = $(this).data('preview-next') !== (isPr ? 'pr' : 'cash');
-                });
-
                 // Worded like Order::updates_via, which the order shows later.
                 const updates = updateChoice();
                 const ways = [updates.email && 'Email', updates.sms && 'SMS'].filter(Boolean);
                 $('#previewUpdates').text(ways.length ? ways.join(' + ') : 'In-app only');
-                $('[data-preview-slip-email]').prop('hidden', !updates.email);
+                // "You are told in the bell and by email and SMS."
+                $('[data-preview-told-by]').text(ways.length
+                    ? ' and by ' + ways.map(function (way) { return way === 'Email' ? 'email' : way; }).join(' and ')
+                    : '');
 
                 // Populate Preview Modal
                 const previewBody = $('#previewItemsBody');
@@ -604,26 +477,10 @@
                 previewModal.show();
             });
 
-            // Swap the payment notice to match the chosen method.
-            $('input[name="payment_method"]').on('change', function () {
-                const method = $('input[name="payment_method"]:checked').val();
-                $('[data-notice]').each(function () {
-                    // Swap both classes explicitly — leaving d-flex on a hidden
-                    // alert pits two !important display rules against each other.
-                    const show = $(this).data('notice') === method;
-                    $(this).toggleClass('d-none', !show).toggleClass('d-flex', show);
-                });
-
-                syncOrderedFor();
-                if (method === 'pr' && !orderedFor().office) {
-                    $('#officeInput').trigger('focus');
-                }
-            });
-
-            // Confirm Place Order
+            // Submit for approval
             $('#confirmPlaceOrderBtn').on('click', function() {
                 const btn = $(this);
-                btn.prop('disabled', true).text('Processing...');
+                btn.prop('disabled', true).text('Submitting...');
 
                 // Collect selected items
                 let selectedItems = [];
@@ -632,14 +489,11 @@
                 });
 
                 $.ajax({
-                    url: "{{ route('customer.cart.checkout') }}",
+                    url: "{{ route('customer.cart.submit') }}",
                     method: "POST",
                     data: {
                         _token: "{{ csrf_token() }}",
                         selected_items: selectedItems,
-                        payment_method: $('input[name="payment_method"]:checked').val() || 'cash',
-                        ordered_for: $('input[name="ordered_for"]:checked').val() || 'personal',
-                        office: orderedFor().office,
                         notify_email: updateChoice().email ? 1 : 0,
                         notify_sms: updateChoice().sms ? 1 : 0
                     },
@@ -652,23 +506,16 @@
                                 previewModal.hide();
                             }
 
-                            // Show approval modal, with the copy that matches
-                            // what the order is actually waiting on.
-                            const outcome = response.awaiting_pr ? 'pr' : 'cash';
-                            $('[data-checkout-outcome]').each(function () {
-                                this.hidden = $(this).data('checkout-outcome') !== outcome;
-                            });
-
                             const approvalModal = new bootstrap.Modal(document.getElementById('approvalModal'));
                             approvalModal.show();
                         } else {
-                             showToast(response.message || 'Checkout failed', 'error');
-                             btn.prop('disabled', false).text('Confirm Order');
+                             showToast(response.message || 'Submitting failed', 'error');
+                             btn.prop('disabled', false).text('Submit for Approval');
                         }
                     },
                     error: function(xhr) {
-                        btn.prop('disabled', false).text('Confirm Order');
-                        let msg = 'Checkout failed';
+                        btn.prop('disabled', false).text('Submit for Approval');
+                        let msg = 'Submitting failed';
                         if(xhr.responseJSON && xhr.responseJSON.message) {
                             msg = xhr.responseJSON.message;
                         }

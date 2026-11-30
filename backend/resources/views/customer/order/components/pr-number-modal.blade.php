@@ -37,7 +37,7 @@
                             <i class="bi bi-info-circle me-1"></i>
                             File your Purchase Request with
                             <strong class="text-primary">{{ config('fablab.procurement_email') }}</strong>.
-                            Once procurement approves it, enter the number here to release your order for review.
+                            Once procurement approves it, enter the number here to release your order.
                             <span id="prDeadlineNote"></span>
                         </p>
                     </div>

@@ -65,7 +65,7 @@ class NotificationLinkTest extends TestCase
 
         // The customer checks out on one address...
         Sanctum::actingAs($this->customer);
-        $this->postJson('http://127.0.0.1:8000/customer/cart/checkout', ['selected_items' => [$line->lineKey()]])->assertOk();
+        $this->postJson('http://127.0.0.1:8000/customer/cart/submit', ['selected_items' => [$line->lineKey()]])->assertOk();
         $order = Order::firstOrFail();
 
         // ...and nothing about that address is kept.

@@ -11,6 +11,7 @@ use App\Models\Product;
 use App\Models\User;
 use App\Notifications\Channels\SmsChannel;
 use App\Notifications\OrderPlaced;
+use App\Notifications\OrderPriced;
 use App\Notifications\OrderStatusChanged;
 use App\Notifications\PaymentRecorded;
 use App\Services\SmsService;
@@ -78,7 +79,10 @@ class OrderUpdateChoiceTest extends TestCase
         return $order->refresh();
     }
 
-    /** Check the one cart line out over AJAX, as the cart page does. */
+    /**
+     * Submit the one cart line for approval over AJAX, as the cart page does.
+     * The updates choice is asked there, so the price notice can follow it.
+     */
     private function checkout(array $fields = [])
     {
         Sanctum::actingAs($this->customer);
@@ -90,9 +94,8 @@ class OrderUpdateChoiceTest extends TestCase
             'price' => 100,
         ]);
 
-        return $this->postJson(route('customer.cart.checkout'), $fields + [
+        return $this->postJson(route('customer.cart.submit'), $fields + [
             'selected_items' => [$line->lineKey()],
-            'payment_method' => Order::METHOD_CASH,
         ]);
     }
 
@@ -358,9 +361,15 @@ class OrderUpdateChoiceTest extends TestCase
             'total_amount' => 1234567.89, 'pr_deadline' => now()->setDate(2026, 12, 31),
         ]);
 
+        $priced = new Order([
+            'order_number' => 'ORDR-20261125-0001', 'price_first' => true, 'status' => 'price_set',
+            'total_amount' => 1234567.89, 'checkout_deadline' => now()->setDate(2026, 12, 31),
+        ]);
+
         $texts = [
             'placed, PAXS' => (new OrderPlaced($paxs))->toSms($this->customer),
             'placed, PR' => (new OrderPlaced($pr))->toSms($this->customer),
+            'priced' => (new OrderPriced($priced))->toSms($this->customer),
             'payment recorded' => (new PaymentRecorded($paxs))->toSms($this->customer),
             'approved, PR' => (new OrderStatusChanged($pr, 'pending', 'approved'))->toSms($this->customer),
         ];
@@ -387,6 +396,8 @@ class OrderUpdateChoiceTest extends TestCase
         $pr = new Order(['order_number' => 'ORDR-2', 'payment_method' => Order::METHOD_PR, 'total_amount' => 1250, 'pr_deadline' => now()->setDate(2026, 12, 2)]);
 
         $this->assertSame('FABLAB: We received order ORDR-2. File your Purchase Request, then enter the PR number in My Orders by 2 Dec 2026.', (new OrderPlaced($pr))->toSms($this->customer));
+        $priced = new Order(['order_number' => 'ORDR-3', 'price_first' => true, 'status' => 'price_set', 'total_amount' => 1250, 'checkout_deadline' => now()->setDate(2026, 12, 7)]);
+        $this->assertSame('FABLAB: Order ORDR-3 is priced at PHP 1,250.00. Check out in My Orders by 7 Dec, or decline it.', (new OrderPriced($priced))->toSms($this->customer));
         $this->assertSame('FABLAB: Order ORDR-1 is approved at PHP 1,250.00. Open View Slip in My Orders and pay at PAXS.', (new OrderStatusChanged($order, 'pending', 'approved'))->toSms($this->customer));
         $this->assertSame('FABLAB: Order ORDR-2 is approved at PHP 1,250.00. Production starts once the Notice of Award is in.', (new OrderStatusChanged($pr, 'pending', 'approved'))->toSms($this->customer));
         $this->assertSame('FABLAB: Payment received for order ORDR-1, receipt no. OR-55. Show it when you collect the order.', (new PaymentRecorded($order))->toSms($this->customer));

@@ -66,6 +66,7 @@
                 @php
                     $statusLabel = match($latestActiveOrder->status) {
                         'pending' => 'Awaiting confirmation',
+                        'price_set' => 'Ready for checkout',
                         'processing' => 'In production',
                         default => ucfirst($latestActiveOrder->status),
                     };

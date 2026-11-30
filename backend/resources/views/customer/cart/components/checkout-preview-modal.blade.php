@@ -20,20 +20,13 @@
                     <p class="text-muted small" id="receiptDate"></p>
                 </div>
 
-                <!-- Customer Info. The last two lines are filled from the
-                     cart's choices when the preview opens. -->
+                <!-- Customer Info. Updates via is filled from the cart's
+                     choice when the preview opens; how it is paid for and who
+                     it is for are asked at checkout, after the final price. -->
                 <div class="mb-3 small">
                     <div class="d-flex justify-content-between gap-3">
                         <span class="text-muted">Customer:</span>
                         <span class="fw-bold text-dark text-end">{{ auth()->user()->fullname }}</span>
-                    </div>
-                    <div class="d-flex justify-content-between gap-3">
-                        <span class="text-muted text-nowrap">Ordered for:</span>
-                        <span class="fw-bold text-dark text-end text-break" id="previewOrderedFor">Personal</span>
-                    </div>
-                    <div class="d-flex justify-content-between gap-3">
-                        <span class="text-muted text-nowrap">Paid through:</span>
-                        <span class="fw-bold text-dark text-end" id="previewChannel">PAXS</span>
                     </div>
                     <div class="d-flex justify-content-between gap-3">
                         <span class="text-muted text-nowrap">Updates via:</span>
@@ -62,30 +55,23 @@
                 </div>
                 <p class="small mb-0 text-center" style="color: #7a5c00;">
                     <i class="bi bi-exclamation-circle-fill me-1"></i><strong>Estimate only.</strong>
-                    FabLab confirms the final price when it reviews your order.
+                    FabLab sets the final price before you check out.
                 </p>
 
                 <div class="border-top border-dark border-dashed my-3"></div>
 
                 {{-- This is a preview, not the slip. The order number and its
-                     barcode only exist once the order is placed and approved,
-                     and they arrive on the emailed transaction slip — so no
-                     made-up reference is shown here. --}}
+                     barcode only exist once the order is checked out, and they
+                     arrive on the transaction slip — so no made-up reference is
+                     shown here. --}}
                 <div class="text-center mb-2">
                     <p class="small fw-bold mb-1">WHAT HAPPENS NEXT</p>
-                    {{-- The cart shows the one matching the chosen payment. In the
-                         PAXS one, "emailed to you and" goes when Email is unticked:
-                         the slip is under View Slip in My Orders either way. --}}
-                    <p class="small text-muted mb-0" data-preview-next="cash">
-                        Once an admin approves your order, your <strong>transaction slip</strong> is
-                        <span data-preview-slip-email>emailed to you and</span> ready under <strong>View Slip</strong> in My Orders.
-                        Present it at <strong>PAXS</strong> to pay, and keep the official receipt —
-                        its number is what you show to collect your order.
-                    </p>
-                    <p class="small text-muted mb-0" data-preview-next="pr" hidden>
-                        File your Purchase Request with <strong>{{ config('fablab.procurement_email') }}</strong>,
-                        then enter the <strong>PR number</strong> on your order in My Orders. The order is held
-                        until the number arrives.
+                    {{-- "by email and SMS" follows the boxes ticked on the cart. --}}
+                    <p class="small text-muted mb-0">
+                        FabLab reviews your order and sets the <strong>final price</strong>. You are told in the
+                        bell<span data-preview-told-by></span>. Then check out from <strong>My Orders</strong> within
+                        {{ config('fablab.checkout_days') }} days, paying at <strong>PAXS</strong> or through a
+                        <strong>Purchase Request</strong>, or decline it. Nothing is charged before you check out.
                     </p>
                 </div>
 
@@ -93,7 +79,7 @@
                 <div class="mt-4 d-grid gap-2">
                     <button type="button" class="btn btn-dark rounded-0 fw-bold py-2 text-uppercase"
                         id="confirmPlaceOrderBtn" style="letter-spacing: 1px;">
-                        Confirm Order
+                        Submit for Approval
                     </button>
                     <button type="button"
                         class="btn btn-outline-secondary rounded-0 fw-bold py-2 text-uppercase small border-0"

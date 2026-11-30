@@ -36,9 +36,14 @@
         style="background-color:#fff8e1;border-left:4px solid #ffc508;border-radius:4px;margin:0 0 16px;">
         <tr>
             <td style="padding:12px 16px;color:#5c4a03;">
-                <strong>This price is an estimate.</strong> The system worked it out from your order and design;
-                FabLab confirms the final amount when it reviews your order, and that confirmed amount is the one
-                on your transaction slip.
+                <strong>This price is an estimate.</strong> The system worked it out from your order and design.
+                @if ($order->isPriceFirst())
+                    FabLab reviews your order and sets the final price. We will tell you when it is set, and you check
+                    out after that, paying at PAXS or through a Purchase Request, or decline it.
+                @else
+                    FabLab confirms the final amount when it reviews your order, and that confirmed amount is the one
+                    on your transaction slip.
+                @endif
             </td>
         </tr>
     </table>

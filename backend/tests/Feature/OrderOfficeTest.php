@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\CartItem;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
@@ -18,7 +17,9 @@ use Tests\TestCase;
  * the admin and staff all see the same two facts.
  *
  * A Purchase Request is filed by an office, so checkout will not take one
- * without an office named, whatever the form claims.
+ * without an office named, whatever the form claims. Both are asked when the
+ * customer checks out a priced order on My Orders (ICTU suggestions #11);
+ * the cart asked them before prices came first.
  */
 class OrderOfficeTest extends TestCase
 {
@@ -50,10 +51,8 @@ class OrderOfficeTest extends TestCase
 
     public function test_a_personal_paxs_order_names_no_office(): void
     {
-        $this->checkout(['payment_method' => Order::METHOD_CASH, 'ordered_for' => 'personal'])
-            ->assertOk()->assertJson(['success' => true]);
+        $order = $this->checkout(['payment_method' => Order::METHOD_CASH, 'ordered_for' => 'personal']);
 
-        $order = Order::firstOrFail();
         $this->assertNull($order->office);
         $this->assertSame('Personal', $order->ordered_for);
         $this->assertSame('PAXS', $order->channel_label);
@@ -61,13 +60,12 @@ class OrderOfficeTest extends TestCase
 
     public function test_an_office_can_pay_at_paxs(): void
     {
-        $this->checkout([
+        $order = $this->checkout([
             'payment_method' => Order::METHOD_CASH,
             'ordered_for' => 'office',
             'office' => "  Office of the   Registrar \n",
-        ])->assertOk();
+        ]);
 
-        $order = Order::firstOrFail();
         $this->assertSame('Office of the Registrar', $order->office);
         $this->assertSame('Office of the Registrar', $order->ordered_for);
         $this->assertSame('PAXS', $order->channel_label);
@@ -75,89 +73,100 @@ class OrderOfficeTest extends TestCase
 
     public function test_a_purchase_request_records_its_office(): void
     {
-        $this->checkout([
+        $order = $this->checkout([
             'payment_method' => Order::METHOD_PR,
             'ordered_for' => 'office',
             'office' => 'College of Computer Studies',
-        ])->assertOk();
+        ]);
 
-        $order = Order::firstOrFail();
         $this->assertSame('College of Computer Studies', $order->office);
         $this->assertSame('Procurement', $order->channel_label);
     }
 
     public function test_a_purchase_request_without_an_office_is_turned_down(): void
     {
-        $this->checkout(['payment_method' => Order::METHOD_PR, 'ordered_for' => 'office', 'office' => '   '])
-            ->assertStatus(422)
-            ->assertJson([
-                'success' => false,
-                'message' => 'A Purchase Request is filed by an office. Enter which office this order is for.',
-            ]);
+        $order = $this->priced();
 
-        $this->assertSame(0, Order::count());
-        $this->assertSame(1, CartItem::count(), 'nothing was checked out, so the cart keeps its line');
-        $this->assertSame(20, $this->product->fresh()->stock);
+        $this->attempt($order, ['payment_method' => Order::METHOD_PR, 'ordered_for' => 'office', 'office' => '   '])
+            ->assertSessionHasErrors(['office' => 'A Purchase Request is filed by an office. Enter which office this order is for.']);
+
+        $order->refresh();
+        $this->assertSame('price_set', $order->status, 'nothing was checked out');
+        $this->assertNull($order->checked_out_at);
     }
 
     public function test_a_purchase_request_is_an_offices_even_if_the_form_says_personal(): void
     {
+        $order = $this->priced();
+
         // Personal is locked out on the page once PR is picked; a request
         // that claims it anyway still has to name the office.
-        $this->checkout(['payment_method' => Order::METHOD_PR, 'ordered_for' => 'personal'])
-            ->assertStatus(422);
+        $this->attempt($order, ['payment_method' => Order::METHOD_PR, 'ordered_for' => 'personal'])
+            ->assertSessionHasErrors('office');
 
-        $this->checkout([
+        $this->attempt($order, [
             'payment_method' => Order::METHOD_PR,
             'ordered_for' => 'personal',
             'office' => 'Office of the President',
-        ])->assertOk();
+        ])->assertSessionHasNoErrors();
 
-        $this->assertSame('Office of the President', Order::firstOrFail()->office);
+        $this->assertSame('Office of the President', $order->refresh()->office);
     }
 
     public function test_choosing_office_without_naming_one_is_turned_down(): void
     {
-        $this->checkout(['payment_method' => Order::METHOD_CASH, 'ordered_for' => 'office'])
-            ->assertStatus(422)
-            ->assertJson(['success' => false, 'message' => 'Enter which office this order is for.']);
+        $order = $this->priced();
 
-        $this->assertSame(0, Order::count());
+        $this->attempt($order, ['payment_method' => Order::METHOD_CASH, 'ordered_for' => 'office'])
+            ->assertSessionHasErrors(['office' => 'Enter which office this order is for.']);
+
+        $this->assertSame('price_set', $order->refresh()->status);
     }
 
     public function test_a_personal_order_drops_an_office_typed_before_switching_back(): void
     {
-        $this->checkout([
+        $order = $this->checkout([
             'payment_method' => Order::METHOD_CASH,
             'ordered_for' => 'personal',
             'office' => 'Office of the Registrar',
-        ])->assertOk();
+        ]);
 
-        $this->assertNull(Order::firstOrFail()->office);
+        $this->assertNull($order->office);
     }
 
     public function test_an_overlong_office_is_turned_down(): void
     {
-        $this->checkout([
+        $order = $this->priced();
+
+        $this->attempt($order, [
             'payment_method' => Order::METHOD_CASH,
             'ordered_for' => 'office',
             'office' => str_repeat('A', 256),
-        ])->assertStatus(422)->assertJsonValidationErrors('office');
+        ])->assertSessionHasErrors('office');
 
-        $this->assertSame(0, Order::count());
+        $this->assertSame('price_set', $order->refresh()->status);
     }
 
-    public function test_the_cart_offers_back_the_offices_this_customer_used(): void
+    public function test_checkout_offers_back_the_offices_this_customer_used(): void
     {
         $this->order(['office' => 'Office of the Registrar']);
         $this->order(['office' => 'Somebody Else Office', 'user_id' => $this->admin->id]);
 
         Sanctum::actingAs($this->customer);
 
-        $this->get(route('customer.cart.index'))
+        $this->get(route('customer.orders.index'))
             ->assertOk()
             ->assertSee('<option value="Office of the Registrar"></option>', false)
             ->assertDontSee('Somebody Else Office');
+    }
+
+    /** Until it is checked out, neither question has been asked. */
+    public function test_an_order_not_checked_out_yet_says_so(): void
+    {
+        $order = $this->priced();
+
+        $this->assertSame('At checkout', $order->ordered_for);
+        $this->assertSame('At checkout', $order->channel_label);
     }
 
     // ------------------------------------------------------------ order lists
@@ -247,19 +256,31 @@ class OrderOfficeTest extends TestCase
 
     // ---------------------------------------------------------------- helpers
 
-    private function checkout(array $fields): \Illuminate\Testing\TestResponse
+    /** An order FabLab has priced, waiting on the customer: Ready for Checkout. */
+    private function priced(): Order
+    {
+        return $this->order([
+            'status' => 'price_set',
+            'price_first' => true,
+            'checkout_deadline' => now()->addDays(7),
+        ]);
+    }
+
+    private function attempt(Order $order, array $fields): \Illuminate\Testing\TestResponse
     {
         Sanctum::actingAs($this->customer);
 
-        $line = CartItem::firstOrCreate(
-            ['user_id' => $this->customer->id, 'product_id' => $this->product->product_id],
-            ['quantity' => 2, 'price' => 100],
-        );
+        return $this->post(route('customer.orders.checkout', $order->order_id), $fields);
+    }
 
-        // The page checks out over AJAX and reads the answer as JSON.
-        return $this->postJson(route('customer.cart.checkout'), $fields + [
-            'selected_items' => [$line->lineKey()],
-        ]);
+    /** Check out a priced order with these answers; it must go through. */
+    private function checkout(array $fields): Order
+    {
+        $order = $this->priced();
+
+        $this->attempt($order, $fields)->assertRedirect()->assertSessionHasNoErrors();
+
+        return $order->refresh();
     }
 
     private function order(array $attributes): Order
