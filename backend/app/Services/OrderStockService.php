@@ -353,9 +353,10 @@ class OrderStockService
      */
     public function plannedDraw(Order $order): array
     {
-        // Nothing has been committed at these two statuses, so there is a
-        // forecast to give and a shortage worth warning about.
-        if (in_array($order->status, ['pending', 'awaiting_pr'], true)) {
+        // Nothing has been committed yet (awaiting review, or an old-style
+        // order waiting on its PR number), so there is a forecast to give and
+        // a shortage worth warning about.
+        if (! $order->hasMaterialsCommitted()) {
             $requirements = $this->requirements($order);
 
             $lines = [];

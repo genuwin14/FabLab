@@ -21,6 +21,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Checkout window
+    |--------------------------------------------------------------------------
+    |
+    | How many days a customer gets to check out (or decline) once FabLab has
+    | set the final price of an order they submitted. The order holds its
+    | stock and materials meanwhile; past the deadline it is cancelled and
+    | they are released. Stamped on the order when the price is set, like the
+    | PR deadline, so a change only affects prices set afterwards.
+    |
+    */
+
+    'checkout_days' => (int) env('FABLAB_CHECKOUT_DAYS', 7),
+
+    /*
+    |--------------------------------------------------------------------------
     | Procurement contact
     |--------------------------------------------------------------------------
     |

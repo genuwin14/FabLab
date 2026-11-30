@@ -24,12 +24,18 @@ class Order extends Model
         'reason',
         'notify_email',
         'notify_sms',
+        'price_first',
+        'checkout_deadline',
+        'checked_out_at',
     ];
 
     protected $casts = [
         'pr_deadline' => 'datetime',
+        'checkout_deadline' => 'datetime',
+        'checked_out_at' => 'datetime',
         'notify_email' => 'boolean',
         'notify_sms' => 'boolean',
+        'price_first' => 'boolean',
     ];
 
     /**
@@ -39,6 +45,7 @@ class Order extends Model
     protected $attributes = [
         'notify_email' => true,
         'notify_sms' => false,
+        'price_first' => false,
     ];
 
     /**
@@ -62,6 +69,7 @@ class Order extends Model
      */
     public const STATUSES = [
         'pending',
+        'price_set',
         'awaiting_pr',
         'approved',
         'paid',
@@ -77,15 +85,16 @@ class Order extends Model
      *
      * The panel asked for the directory to be categorised by status into
      * Upcoming, Ongoing, Pickup and For Delivery. Upcoming is everything not
-     * yet in production (awaiting review, a PR number, or payment); the
-     * finished and the cancelled get a tab each, so every order is under one.
+     * yet in production (awaiting review, the customer's checkout, a PR
+     * number, or payment); the finished and the cancelled get a tab each, so
+     * every order is under one.
      */
     public const GROUPS = [
         'upcoming' => [
             'label' => 'Upcoming',
             'icon' => 'bi-calendar-event',
-            'statuses' => ['pending', 'awaiting_pr', 'approved', 'paid'],
-            'hint' => 'Not in production yet: awaiting review, a PR number or payment',
+            'statuses' => ['pending', 'price_set', 'awaiting_pr', 'approved', 'paid'],
+            'hint' => 'Not in production yet: awaiting review, checkout, a PR number or payment',
         ],
         'ongoing' => [
             'label' => 'Ongoing',
@@ -132,14 +141,18 @@ class Order extends Model
     }
 
     /**
-     * How a status reads on screen. Only the PR one needs saying explicitly —
-     * everything else is already a sentence once the underscores go.
+     * How a status reads on screen. Most are a sentence once the underscores
+     * go; these two need saying.
      */
     public static function statusLabel(string $status): string
     {
-        return $status === 'awaiting_pr'
-            ? 'Awaiting PR'
-            : ucwords(str_replace('_', ' ', $status));
+        return match ($status) {
+            'awaiting_pr' => 'Awaiting PR',
+            // The price is set and the order waits on the customer to check
+            // out, which reads the same from either side of the counter.
+            'price_set' => 'Ready for Checkout',
+            default => ucwords(str_replace('_', ' ', $status)),
+        };
     }
 
     public function isPurchaseRequest(): bool
@@ -149,10 +162,11 @@ class Order extends Model
 
     /**
      * The statuses an order holds once the shop has confirmed its price,
-     * which it does by approving it. Until then the total is the system's
-     * estimate.
+     * which it does by approving it (or, for an order submitted for
+     * approval, by setting its final price). Until then the total is the
+     * system's estimate.
      */
-    public const PRICE_CONFIRMED_STATUSES = ['approved', 'paid', 'processing', 'ready_for_pickup', 'for_delivery', 'completed'];
+    public const PRICE_CONFIRMED_STATUSES = ['price_set', 'approved', 'paid', 'processing', 'ready_for_pickup', 'for_delivery', 'completed'];
 
     /**
      * What the system quoted at checkout. An order from before estimates were
@@ -165,7 +179,71 @@ class Order extends Model
 
     public function priceIsConfirmed(): bool
     {
-        return in_array($this->status, self::PRICE_CONFIRMED_STATUSES, true);
+        // A priced order waiting on its PR number was priced before checkout.
+        return in_array($this->status, self::PRICE_CONFIRMED_STATUSES, true)
+            || ($this->price_first && $this->status === 'awaiting_pr');
+    }
+
+    // ---------------------------------------- the price first, then checkout
+
+    /**
+     * Submitted for approval: FabLab sets the final price first, and the
+     * customer checks out after (ICTU suggestions #11). Every order from the
+     * cart is, now. An order placed before chose how to pay at checkout,
+     * and review approves it as it always did.
+     */
+    public function isPriceFirst(): bool
+    {
+        return (bool) $this->price_first;
+    }
+
+    /** The final price is set, and the order waits on the customer. */
+    public function awaitsCheckout(): bool
+    {
+        return $this->status === 'price_set';
+    }
+
+    /**
+     * Whether the customer has chosen how to pay. An order placed before
+     * always had; one submitted for approval has once it is checked out.
+     */
+    public function hasChosenPayment(): bool
+    {
+        return ! $this->isPriceFirst() || $this->checked_out_at !== null;
+    }
+
+    /**
+     * Whether this order's raw materials and textures are set aside (or
+     * used). An order reserves them when its price is confirmed: at review
+     * for an order placed the old way, at pricing for one submitted for
+     * approval. So a priced order waiting on its PR number holds them, and
+     * an old-style one at the same status does not.
+     */
+    public function hasMaterialsCommitted(): bool
+    {
+        return match ($this->status) {
+            'pending' => false,
+            'awaiting_pr' => $this->isPriceFirst(),
+            default => true,
+        };
+    }
+
+    /** The checkout window has run out with the price unanswered. */
+    public function checkoutWindowHasClosed(): bool
+    {
+        return $this->awaitsCheckout()
+            && $this->checkout_deadline !== null
+            && $this->checkout_deadline->isPast();
+    }
+
+    /** Whole days left to check out, floored at zero. */
+    public function checkoutDaysRemaining(): ?int
+    {
+        if (! $this->awaitsCheckout() || $this->checkout_deadline === null) {
+            return null;
+        }
+
+        return max(0, (int) now()->startOfDay()->diffInDays($this->checkout_deadline->copy()->startOfDay(), false));
     }
 
     /** Whether the shop confirmed a different total from the estimate. */
@@ -180,6 +258,10 @@ class Order extends Model
      */
     public function getChannelLabelAttribute(): string
     {
+        if (! $this->hasChosenPayment()) {
+            return 'At checkout';
+        }
+
         return $this->isPurchaseRequest() ? 'Procurement' : 'PAXS';
     }
 
@@ -187,9 +269,14 @@ class Order extends Model
      * Who the order is for: the office buying it, or the customer themself.
      * Checkout will not take a Purchase Request without an office, so one
      * lacking it predates the question rather than being a personal order.
+     * An order not checked out yet hasn't been asked.
      */
     public function getOrderedForAttribute(): string
     {
+        if (! $this->hasChosenPayment()) {
+            return 'At checkout';
+        }
+
         if (filled($this->office)) {
             return $this->office;
         }
