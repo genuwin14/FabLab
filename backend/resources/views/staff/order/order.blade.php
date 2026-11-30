@@ -262,6 +262,11 @@
                                                         <span class="badge bg-light text-muted border table-action-btn px-3 py-2 fw-semibold small">
                                                             <i class="bi bi-hourglass-split me-1"></i>Awaiting admin
                                                         </span>
+                                                    @elseif($order->awaitsCheckout())
+                                                        {{-- Priced by an admin; the customer checks out or declines. --}}
+                                                        <span class="badge bg-light text-muted border table-action-btn px-3 py-2 fw-semibold small">
+                                                            <i class="bi bi-tag me-1"></i>Awaiting checkout
+                                                        </span>
                                                     @elseif($order->status === 'awaiting_pr')
                                                         <span class="badge bg-light text-muted border table-action-btn px-3 py-2 fw-semibold small">
                                                             <i class="bi bi-file-earmark-text me-1"></i>Awaiting PR number

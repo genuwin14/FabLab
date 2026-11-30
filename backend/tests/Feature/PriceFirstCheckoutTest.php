@@ -373,8 +373,11 @@ class PriceFirstCheckoutTest extends TestCase
         Sanctum::actingAs($this->admin);
         $this->get(route('admin.orders.index'))->assertOk()->assertSee('Ready for Checkout');
 
+        // Staff have nothing to do but wait, and the row says so.
         Sanctum::actingAs($this->staff);
-        $this->get(route('staff.orders.index'))->assertOk()->assertSee('Ready for Checkout');
+        $this->get(route('staff.orders.index'))->assertOk()
+            ->assertSee('Ready for Checkout')
+            ->assertSee('Awaiting checkout');
     }
 
     public function test_the_review_offers_to_set_the_final_price(): void
