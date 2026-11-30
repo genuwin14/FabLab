@@ -33,6 +33,17 @@ class LandingController extends Controller
         $sizes = collect(CustomizationRate::sizes())->pluck('short');
         $sizeRange = $sizes->count() > 1 ? $sizes->first() . '–' . $sizes->last() : $sizes->first();
 
-        return view('landing.index', compact('products', 'categories', 'sizeRange'));
+        // The Contact section and the footer show only the details that are
+        // set (config/fablab.php), never a made-up one.
+        $facebook = (string) config('fablab.facebook_url');
+        $contact = [
+            'email' => config('fablab.contact_email'),
+            'phone' => config('fablab.contact_phone'),
+            'hours' => config('fablab.office_hours'),
+            // It goes into a link, so only a real https page.
+            'facebook' => str_starts_with($facebook, 'https://') && filter_var($facebook, FILTER_VALIDATE_URL) ? $facebook : null,
+        ];
+
+        return view('landing.index', compact('products', 'categories', 'sizeRange', 'contact'));
     }
 }

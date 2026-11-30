@@ -61,6 +61,25 @@ class LandingContactTest extends TestCase
             ->assertSee('href="https://www.facebook.com/cspcfablab"', false);
     }
 
+    /**
+     * The footer had the template's social icons linking nowhere, a
+     * newsletter form that sent nothing, and a blurb about inventory
+     * software. Only a Facebook page the FabLab has is linked now.
+     */
+    public function test_the_footer_has_no_dead_links_or_forms(): void
+    {
+        $this->get('/')->assertOk()
+            ->assertDontSee('class="social-btn"', false)
+            ->assertDontSee('Subscribe')
+            ->assertDontSee('inventory management')
+            ->assertSee('Order Online')
+            ->assertSee('Sign in with Google');
+
+        config(['fablab.facebook_url' => 'https://www.facebook.com/cspcfablab']);
+
+        $this->get('/')->assertSee('aria-label="The FabLab on Facebook"', false);
+    }
+
     /** The Facebook address goes into a link, so only an https page is used. */
     public function test_a_facebook_address_that_isnt_an_https_page_is_left_out(): void
     {

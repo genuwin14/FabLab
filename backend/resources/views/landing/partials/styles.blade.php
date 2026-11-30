@@ -311,22 +311,6 @@
             font-size: 0.9rem;
         }
 
-        /* Newsletter input + button stack on tiny screens */
-        footer form .input-group {
-            flex-direction: column;
-            gap: 0.5rem;
-        }
-
-        footer form .input-group .form-control,
-        footer form .input-group .btn {
-            border-radius: 0.5rem !important;
-            width: 100%;
-        }
-
-        footer form .input-group .btn {
-            padding: 0.55rem 0.75rem;
-        }
-
         /* Badges (section "labels") */
         #home .badge,
         #product .badge,

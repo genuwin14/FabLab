@@ -52,20 +52,6 @@
         box-shadow: 0 5px 15px rgba(255, 197, 8, 0.3);
     }
 
-    /* Newsletter Input */
-    .input-glass {
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        color: white;
-    }
-
-    .input-glass:focus {
-        background: rgba(255, 255, 255, 0.1);
-        border-color: #ffc508;
-        color: white;
-        box-shadow: none;
-    }
-
     .logo-gradient-gold {
         background: linear-gradient(135deg, #ffc508 0%, #fff6b9 50%, #d4a000 100%);
         -webkit-background-clip: text;
@@ -84,20 +70,20 @@
         <div class="row g-5 mb-5">
             <!-- Brand Column -->
             <div class="col-lg-4">
-                <a href="#" class="d-flex align-items-center gap-2 text-decoration-none mb-4">
-                    <!-- Optional: Insert Logo Image here if desired -->
+                <a href="#home" class="d-inline-flex align-items-center gap-2 text-decoration-none mb-4">
                     <span class="h3 mb-0 logo-gradient-gold tracking-wider">FABLAB</span>
                 </a>
-                <p class="text-white-50 mb-4 lh-lg" style="max-width: 300px;">
-                    Making inventory management simple, smart, and efficient for businesses of all sizes. Empowering
-                    growth through innovation.
+                <p class="text-white-50 mb-4 lh-lg" style="max-width: 320px;">
+                    The CSPC Fabrication Laboratory: shirts, mugs, bags and more, designed by you and made at
+                    Camarines Sur Polytechnic Colleges.
                 </p>
-                <div class="d-flex gap-3">
-                    <a href="#" class="social-btn"><i class="bi bi-facebook"></i></a>
-                    <a href="#" class="social-btn"><i class="bi bi-twitter-x"></i></a>
-                    <a href="#" class="social-btn"><i class="bi bi-linkedin"></i></a>
-                    <a href="#" class="social-btn"><i class="bi bi-instagram"></i></a>
-                </div>
+                {{-- Only a page the FabLab really has (FABLAB_FACEBOOK_URL). --}}
+                @if ($contact['facebook'])
+                    <div class="d-flex gap-3">
+                        <a href="{{ $contact['facebook'] }}" class="social-btn" target="_blank" rel="noopener"
+                            aria-label="The FabLab on Facebook"><i class="bi bi-facebook"></i></a>
+                    </div>
+                @endif
             </div>
 
             <!-- Links Column 1 -->
@@ -105,7 +91,7 @@
                 <h6 class="fw-bold mb-4 text-white uppercase tracking-wider small">Pages</h6>
                 <ul class="list-unstyled d-flex flex-column gap-3">
                     <li><a href="#home" class="footer-link">Home</a></li>
-                    <li><a href="#product" class="footer-link">Product</a></li>
+                    <li><a href="#product" class="footer-link">Products</a></li>
                 </ul>
             </div>
 
@@ -118,24 +104,26 @@
                 </ul>
             </div>
 
-            <!-- Newsletter Column -->
+            <!-- Ordering: where the template had a newsletter form that sent nothing -->
             <div class="col-lg-4">
-                <h6 class="fw-bold mb-4 text-white uppercase tracking-wider small">Stay Updated</h6>
-                <p class="text-white-50 small mb-3">Subscribe to our newsletter for the latest updates and inventory
-                    tips.</p>
-                <form action="#" class="mb-3">
-                    <div class="input-group">
-                        <input type="email" class="form-control input-glass py-2" placeholder="Enter your email"
-                            aria-label="Email">
-                        <button class="btn btn-accent fw-bold" type="button">Subscribe</button>
-                    </div>
-                </form>
+                <h6 class="fw-bold mb-4 text-white uppercase tracking-wider small">Order Online</h6>
+                <p class="text-white-50 small mb-3">Pick a product, design it in 3D, and follow your order until it's
+                    ready to collect at the FabLab.</p>
+                @auth
+                    <a href="{{ route(auth()->user()->homeRoute()) }}" class="btn btn-accent fw-bold rounded-pill px-4">
+                        {{ auth()->user()->role === 'customer' ? 'Go to Shop' : 'Go to Dashboard' }}
+                    </a>
+                @else
+                    <a href="{{ route('login') }}" class="btn btn-accent fw-bold rounded-pill px-4">
+                        <i class="bi bi-google me-2"></i>Sign in with Google
+                    </a>
+                @endauth
             </div>
         </div>
 
         <div class="border-top border-white border-opacity-10 pt-4 text-center">
             <p class="text-white-50 small mb-0">
-                © 2026 FABLAB Inventory System. All rights reserved.
+                © {{ now()->year }} FABLAB Inventory System. All rights reserved.
                 <span class="mx-2">·</span>
                 <a href="{{ route('privacy') }}" class="footer-link">Privacy Policy</a>
             </p>

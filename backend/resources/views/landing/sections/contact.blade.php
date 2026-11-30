@@ -5,15 +5,11 @@
     number, and a message form that sent nothing. It now shows only real
     details: the FabLab at CSPC, plus whichever of FABLAB_CONTACT_EMAIL,
     FABLAB_CONTACT_PHONE, FABLAB_OFFICE_HOURS and FABLAB_FACEBOOK_URL are set
-    (config/fablab.php). A blank one is left out rather than shown wrong.
+    (config/fablab.php, read in LandingController as $contact). A blank one
+    is left out rather than shown wrong.
 --}}
 @php
-    $email = config('fablab.contact_email');
-    $phone = config('fablab.contact_phone');
-    $hours = config('fablab.office_hours');
-    $facebook = config('fablab.facebook_url');
-    // Only a real https page: the address goes into a link.
-    $facebook = is_string($facebook) && str_starts_with($facebook, 'https://') && filter_var($facebook, FILTER_VALIDATE_URL) ? $facebook : null;
+    ['email' => $email, 'phone' => $phone, 'hours' => $hours, 'facebook' => $facebook] = $contact;
 @endphp
 
 <style>
