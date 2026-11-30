@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\AllowedEmailDomains;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Laravel\Socialite\Facades\Socialite;
@@ -20,6 +21,10 @@ use Laravel\Socialite\Facades\Socialite;
  * If there is none, a customer account is made on the spot. Staff and admin
  * accounts are customers given a role on the Users page, or accounts that
  * `php artisan users:create` made before their owner's first sign-in.
+ *
+ * Customers must use a CSPC school account, @my.cspc.edu.ph by default
+ * (GOOGLE_ALLOWED_DOMAINS, see App\Support\AllowedEmailDomains). Staff and
+ * admins can use any Google account.
  *
  * Because the email is what ties a person to their account, the profile
  * pages show it but never change it.
@@ -95,7 +100,14 @@ class AuthController extends Controller
 
     public function redirectToGoogle()
     {
-        return Socialite::driver('google')->redirect();
+        return Socialite::driver('google')
+            // Always show Google's account chooser. Without it, someone
+            // signed in to Google with a personal account (or on a shared
+            // lab computer) goes straight through as that account, and is
+            // turned away again and again with no way to pick their school
+            // account.
+            ->with(['prompt' => 'select_account'])
+            ->redirect();
     }
 
     /**
@@ -125,6 +137,20 @@ class AuthController extends Controller
 
         if ($user && $user->status === 'disabled') {
             return redirect()->route('login')->with('error', 'Your account has been disabled. Please contact support.');
+        }
+
+        // Customers sign in with a school account only (GOOGLE_ALLOWED_DOMAINS,
+        // see AllowedEmailDomains). That includes a customer account from
+        // before the rule. Staff and admins keep the address an admin gave
+        // the role to.
+        $staffOrAdmin = $user && in_array($user->role, ['staff', 'admin'], true);
+
+        if (! $staffOrAdmin && ! AllowedEmailDomains::allows($email)) {
+            return redirect()->route('login')->with('error', sprintf(
+                'Only CSPC school accounts (%s) can sign in, and %s is not one. Try again and choose your school account.',
+                AllowedEmailDomains::describe(),
+                $email
+            ));
         }
 
         if ($user) {

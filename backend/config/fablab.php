@@ -44,4 +44,18 @@ return [
     */
     'privacy_email' => env('FABLAB_PRIVACY_EMAIL'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Who can sign in as a customer
+    |--------------------------------------------------------------------------
+    |
+    | The email domains a customer's Google account must be on, comma-
+    | separated: "my.cspc.edu.ph", or "my.cspc.edu.ph,cspc.edu.ph" to let
+    | teachers and offices in too. Set it blank to let any Google account
+    | in. Staff and admins can use any address. App\Support\AllowedEmailDomains
+    | reads it.
+    |
+    */
+    'allowed_email_domains' => env('GOOGLE_ALLOWED_DOMAINS', 'my.cspc.edu.ph'),
+
 ];

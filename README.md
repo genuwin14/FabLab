@@ -97,6 +97,9 @@ Then run `./fablab.sh restart`.
 ## 5. Google sign-in, e-mail and SMS
 
 Everyone signs in with Google, the admin included: there are no passwords.
+Customers must use a CSPC school account (`@my.cspc.edu.ph`; add more
+domains in `GOOGLE_ALLOWED_DOMAINS`). Staff and admins can use any Google
+account.
 **Nobody can sign in until Google sign-in is set up**, and Google only accepts
 the site's `https://` address, so do §4 first. Until e-mail and SMS are set
 up, the site writes e-mails and text messages to its log instead of sending

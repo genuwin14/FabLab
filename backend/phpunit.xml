@@ -32,6 +32,8 @@
              credits. Tests that exercise a driver set it and fake HTTP. -->
         <env name="SMS_DRIVER" value="log"/>
         <env name="UNISMS_API_KEY" value=""/>
+        <!-- The shipped default, whatever a developer's .env relaxes it to. -->
+        <env name="GOOGLE_ALLOWED_DOMAINS" value="my.cspc.edu.ph"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>

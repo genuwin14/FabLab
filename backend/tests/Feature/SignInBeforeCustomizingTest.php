@@ -52,13 +52,13 @@ class SignInBeforeCustomizingTest extends TestCase
     public function test_a_returning_customer_goes_straight_back_to_the_customizer(): void
     {
         User::create([
-            'fullname' => 'Maria Santos', 'email' => 'maria@gmail.com', 'password' => null, 'role' => 'customer',
+            'fullname' => 'Maria Santos', 'email' => 'maria.santos@my.cspc.edu.ph', 'password' => null, 'role' => 'customer',
             'contact_number' => '09171234567', 'phone_verified' => true, 'email_verified_at' => now(),
         ]);
         $customizer = $this->customizerForAMug();
 
         $this->get($customizer);
-        $this->returnFromGoogle('maria@gmail.com')->assertRedirect($customizer);
+        $this->returnFromGoogle('maria.santos@my.cspc.edu.ph')->assertRedirect($customizer);
         $this->get($customizer)->assertOk();
     }
 
@@ -67,7 +67,7 @@ class SignInBeforeCustomizingTest extends TestCase
         $customizer = $this->customizerForAMug();
 
         $this->get($customizer);
-        $this->returnFromGoogle('new.customer@gmail.com')->assertRedirect(route('profile.complete'));
+        $this->returnFromGoogle('new.customer@my.cspc.edu.ph')->assertRedirect(route('profile.complete'));
 
         $this->get(route('profile.complete'))->assertOk()
             ->assertSee('href="' . route('auth.continue') . '"', false);
@@ -81,11 +81,11 @@ class SignInBeforeCustomizingTest extends TestCase
         $customizer = $this->customizerForAMug();
 
         $this->get($customizer);
-        $this->returnFromGoogle('new.customer@gmail.com')->assertRedirect(route('profile.complete'));
+        $this->returnFromGoogle('new.customer@my.cspc.edu.ph')->assertRedirect(route('profile.complete'));
         $this->post(route('profile.complete.store'), ['contact_number' => '09171234567'])
             ->assertRedirect(route('verify.code'));
 
-        $code = User::where('email', 'new.customer@gmail.com')->value('phone_verification_code');
+        $code = User::where('email', 'new.customer@my.cspc.edu.ph')->value('phone_verification_code');
         $this->post(route('verify.code.submit'), ['otp' => $code])->assertRedirect($customizer);
     }
 
@@ -95,7 +95,7 @@ class SignInBeforeCustomizingTest extends TestCase
         $customizer = $this->customizerForAMug();
 
         $this->get($customizer);
-        $this->returnFromGoogle('new.customer@gmail.com');
+        $this->returnFromGoogle('new.customer@my.cspc.edu.ph');
         $this->post(route('profile.complete.store'), ['contact_number' => '09171234567']);
 
         $this->get(route('verify.code'))->assertOk()
@@ -108,11 +108,11 @@ class SignInBeforeCustomizingTest extends TestCase
     {
         $this->fakeTexts();
 
-        $this->returnFromGoogle('new.customer@gmail.com')->assertRedirect(route('profile.complete'));
+        $this->returnFromGoogle('new.customer@my.cspc.edu.ph')->assertRedirect(route('profile.complete'));
         $this->get(route('auth.continue'))->assertRedirect(route('customer.shop'));
 
         $this->post(route('profile.complete.store'), ['contact_number' => '09171234567']);
-        $code = User::where('email', 'new.customer@gmail.com')->value('phone_verification_code');
+        $code = User::where('email', 'new.customer@my.cspc.edu.ph')->value('phone_verification_code');
         $this->post(route('verify.code.submit'), ['otp' => $code])->assertRedirect(route('customer.shop'));
     }
 }

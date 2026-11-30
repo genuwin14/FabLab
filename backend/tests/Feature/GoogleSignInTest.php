@@ -61,10 +61,10 @@ class GoogleSignInTest extends TestCase
 
     public function test_a_first_sign_in_makes_a_verified_customer_and_asks_for_a_number(): void
     {
-        $this->returnFromGoogle('maria@gmail.com', 'Maria Santos')
+        $this->returnFromGoogle('maria.santos@my.cspc.edu.ph', 'Maria Santos')
             ->assertRedirect(route('profile.complete'));
 
-        $user = User::where('email', 'maria@gmail.com')->sole();
+        $user = User::where('email', 'maria.santos@my.cspc.edu.ph')->sole();
         $this->assertAuthenticatedAs($user);
         $this->assertSame('customer', $user->role);
         $this->assertSame('Maria Santos', $user->fullname);
@@ -110,9 +110,9 @@ class GoogleSignInTest extends TestCase
      */
     public function test_an_email_verified_customer_with_an_unproven_phone_goes_to_the_shop(): void
     {
-        $customer = $this->account('customer', 'buyer@gmail.com', ['phone_verified' => false]);
+        $customer = $this->account('customer', 'buyer@my.cspc.edu.ph', ['phone_verified' => false]);
 
-        $this->returnFromGoogle('buyer@gmail.com')->assertRedirect(route('customer.shop'));
+        $this->returnFromGoogle('buyer@my.cspc.edu.ph')->assertRedirect(route('customer.shop'));
         $this->assertAuthenticatedAs($customer);
     }
 
@@ -139,9 +139,9 @@ class GoogleSignInTest extends TestCase
 
     public function test_a_disabled_account_is_turned_away(): void
     {
-        $this->account('customer', 'banned@gmail.com', ['status' => 'disabled']);
+        $this->account('customer', 'banned@my.cspc.edu.ph', ['status' => 'disabled']);
 
-        $this->returnFromGoogle('banned@gmail.com')
+        $this->returnFromGoogle('banned@my.cspc.edu.ph')
             ->assertRedirect(route('login'))
             ->assertSessionHas('error', 'Your account has been disabled. Please contact support.');
         $this->assertGuest();

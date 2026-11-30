@@ -31,13 +31,17 @@
                     </span>
                     <h1 class="auth-title">Welcome to FAB<span class="text-gradient-gold">LAB</span></h1>
                     <p class="auth-lead">
-                        {{-- Sent here from a customer page, such as Customize on
-                             the landing page: say they'll be taken back to it. --}}
-                        @if (session()->has('url.intended'))
-                            Sign in with Google to carry on where you left off.
+                        {{-- Customers need a school account (AllowedEmailDomains),
+                             so say which. A guest sent here from a customer page,
+                             such as Customize on the landing page, is told they'll
+                             be taken back to it. --}}
+                        Sign in with
+                        @if (\App\Support\AllowedEmailDomains::restricted())
+                            your CSPC school account, <strong class="auth-domain">{{ \App\Support\AllowedEmailDomains::describe() }}</strong>,
                         @else
-                            Sign in with your Google account to continue.
+                            your Google account
                         @endif
+                        {{ session()->has('url.intended') ? 'to carry on where you left off.' : 'to continue.' }}
                     </p>
                 </div>
 
@@ -156,6 +160,12 @@
             margin-bottom: 1.75rem;
             color: rgba(255, 255, 255, 0.62);
             font-size: 0.92rem;
+        }
+
+        .auth-domain {
+            color: #fff;
+            font-weight: 600;
+            white-space: nowrap;
         }
 
         .auth-alert {

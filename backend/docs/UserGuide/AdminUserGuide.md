@@ -303,6 +303,8 @@ The **Role** column shows each account's role: Administrator, Staff or Customer.
 
 **Add User** makes a staff or admin account before its owner first signs in: their name, the email of their Google account, and the role. There is no password. The row says *Not signed in yet* until their first Google sign-in, which lands them straight in their own pages. Customers are never added here: signing in makes their account.
 
+Customers can sign in only with a CSPC school account (`@my.cspc.edu.ph`). Staff and admins can use any Google account, so add a staff member whose account isn't a school one with **Add User**: they can't sign in as a customer first. Moving such an account to Customer with **Role** locks it out.
+
 **Role** on a row moves that account to Customer, Staff or Administrator. Use it for someone who signed in before they were given a role, since every new account starts as a customer. It takes effect on their next page, and their orders and history stay with the account. Your own row has no Role button, so the shop can't lose its last admin by accident.
 
 **Disable** locks an account out: sign-in is refused, while all their orders and history stay intact. **Enable** restores access. You cannot disable your own account.
