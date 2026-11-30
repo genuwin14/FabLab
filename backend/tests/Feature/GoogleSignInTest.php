@@ -29,6 +29,24 @@ class GoogleSignInTest extends TestCase
             ->assertDontSee('Forgot Password');
     }
 
+    /**
+     * A refused sign-in (a disabled account, Google failing) says why on the
+     * card, where it stays. It used to be a toast gone in five seconds.
+     */
+    public function test_a_refused_sign_in_says_why_on_the_card(): void
+    {
+        $this->withSession(['error' => 'Your account has been disabled. Please contact support.'])
+            ->get('/login')
+            ->assertOk()
+            ->assertSee('<span>Your account has been disabled. Please contact support.</span>', false)
+            ->assertDontSee('showToast("Your account has been disabled', false);
+
+        // Every other page still shows its messages as toasts.
+        $this->withSession(['error' => 'Something went wrong.'])
+            ->get('/privacy-policy')
+            ->assertSee('showToast("Something went wrong.", \'error\')', false);
+    }
+
     public function test_the_old_sign_up_and_reset_pages_send_visitors_to_sign_in(): void
     {
         foreach (['/register', '/forgot-password', '/forgot-password/verify', '/reset-password'] as $page) {

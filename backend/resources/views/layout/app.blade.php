@@ -475,17 +475,21 @@
                 });
             };
 
-            // Check for Session Flashed Messages
-            @if (session('success'))
-                showToast("{{ session('success') }}", 'success');
-            @endif
+            // Check for Session Flashed Messages. A page that shows them in
+            // its own markup (the sign-in card) defines the flash-inline
+            // section, so they don't pop up a second time as toasts.
+            @sectionMissing('flash-inline')
+                @if (session('success'))
+                    showToast("{{ session('success') }}", 'success');
+                @endif
 
-            @if (session('error'))
-                showToast("{{ session('error') }}", 'error');
-            @endif
+                @if (session('error'))
+                    showToast("{{ session('error') }}", 'error');
+                @endif
 
-            @if (session('status'))
-                showToast("{{ session('status') }}", 'info');
+                @if (session('status'))
+                    showToast("{{ session('status') }}", 'info');
+                @endif
             @endif
 
             @if ($errors->any())
