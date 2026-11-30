@@ -33,13 +33,30 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Contact details
+    |--------------------------------------------------------------------------
+    |
+    | Shown in the landing page's Contact section and footer, next to the
+    | FabLab's location at CSPC. Each one is left out while it is blank, so
+    | the page never shows a made-up detail. The Facebook page must be an
+    | https:// address.
+    |
+    */
+    'contact_email' => env('FABLAB_CONTACT_EMAIL'),
+    'contact_phone' => env('FABLAB_CONTACT_PHONE'),
+    'office_hours' => env('FABLAB_OFFICE_HOURS'),
+    'facebook_url' => env('FABLAB_FACEBOOK_URL'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Privacy contact
     |--------------------------------------------------------------------------
     |
     | Where the Privacy Policy (/privacy-policy) tells people to write about
     | their personal data: to see it, correct it, or have it removed. Left
-    | blank, the page uses MAIL_FROM_ADDRESS, the address the site's e-mails
-    | come from, so set this when that mailbox isn't read.
+    | blank, the page uses FABLAB_CONTACT_EMAIL, then MAIL_FROM_ADDRESS (the
+    | address the site's e-mails come from), so set this when neither of
+    | those mailboxes is the right one.
     |
     */
     'privacy_email' => env('FABLAB_PRIVACY_EMAIL'),

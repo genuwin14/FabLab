@@ -30,13 +30,17 @@ class PrivacyPolicyTest extends TestCase
 
     public function test_it_names_the_privacy_contact_or_falls_back_to_the_mail_sender(): void
     {
-        config(['fablab.privacy_email' => 'dpo@cspc.edu.ph', 'mail.from.address' => 'noreply@example.test']);
+        config([
+            'fablab.privacy_email' => 'dpo@cspc.edu.ph',
+            'fablab.contact_email' => null,
+            'mail.from.address' => 'noreply@example.test',
+        ]);
         $this->get('/privacy-policy')->assertSee('mailto:dpo@cspc.edu.ph', false);
 
         config(['fablab.privacy_email' => null]);
         $this->get('/privacy-policy')->assertSee('mailto:noreply@example.test', false);
 
-        // With neither, it still says where to go, and links nowhere.
+        // With none of them, it still says where to go, and links nowhere.
         config(['mail.from.address' => null]);
         $this->get('/privacy-policy')->assertOk()->assertDontSee('mailto:', false)->assertSee('visit the FabLab at CSPC');
     }

@@ -291,11 +291,6 @@
             font-size: 0.85rem;
         }
 
-        /* Quote decoration smaller */
-        #contact .contact-card .display-1 {
-            font-size: 3rem !important;
-        }
-
         /* Footer */
         footer.footer-section {
             padding-top: 2.5rem !important;

@@ -6,11 +6,12 @@
 
      Keep it true to what the system does: if a feature starts collecting
      something new, or sends data to a new outside service, say so here and
-     move the date. The contact address is FABLAB_PRIVACY_EMAIL (config/fablab.php). --}}
+     move the date. The contact address is FABLAB_PRIVACY_EMAIL, else FABLAB_CONTACT_EMAIL,
+     else MAIL_FROM_ADDRESS (config/fablab.php). --}}
 @section('content')
     @php
         $updated = '29 November 2026';
-        $contact = config('fablab.privacy_email') ?: config('mail.from.address');
+        $contact = config('fablab.privacy_email') ?: config('fablab.contact_email') ?: config('mail.from.address');
     @endphp
 
     <div class="min-vh-100 py-5 privacy-page" style="background-color: #05111a;">

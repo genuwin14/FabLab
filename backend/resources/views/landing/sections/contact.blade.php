@@ -1,3 +1,21 @@
+{{--
+    Contact: how to reach the FabLab.
+
+    This was the website template's: a made-up address, emails and phone
+    number, and a message form that sent nothing. It now shows only real
+    details: the FabLab at CSPC, plus whichever of FABLAB_CONTACT_EMAIL,
+    FABLAB_CONTACT_PHONE, FABLAB_OFFICE_HOURS and FABLAB_FACEBOOK_URL are set
+    (config/fablab.php). A blank one is left out rather than shown wrong.
+--}}
+@php
+    $email = config('fablab.contact_email');
+    $phone = config('fablab.contact_phone');
+    $hours = config('fablab.office_hours');
+    $facebook = config('fablab.facebook_url');
+    // Only a real https page: the address goes into a link.
+    $facebook = is_string($facebook) && str_starts_with($facebook, 'https://') && filter_var($facebook, FILTER_VALIDATE_URL) ? $facebook : null;
+@endphp
+
 <style>
     #contact {
         background: radial-gradient(circle at center, #0e2e45 0%, #05111a 60%);
@@ -12,27 +30,10 @@
         box-shadow: 0 50px 100px -20px rgba(0, 0, 0, 0.5);
     }
 
-    .form-glass {
-        background: rgba(0, 0, 0, 0.2) !important;
-        border: 1px solid rgba(255, 255, 255, 0.1) !important;
-        color: white !important;
-        transition: all 0.3s ease;
-        font-weight: 300;
-    }
-
-    .form-glass:focus {
-        background: rgba(0, 0, 0, 0.4) !important;
-        border-color: rgba(255, 197, 8, 0.4) !important;
-        box-shadow: 0 0 0 4px rgba(255, 197, 8, 0.1) !important;
-    }
-
-    .form-glass::placeholder {
-        color: rgba(255, 255, 255, 0.3) !important;
-    }
-
     .contact-icon-box {
         width: 48px;
         height: 48px;
+        flex-shrink: 0;
         background: rgba(255, 197, 8, 0.1);
         color: #ffc508;
         display: flex;
@@ -47,6 +48,34 @@
         color: #05111a;
         transform: rotate(-10deg);
     }
+
+    /* Lined up under the heading, past the icon. */
+    .contact-item p {
+        padding-left: calc(48px + 1rem);
+    }
+
+    .contact-item a {
+        color: #fff;
+        text-decoration: none;
+        font-weight: 500;
+        word-break: break-word;
+    }
+
+    .contact-item a:hover {
+        color: #ffc508;
+    }
+
+    @media (min-width: 768px) {
+        .contact-divider {
+            border-left: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .contact-item p {
+            padding-left: calc(40px + 1rem);
+        }
+    }
 </style>
 
 <section id="contact" class="py-5 min-vh-100 d-flex align-items-center position-relative overflow-hidden">
@@ -59,90 +88,94 @@
         style="width: 1000px; height: 1000px; background: radial-gradient(circle, rgba(14, 46, 69, 0.2) 0%, transparent 60%); filter: blur(120px); z-index: 0;">
     </div>
 
-    <div class="container py-5 position-relative z-1">
+    <div class="container py-5 position-relative z-2">
         <div class="row justify-content-center">
             <div class="col-lg-8 text-center mb-5">
-                <span class="badge bg-opacity-10 bg-white text-white border border-white border-opacity-10 px-3 py-2 rounded-pill mb-3 uppercase tracking-wider">
+                <span class="badge bg-opacity-10 bg-white text-white border border-white border-opacity-10 px-3 py-2 rounded-pill mb-3">
                     <i class="bi text-accent bi-telephone-fill me-2"></i> Contact Us
                 </span>
                 <h2 class="display-4 fw-bold mt-2 text-white mb-3">Get in <span class="text-gradient-gold">Touch</span>
                 </h2>
-                <p class="text-white-50 lead fw-light">Have questions? We'd love to hear from you. Our team is always
-                    here to chat.</p>
+                <p class="text-white-50 lead fw-light">Questions about a product or an order? Visit the FabLab, or
+                    reach us below.</p>
             </div>
         </div>
 
         <div class="row justify-content-center">
             <div class="col-lg-10">
                 <div class="contact-card rounded-4 p-4 p-lg-5 overflow-hidden position-relative">
-                    <!-- Accent Decoration -->
-                    <div class="position-absolute top-0 end-0 p-3 opacity-25">
-                        <i class="bi bi-chat-square-quote-fill display-1 text-white"></i>
-                    </div>
-
                     <div class="row g-5 position-relative z-1">
-                        <div class="col-md-6">
-                            <h4 class="fw-bold mb-4 text-white">Send us a message</h4>
-                            <form>
-                                <div class="mb-3">
-                                    <label for="name"
-                                        class="form-label small fw-bold text-white-50 text-uppercase tracking-wider">Full
-                                        Name</label>
-                                    <input type="text" class="form-control form-glass py-2 rounded-3" id="name"
-                                        placeholder="John Doe">
-                                </div>
-                                <div class="mb-3">
-                                    <label for="email"
-                                        class="form-label small fw-bold text-white-50 text-uppercase tracking-wider">Email
-                                        Address</label>
-                                    <input type="email" class="form-control form-glass py-2 rounded-3" id="email"
-                                        placeholder="name@company.com">
-                                </div>
-                                <div class="mb-4">
-                                    <label for="message"
-                                        class="form-label small fw-bold text-white-50 text-uppercase tracking-wider">Message</label>
-                                    <textarea class="form-control form-glass rounded-3" id="message" rows="4"
-                                        placeholder="How can we help?"></textarea>
-                                </div>
-                                <button type="submit"
-                                    class="btn btn-accent px-4 py-3 w-100 fw-bold rounded-3 text-uppercase tracking-wider btn-glow-accent">
-                                    Send Message
-                                </button>
-                            </form>
-                        </div>
-
-                        <div
-                            class="col-md-6 d-flex flex-column justify-content-center border-start-md border-white border-opacity-10 ps-md-5">
-                            <div class="mb-5 contact-item">
-                                <div class="d-flex align-items-center gap-3 mb-2">
-                                    <div class="contact-icon-box">
-                                        <i class="bi bi-geo-alt-fill fs-5"></i>
-                                    </div>
-                                    <h5 class="fw-bold mb-0 text-white">Our Office</h5>
-                                </div>
-                                <p class="text-white-50 ps-5 mb-0 fw-light">123 Business Avenue, Tech
-                                    District<br>Innovation City, 10001</p>
-                            </div>
-
-                            <div class="mb-5 contact-item">
-                                <div class="d-flex align-items-center gap-3 mb-2">
-                                    <div class="contact-icon-box">
-                                        <i class="bi bi-envelope-fill fs-5"></i>
-                                    </div>
-                                    <h5 class="fw-bold mb-0 text-white">Email Us</h5>
-                                </div>
-                                <p class="text-white-50 ps-5 mb-0 fw-light">support@ims-v2.com<br>sales@ims-v2.com</p>
-                            </div>
-
+                        <!-- Where and how -->
+                        <div class="col-md-6 d-flex flex-column gap-4">
                             <div class="contact-item">
                                 <div class="d-flex align-items-center gap-3 mb-2">
-                                    <div class="contact-icon-box">
-                                        <i class="bi bi-telephone-fill fs-5"></i>
-                                    </div>
-                                    <h5 class="fw-bold mb-0 text-white">Call Us</h5>
+                                    <div class="contact-icon-box"><i class="bi bi-geo-alt-fill fs-5"></i></div>
+                                    <h5 class="fw-bold mb-0 text-white">Visit Us</h5>
                                 </div>
-                                <p class="text-white-50 ps-5 mb-0 fw-light">+1 (555) 123-4567<br>Mon-Fri, 9am - 6pm</p>
+                                <p class="text-white-50 mb-0 fw-light">
+                                    CSPC Fabrication Laboratory (FabLab)<br>
+                                    Camarines Sur Polytechnic Colleges<br>
+                                    Nabua, Camarines Sur
+                                    @if ($hours)
+                                        <br>{{ $hours }}
+                                    @endif
+                                </p>
                             </div>
+
+                            @if ($email)
+                                <div class="contact-item">
+                                    <div class="d-flex align-items-center gap-3 mb-2">
+                                        <div class="contact-icon-box"><i class="bi bi-envelope-fill fs-5"></i></div>
+                                        <h5 class="fw-bold mb-0 text-white">Email Us</h5>
+                                    </div>
+                                    <p class="text-white-50 mb-0 fw-light"><a href="mailto:{{ $email }}">{{ $email }}</a></p>
+                                </div>
+                            @endif
+
+                            @if ($phone)
+                                <div class="contact-item">
+                                    <div class="d-flex align-items-center gap-3 mb-2">
+                                        <div class="contact-icon-box"><i class="bi bi-telephone-fill fs-5"></i></div>
+                                        <h5 class="fw-bold mb-0 text-white">Call or Text</h5>
+                                    </div>
+                                    <p class="text-white-50 mb-0 fw-light"><a href="tel:{{ preg_replace('/[^0-9+]/', '', $phone) }}">{{ $phone }}</a></p>
+                                </div>
+                            @endif
+
+                            @if ($facebook)
+                                <div class="contact-item">
+                                    <div class="d-flex align-items-center gap-3 mb-2">
+                                        <div class="contact-icon-box"><i class="bi bi-facebook fs-5"></i></div>
+                                        <h5 class="fw-bold mb-0 text-white">Facebook</h5>
+                                    </div>
+                                    <p class="text-white-50 mb-0 fw-light"><a href="{{ $facebook }}" target="_blank" rel="noopener">Message us on Facebook</a></p>
+                                </div>
+                            @endif
+                        </div>
+
+                        <!-- Questions about an order -->
+                        <div class="col-md-6 d-flex flex-column justify-content-center contact-divider ps-md-5">
+                            <h4 class="fw-bold mb-3 text-white">Already ordered?</h4>
+                            <p class="text-white-50 fw-light mb-4">
+                                Every order you place shows its status in My Orders, and you get updates by email or
+                                SMS, whichever you chose at checkout.
+                            </p>
+                            {{-- A guest is asked to sign in, then lands on My Orders. --}}
+                            @auth
+                                @if (auth()->user()->role === 'customer')
+                                    <a href="{{ route('customer.orders.index') }}" class="btn btn-accent px-4 py-3 fw-bold rounded-3 align-self-start">
+                                        <i class="bi bi-receipt me-2"></i>Open My Orders
+                                    </a>
+                                @else
+                                    <a href="{{ route(auth()->user()->homeRoute()) }}" class="btn btn-accent px-4 py-3 fw-bold rounded-3 align-self-start">
+                                        Go to Dashboard
+                                    </a>
+                                @endif
+                            @else
+                                <a href="{{ route('customer.orders.index') }}" class="btn btn-accent px-4 py-3 fw-bold rounded-3 align-self-start">
+                                    <i class="bi bi-receipt me-2"></i>Sign in to see your orders
+                                </a>
+                            @endauth
                         </div>
                     </div>
                 </div>
