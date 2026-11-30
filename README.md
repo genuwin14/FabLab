@@ -125,6 +125,7 @@ Run these from `backend/docker/`:
 | `./fablab.sh status` | Shows the containers, their health and the site address |
 | `./fablab.sh logs` | Follows the app's log (Ctrl+C stops) |
 | `./fablab.sh create-user` | Makes an admin or staff account from the e-mail of their Google account. Once an admin can sign in, Admin → Users does the same. |
+| `./fablab.sh set-admin-email` | Gives the admin account another Google e-mail, for example one typed wrong. The old e-mail stops signing in to it. |
 | `./fablab.sh backup` | Saves the database, uploads and settings to `backups/<date-time>/` |
 | `./fablab.sh restore backups/<date-time>` | Puts a backup back, replacing the current data |
 | `./fablab.sh restart` | Applies changes made to `.env` |

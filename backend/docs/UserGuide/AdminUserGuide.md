@@ -14,7 +14,7 @@ Admins own the catalog, decide which orders go into production, run procurement 
 
 ## 1. Signing in
 
-Sign in at `/login` with **Continue with Google**, using the Google account whose email is on your admin account. There is no password. On a fresh server the first admin account comes from `php artisan users:create --role=admin` (or `./fablab.sh create-user`); after that, admins give roles on the Users page ([§15](#15-user-management)). The demo data's accounts (`@fablab.test`) can't be signed into.
+Sign in at `/login` with **Continue with Google**, using the Google account whose email is on your admin account. There is no password. On a fresh server the first admin account comes from `php artisan users:create --role=admin` (or `./fablab.sh create-user`); after that, admins give roles on the Users page ([§15](#15-user-management)). Nobody can change an account's email on the Users page: if the admin's email has to change, whoever runs the server does it with `./fablab.sh set-admin-email`. The demo data's accounts (`@fablab.test`) can't be signed into.
 
 ---
 

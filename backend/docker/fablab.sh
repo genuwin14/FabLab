@@ -478,6 +478,8 @@ cmd_import_db() {
     # fablab-app runs any migrations the export is missing as it starts.
     bring_up
     say "Imported. Uploaded files are separate: ./fablab.sh import-uploads <folder>"
+    # A Hostinger copy's admin is the demo admin@gmail.com.
+    note "To be its admin with your own Google account: ./fablab.sh set-admin-email you@cspc.edu.ph"
 }
 
 cmd_import_uploads() {
@@ -499,6 +501,13 @@ cmd_import_uploads() {
 cmd_create_user() {
     need_docker; need_running fablab-app
     compose exec $(tty_flag) fablab-app php artisan users:create "$@"
+}
+
+# Sign-in finds the account by its Google email, so this decides who the
+# admin is, with nobody signed in.
+cmd_set_admin_email() {
+    need_docker; need_running fablab-app
+    compose exec $(tty_flag) fablab-app php artisan users:set-admin-email "$@"
 }
 
 cmd_artisan() {
@@ -532,6 +541,10 @@ Day to day
 
 Accounts and maintenance
   create-user             Make an admin or staff account (by Google email)
+  set-admin-email [email] [--from=<old email>]
+                          Give the admin account another Google email: typed
+                          wrong, a new admin, or a copy's admin@gmail.com.
+                          The old email stops signing in to it.
   artisan <command...>    Run a php artisan command inside fablab-app
   shell                   Open a shell inside fablab-app
 
@@ -563,6 +576,7 @@ main() {
         import-db) cmd_import_db "$@" ;;
         import-uploads) cmd_import_uploads "$@" ;;
         create-user) cmd_create_user "$@" ;;
+        set-admin-email) cmd_set_admin_email "$@" ;;
         artisan) cmd_artisan "$@" ;;
         shell) cmd_shell ;;
         help | -h | --help) usage ;;

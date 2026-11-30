@@ -340,5 +340,5 @@ The short version, for any production host:
   * * * * * cd /path/to/backend && php artisan schedule:run >> /dev/null 2>&1
   ```
   On Windows, register the same command as a Task Scheduler job running every minute.
-- Make the real admin with `php artisan users:create --role=admin` and their Google email. On a real install, skip `--seed`: the demo accounts can't be signed into, but their sample orders and stock would mix with real ones.
+- Make the real admin with `php artisan users:create --role=admin` and their Google email. `php artisan users:set-admin-email` gives the admin account another Google email later (the old one stops signing in to it). On a real install, skip `--seed`: the demo accounts can't be signed into, but their sample orders and stock would mix with real ones.
 - Set proper file permissions on `storage/` and `bootstrap/cache/` (writable by the web server user).

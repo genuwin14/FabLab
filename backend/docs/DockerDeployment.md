@@ -176,6 +176,33 @@ CSPC school account (`@my.cspc.edu.ph`) or a Gmail account. Staff and admins
 can use any Google account, so add one on another domain with **Add User**:
 it can't sign in as a customer first.
 
+### Changing the admin's e-mail
+
+Sign-in finds an account by its Google e-mail, so the e-mail on the admin
+account decides who the admin is. To change it, for example when it was typed
+wrong at install, someone else takes over as admin, or the database came from
+Hostinger (whose admin is the demo `admin@gmail.com`):
+
+```bash
+./fablab.sh set-admin-email new.admin@cspc.edu.ph
+```
+
+It lists the admin accounts, asks which one to change when there are several
+(or name it with `--from=<its current e-mail>`), and changes it once you
+confirm. Nobody needs to be signed in, so this works before Google sign-in is
+set up. Leave out the e-mail and it asks for that too.
+
+- The account keeps its name, orders and history. The new e-mail signs in to
+  it from then on, and **the old e-mail no longer does**. Its owner signing in
+  would get a plain customer account.
+- If the new e-mail already has an account (its owner signed in before), that
+  account becomes the admin instead, and the old admin account is
+  **disabled**. It asks before doing this.
+- It ends by listing the other admin and staff accounts that can still sign
+  in. Disable any you don't recognise on **Admin → Users**.
+
+The Users page can't change an e-mail, so this command is the only way.
+
 ---
 
 ## 6. Settings
@@ -291,6 +318,8 @@ works once [§7](#7-https-and-the-subdomain) is done. While the OAuth app is in
 Sign-in is by Google only, so until this section is done **nobody can sign
 in**, the admin included. The first admin is the account `install` made (or
 `./fablab.sh create-user`), signing in with that e-mail's Google account.
+`./fablab.sh set-admin-email` changes that e-mail
+([§5](#changing-the-admins-e-mail)).
 
 ---
 
@@ -385,6 +414,7 @@ Run them from `backend/docker/`:
 | `./fablab.sh stop` / `start` | Stops or starts everything. The data stays in the volumes. |
 | `./fablab.sh restart` | Applies changes made to `docker/.env` |
 | `./fablab.sh create-user` | Makes an admin or staff account from a Google e-mail (Admin → Users does the same) |
+| `./fablab.sh set-admin-email` | Gives the admin account another Google e-mail; the old one stops signing in to it ([§5](#changing-the-admins-e-mail)) |
 | `./fablab.sh backup` | Saves the database, uploads and settings ([§10](#10-backups)) |
 | `./fablab.sh update` | Installs a new version of the code ([§9](#9-updating)) |
 | `./fablab.sh artisan <command>` | Runs a Laravel command, for example `artisan about` |
@@ -516,10 +546,13 @@ Things to know about a Hostinger copy:
 - **It may contain the old demo accounts.** The live database started from the
   demo data, whose accounts are `admin@gmail.com`, `staff@gmail.com` and
   `customer@gmail.com`. Sign-in finds an account by its Google e-mail, so
-  whoever owns those real Gmail addresses could sign in as them. Make the real
-  admin first (`./fablab.sh create-user`), sign in as them, then **Disable**
-  the three on Admin → Users. Their orders and history stay. They also have
-  made-up phone numbers, so an SMS test with them texts a stranger.
+  whoever owns those real Gmail addresses could sign in as them. Straight
+  after the import, give the admin account the real admin's Google e-mail:
+  `./fablab.sh set-admin-email new.admin@cspc.edu.ph`. That takes it away from
+  `admin@gmail.com` ([§5](#changing-the-admins-e-mail)). Then sign in and
+  **Disable** `staff@gmail.com` and `customer@gmail.com` on Admin → Users.
+  Their orders and history stay. They also have made-up phone numbers, so an
+  SMS test with them texts a stranger.
 - **Everyone has to log in again.** The new server has its own application key.
   No stored data depends on the key, so nothing else is lost.
 - **Use the Quick export.** A Custom export with "Add CREATE DATABASE / USE

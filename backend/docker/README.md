@@ -14,7 +14,7 @@ cd backend/docker                # backend/ is the folder with artisan in it
 
 Then open the address it prints. `./fablab.sh help` lists every other command:
 `status`, `logs`, `restart`, `update`, `backup`, `restore`, `import-db`,
-`create-user` and more.
+`create-user`, `set-admin-email` and more.
 
 Settings live in `docker/.env`, which `install` writes from `.env.example`. Apply
 changes with `./fablab.sh restart`.
