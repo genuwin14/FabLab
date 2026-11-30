@@ -183,23 +183,33 @@
                         <i class="bi bi-bag-fill"></i>
                         Start Shopping
                     </a>
-                    <a href="#demo"
-                        class="btn btn-glass btn-lg rounded-pill px-5 py-3 d-flex align-items-center justify-content-center gap-2 text-uppercase tracking-wider">
-                        <i class="bi bi-play-circle-fill"></i>
-                        Watch Demo
-                    </a>
+                    {{-- The template's "Watch Demo" went to a #demo that doesn't exist. --}}
+                    @auth
+                        <a href="{{ route(auth()->user()->homeRoute()) }}"
+                            class="btn btn-glass btn-lg rounded-pill px-5 py-3 d-flex align-items-center justify-content-center gap-2 text-uppercase tracking-wider">
+                            <i class="bi bi-box-arrow-in-right"></i>
+                            {{ auth()->user()->role === 'customer' ? 'Go to Shop' : 'Go to Dashboard' }}
+                        </a>
+                    @else
+                        <a href="{{ route('login') }}"
+                            class="btn btn-glass btn-lg rounded-pill px-5 py-3 d-flex align-items-center justify-content-center gap-2 text-uppercase tracking-wider">
+                            <i class="bi bi-google"></i>
+                            Sign In
+                        </a>
+                    @endauth
                 </div>
 
-                <!-- Trust Indicators / Small stats could go here -->
+                <!-- Trust Indicators -->
                 <div
                     class="mt-5 pt-3 animate-fade-up delay-300 d-flex gap-4 justify-content-center justify-content-lg-start opacity-75">
                     <div class="d-flex align-items-center gap-2">
                         <i class="bi bi-check-circle-fill text-accent"></i> <span class="text-white-50 small">Premium
                             Quality</span>
                     </div>
+                    {{-- Orders are collected at the FabLab, not delivered. --}}
                     <div class="d-flex align-items-center gap-2">
-                        <i class="bi bi-lightning-charge-fill text-accent"></i> <span class="text-white-50 small">Fast
-                            Delivery</span>
+                        <i class="bi bi-palette-fill text-accent"></i> <span class="text-white-50 small">Design It
+                            in 3D</span>
                     </div>
                 </div>
             </div>
@@ -216,7 +226,7 @@
                         class="img-fluid position-relative drop-shadow-2xl hero-logo-img"
                         style="width: auto; filter: drop-shadow(0 20px 40px rgba(0,0,0,0.5));">
 
-                    <!-- Floating Badge Example -->
+                    {{-- Floating badge: what sign-in really is. The template claimed "100% Secure". --}}
                     <div class="position-absolute bottom-0 end-0 bg-white bg-opacity-10 backdrop-blur border border-white border-opacity-25 rounded-4 p-3 mb-4 me-4 text-start animate-fade-up delay-300"
                         style="backdrop-filter: blur(15px);">
                         <div class="d-flex align-items-center gap-3">
@@ -225,8 +235,8 @@
                                 <i class="bi bi-shield-check text-dark fs-5"></i>
                             </div>
                             <div>
-                                <small class="d-block text-white-50" style="font-size: 0.75rem;">Verified System</small>
-                                <span class="fw-bold text-white">100% Secure</span>
+                                <small class="d-block text-white-50" style="font-size: 0.75rem;">Secure sign-in</small>
+                                <span class="fw-bold text-white">with Google</span>
                             </div>
                         </div>
                     </div>

@@ -7,12 +7,14 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * The landing page's Contact section came from a website template: a
- * made-up address, emails and US phone number, and a message form that
- * sent nothing. It now shows the FabLab at CSPC plus whatever contact
- * details are set in .env, and leaves out the ones that aren't.
+ * The landing page came from a website template, and still carried its
+ * made-up details: an address, emails and US phone number, a message form
+ * and a newsletter form that sent nothing, social icons and a Watch Demo
+ * button that went nowhere, and promises of fast delivery worldwide. It
+ * now shows the FabLab at CSPC plus whatever contact details are set in
+ * .env, and leaves out the ones that aren't. These keep it that way.
  */
-class LandingContactTest extends TestCase
+class LandingTemplateLeftoversTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -78,6 +80,19 @@ class LandingContactTest extends TestCase
         config(['fablab.facebook_url' => 'https://www.facebook.com/cspcfablab']);
 
         $this->get('/')->assertSee('aria-label="The FabLab on Facebook"', false);
+    }
+
+    /** Orders are collected at the FabLab, and nothing is "100% secure". */
+    public function test_the_hero_and_about_promise_only_what_the_fablab_does(): void
+    {
+        $this->get('/')->assertOk()
+            ->assertDontSee('href="#demo"', false)
+            ->assertDontSee('Watch Demo')
+            ->assertDontSee('Fast Delivery')
+            ->assertDontSee('shipping')
+            ->assertDontSee('100% Secure')
+            ->assertSee('Ready to Collect')
+            ->assertSee('Secure sign-in');
     }
 
     /** The Facebook address goes into a link, so only an https page is used. */

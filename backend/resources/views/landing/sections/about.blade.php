@@ -122,12 +122,13 @@
             <div class="col-md-6 col-lg-3">
                 <div class="p-4 rounded-4 h-100 about-card d-flex flex-column align-items-center">
                     <div class="icon-wrapper-about">
-                        <i class="bi bi-truck fs-2 text-white transition-all"></i>
+                        <i class="bi bi-bag-check-fill fs-2 text-white transition-all"></i>
                     </div>
-                    <h5 class="fw-bold text-white mb-3">Fast Delivery</h5>
-                    <p class="text-white-50 small mb-0 lh-lg">Quick and reliable shipping ensures you get your products
-                        when
-                        you need them, anywhere in the world.</p>
+                    {{-- The template promised shipping "anywhere in the world";
+                         FabLab orders are collected at the lab. --}}
+                    <h5 class="fw-bold text-white mb-3">Ready to Collect</h5>
+                    <p class="text-white-50 small mb-0 lh-lg">You're told when your order is done, by email or SMS,
+                        and you pick it up at the FabLab.</p>
                 </div>
             </div>
         </div>
