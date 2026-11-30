@@ -290,8 +290,8 @@ MAIL_FROM_NAME="FabLab"
 GOOGLE_CLIENT_ID=<from Google Cloud>
 GOOGLE_CLIENT_SECRET=<from Google Cloud>
 GOOGLE_REDIRECT_URI=https://your-domain.com/auth/google/callback
-# Customers sign in with a school account only; blank lets any Google account in.
-GOOGLE_ALLOWED_DOMAINS=my.cspc.edu.ph
+# Domains a customer's Google account may be on; blank lets any Google account in.
+GOOGLE_ALLOWED_DOMAINS=my.cspc.edu.ph,gmail.com
 
 SMS_DRIVER=log
 SMS_COUNTRY_CODE=63

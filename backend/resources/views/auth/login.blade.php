@@ -30,19 +30,17 @@
                         <img src="{{ asset('FABLAB-LOGO.png') }}" alt="" aria-hidden="true">
                     </span>
                     <h1 class="auth-title">Welcome to FAB<span class="text-gradient-gold">LAB</span></h1>
-                    <p class="auth-lead">
-                        {{-- Customers need a school account (AllowedEmailDomains),
-                             so say which. A guest sent here from a customer page,
-                             such as Customize on the landing page, is told they'll
-                             be taken back to it. --}}
-                        Sign in with
-                        @if (\App\Support\AllowedEmailDomains::restricted())
-                            your CSPC school account, <strong class="auth-domain">{{ \App\Support\AllowedEmailDomains::describe() }}</strong>,
-                        @else
-                            your Google account
-                        @endif
-                        {{ session()->has('url.intended') ? 'to carry on where you left off.' : 'to continue.' }}
-                    </p>
+                    {{-- Customers need an account on the allowed domains
+                         (AllowedEmailDomains), so say which. A guest sent here
+                         from a customer page, such as Customize on the landing
+                         page, is told they'll be taken back to it. --}}
+                    @php
+                        $domains = \App\Support\AllowedEmailDomains::restricted()
+                            ? \App\Support\AllowedEmailDomains::describe(fn ($domain) => '<strong class="auth-domain">' . e($domain) . '</strong>') . ' '
+                            : '';
+                        $then = session()->has('url.intended') ? 'to carry on where you left off.' : 'to continue.';
+                    @endphp
+                    <p class="auth-lead">Sign in with your {!! $domains !!}Google account {{ $then }}</p>
                 </div>
 
                 @if (session('error'))

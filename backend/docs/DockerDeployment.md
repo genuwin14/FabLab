@@ -172,8 +172,8 @@ It asks for the e-mail of the person's Google account: they sign in with
 Google, never a password. Once an admin can sign in, **Admin → Users** does
 the same: **Add User** for someone who hasn't signed in yet, or **Role** on an
 account that has. Customers make their own account by signing in, with a
-CSPC school account (`@my.cspc.edu.ph`). Staff and admins can use any
-Google account, so add one that isn't a school account with **Add User**:
+CSPC school account (`@my.cspc.edu.ph`) or a Gmail account. Staff and admins
+can use any Google account, so add one on another domain with **Add User**:
 it can't sign in as a customer first.
 
 ---
@@ -276,13 +276,12 @@ Then in `docker/.env`:
 GOOGLE_CLIENT_ID=<client ID>
 GOOGLE_CLIENT_SECRET=<client secret>
 GOOGLE_REDIRECT_URI=https://fablab.cspc.edu.ph/auth/google/callback
-GOOGLE_ALLOWED_DOMAINS=my.cspc.edu.ph
+GOOGLE_ALLOWED_DOMAINS=my.cspc.edu.ph,gmail.com
 ```
 
 `GOOGLE_ALLOWED_DOMAINS` is the email domains a customer's Google account
-must be on, comma-separated. Add `cspc.edu.ph` to let teachers and offices
-order too. Blank lets any Google account in. Staff and admins can use any
-address.
+must be on, comma-separated: CSPC school accounts and Gmail. Blank lets any
+Google account in. Staff and admins can use any address.
 
 Google only accepts an `https://` redirect address for a real domain, so this
 works once [§7](#7-https-and-the-subdomain) is done. While the OAuth app is in

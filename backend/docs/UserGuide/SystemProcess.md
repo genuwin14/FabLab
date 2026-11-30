@@ -623,7 +623,7 @@ Files download as `inventory-materials[-department]-YYYY-MM-DD` and `inventory-e
 
 **There is no sign-up form: the first Google sign-in makes the account**, always a customer.
 
-1. `/login` → **Continue with Google** → pick a CSPC school account (`@my.cspc.edu.ph`, or another domain listed in `GOOGLE_ALLOWED_DOMAINS`). Any other Google account is turned away, and no account is made. The account is made from its name, email and photo, already verified.
+1. `/login` → **Continue with Google** → pick a CSPC school account (`@my.cspc.edu.ph`) or a Gmail account (`@gmail.com`), the domains in `GOOGLE_ALLOWED_DOMAINS`. Any other Google account is turned away, and no account is made. The account is made from its name, email and photo, already verified.
 2. The contact number prompt: save a number and enter the 6-digit code texted to it (**expires 10 minutes after it's sent**; Resend Code issues a new one), or **Skip for now**.
 3. The account lands on the shop.
 
@@ -631,7 +631,7 @@ Later sign-ins find the account by its Google email, so that email can't be chan
 
 ## H2. Staff and admin accounts
 
-There is no staff or admin sign-up. An admin gives the role on `/admin/users`: **Add User** with the email of the person's Google account before they first sign in, or **Role** on an account that already signed in as a customer. Staff and admins may use any Google account; only customers are held to the school domain. The first admin on a fresh server comes from `php artisan users:create --role=admin`. The demo data's accounts (`@fablab.test`) can't be signed into.
+There is no staff or admin sign-up. An admin gives the role on `/admin/users`: **Add User** with the email of the person's Google account before they first sign in, or **Role** on an account that already signed in as a customer. Staff and admins may use any Google account; only customers are held to the allowed domains. The first admin on a fresh server comes from `php artisan users:create --role=admin`. The demo data's accounts (`@fablab.test`) can't be signed into.
 
 ## H3. Sign-in routing
 

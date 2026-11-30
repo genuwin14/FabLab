@@ -118,7 +118,7 @@ GOOGLE_REDIRECT_URI=http://localhost:8000/auth/google/callback
 ```
 Get credentials from [Google Cloud Console → APIs & Services → Credentials](https://console.cloud.google.com/apis/credentials), and add the redirect URI there exactly as written. Open the site on the host the redirect URI names: `localhost` and `127.0.0.1` are different sites to the browser, so mixing them makes the sign-in fail.
 
-Customers can sign in only with a CSPC school account, `@my.cspc.edu.ph` (`GOOGLE_ALLOWED_DOMAINS`, comma-separated domains). Staff and admins can use any Google account. To try the customer side with a personal Google account, set `GOOGLE_ALLOWED_DOMAINS=` (blank) in your `.env`.
+Customers can sign in only with a CSPC school account (`@my.cspc.edu.ph`) or a Gmail account (`@gmail.com`). `GOOGLE_ALLOWED_DOMAINS` holds that list, comma-separated; blank lets any Google account in. Staff and admins can use any Google account.
 
 ### 4.5 (Optional) Configure SMS gateway
 OTP and phone verification go through `app/Services/SmsService.php`, which picks one of three drivers from `SMS_DRIVER`:
@@ -271,7 +271,7 @@ Run through this 60-second smoke test to confirm everything works:
 
 1. Go to `http://localhost:8000/login` (on the host your `GOOGLE_REDIRECT_URI` names).
 2. **Continue with Google** as the account you made an admin in §5. You should land on `/admin/dashboard` with KPIs.
-3. Log out, then continue with a second Google account, a school one (`@my.cspc.edu.ph`) unless you blanked `GOOGLE_ALLOWED_DOMAINS`. It becomes a customer: after the phone prompt (you can skip it) you should land on `/customer/shop` and see seeded products.
+3. Log out, then continue with a second Google account (`@my.cspc.edu.ph` or `@gmail.com`). It becomes a customer: after the phone prompt (you can skip it) you should land on `/customer/shop` and see seeded products.
 4. Add a product to your cart — the cart icon count should update.
 5. Open `http://localhost:8000/admin/reports/materials` (after signing back in as the admin) — the report page should render.
 
@@ -291,7 +291,7 @@ If all five pass, the system is set up correctly.
 | **Images return 404** | You skipped `php artisan storage:link`. |
 | **Phone code never arrives** | Run `php artisan sms:test 09…` to see which driver is live and why it failed ([§4.5](#45-optional-configure-sms-gateway)). On the `log` driver the code is in `storage/logs/laravel.log`. Verifying the phone is optional anyway (**Skip for now**). |
 | **"Google authentication failed."** | The site was opened on another host than `GOOGLE_REDIRECT_URI` names (`localhost` vs `127.0.0.1`), that URI isn't registered on the OAuth client, or `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` is wrong. |
-| **"Only CSPC school accounts (@my.cspc.edu.ph) can sign in"** | That Google account isn't on `GOOGLE_ALLOWED_DOMAINS`. Use a school account, give the account a staff or admin role (Users page or `users:create`), or set the variable blank in a development `.env`. |
+| **"Only @my.cspc.edu.ph or @gmail.com Google accounts can sign in here"** | That Google account's domain isn't on `GOOGLE_ALLOWED_DOMAINS`. Use one that is, give the account a staff or admin role (Users page or `users:create`), or add its domain. |
 | **`Class "GD" not found` (PDF/image export)** | Enable `extension=gd` in `php.ini`. |
 | **Slow first page-load** | Run `php artisan config:cache && php artisan route:cache` in production. Skip in dev (changes won't pick up). |
 
