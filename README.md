@@ -181,3 +181,7 @@ app's log usually name the problem. §13 lists the rest.
   `PHP_VERSION=8.3` in `.env` and run `./fablab.sh update` (§12.3).
 - User guides for admins, staff and customers are in
   [backend/docs/UserGuide/](backend/docs/UserGuide/README.md).
+- To change or fix the code, start with the
+  [Code Guide](backend/docs/CodeGuide.md): where each feature lives and how a
+  request travels through the app. Every setting is explained in
+  `backend/docker/.env.example`.

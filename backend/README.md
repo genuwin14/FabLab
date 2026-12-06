@@ -6,7 +6,7 @@ This README is the setup guide. Follow the steps in order — by the end you'll 
 
 > **Estimated time**: ~15 minutes on a machine that already has PHP and Composer installed.
 
-The per-role guides live in [docs/UserGuide/](docs/UserGuide/); start with the [hub](docs/UserGuide/README.md) or the [System Process Guide](docs/UserGuide/SystemProcess.md) if you'd rather see the whole system in the order you use it.
+The per-role guides live in [docs/UserGuide/](docs/UserGuide/); start with the [hub](docs/UserGuide/README.md) or the [System Process Guide](docs/UserGuide/SystemProcess.md) if you'd rather see the whole system in the order you use it. To find your way around the code, read the [Code Guide](docs/CodeGuide.md).
 
 ---
 
@@ -43,8 +43,10 @@ Unpack the project folder anywhere on your machine. Inside it:
 ```
 fablab-inventory/
 └── backend/        ← Laravel app (all setup commands run here)
-    └── docs/       ← User guides
+    └── docs/       ← User guides, the Code Guide, deployment guides
 ```
+
+[docs/CodeGuide.md](docs/CodeGuide.md) maps the folders inside `backend/` and says where each feature lives.
 
 > **All commands from this point on run inside the `backend/` folder** unless stated otherwise.
 
@@ -121,21 +123,16 @@ Get credentials from [Google Cloud Console → APIs & Services → Credentials](
 Customers can sign in only with a CSPC school account (`@my.cspc.edu.ph`) or a Gmail account (`@gmail.com`). `GOOGLE_ALLOWED_DOMAINS` holds that list, comma-separated; blank lets any Google account in. Staff and admins can use any Google account.
 
 ### 4.5 (Optional) Configure SMS gateway
-OTP and phone verification go through `app/Services/SmsService.php`, which picks one of three drivers from `SMS_DRIVER`:
+Phone verification codes and order texts go through `app/Services/SmsService.php`, which picks one of four drivers from `SMS_DRIVER`:
 
 | `SMS_DRIVER` | What happens |
 | :--- | :--- |
-| `log` | **Default.** Nothing is sent; the message is written to `storage/logs/laravel.log`, which is enough to verify a phone number locally. |
+| `log` | **Default in `.env.example`.** Nothing is sent; the message is written to `storage/logs/laravel.log`, which is enough to verify a phone number locally. |
+| `unisms` | Real SMS through the paid [UniSMS](https://unismsapi.com/) gateway, the one FabLab uses. Set `UNISMS_API_KEY` (and `UNISMS_SENDER`); see [docs/UniSms.md](docs/UniSms.md). |
 | `macrodroid` | An Android phone on your desk texts the code from its own SIM. Free, works on `localhost`, ideal for a live demo — see [docs/MacroDroidSms.md](docs/MacroDroidSms.md). |
-| `philsms` | Real SMS through the paid [PhilSMS](https://philsms.com/) gateway. Use this in production. |
+| `philsms` | Real SMS through the paid [PhilSMS](https://philsms.com/) gateway. Set `PHILSMS_API_TOKEN` (and `PHILSMS_SENDER`). |
 
-For PhilSMS, add the keys yourself — they are **not** in `.env.example`:
-```env
-SMS_DRIVER=philsms
-PHILSMS_API_TOKEN=your-api-token-here
-PHILSMS_SENDER=FabLabs
-PHILSMS_URL=https://dashboard.philsms.com/api/v3
-```
+Each driver's settings are already in `.env.example`, with notes.
 Whichever you pick, check it before you rely on it: `php artisan sms:test 09171234567`.
 
 ### 4.6 (Optional) Configure email
@@ -174,7 +171,7 @@ Run before your first sign-in, it makes the account; run after, it offers to cha
 
 ## 6. Storage Symlink
 
-The app stores uploaded files (product images, etc.) in `storage/app/public`. Link it to `public/storage` so they're served correctly:
+The app stores uploaded files (product images, etc.) in `storage/app/public` (unless `UPLOADS_STORAGE=s3` puts them in a bucket; see `.env.example`). Link it to `public/storage` so they're served correctly:
 
 ```bash
 php artisan storage:link
@@ -314,6 +311,8 @@ Read the guides in [docs/UserGuide/](docs/UserGuide/):
 - [Customer Guide](docs/UserGuide/CustomerUserGuide.md)
 - [Staff Guide](docs/UserGuide/StaffUserGuide.md)
 - [Admin Guide](docs/UserGuide/AdminUserGuide.md)
+
+To change the code, start with the [Code Guide](docs/CodeGuide.md): the folder layout, how a request travels through the app, and where each feature (sign-in, shop, 3D studio, orders, stock, purchase orders, notifications, reports, timed jobs, file storage) lives.
 
 ---
 
