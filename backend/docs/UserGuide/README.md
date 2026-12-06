@@ -101,7 +101,7 @@ Procurement is shared: staff and admins have identical purchase-order powers.
 | 2 | Check the inventory watchlist, grouped by default supplier | Staff or Admin | [Staff §6](StaffUserGuide.md#6-inventory-watchlist) · [Admin §11](AdminUserGuide.md#11-inventory-watchlist) |
 | 3 | Add a PO for that supplier — lines are pre-filled from the shortfall | Staff or Admin | [Staff §10](StaffUserGuide.md#10-purchase-orders) · [Admin §12](AdminUserGuide.md#12-purchase-orders) |
 | 4 | Send it to the supplier, then mark it `confirmed` when they agree | Staff or Admin | same |
-| 5 | Mark `delivered` when the goods arrive — **this is what puts stock back in** | Staff or Admin | same |
+| 5 | **Receive Delivery** as the goods arrive — **this is what puts stock back in**, at the price paid. A short delivery leaves the PO partially delivered until the rest comes, or it is closed | Staff or Admin | same |
 
 If an item has no default supplier, it can't be pre-filled into a PO. Admins can set one straight from the watchlist — [Admin §11](AdminUserGuide.md#11-inventory-watchlist).
 
@@ -136,10 +136,11 @@ Three limits worth knowing:
 | `draft` | Created but not yet sent. Every new PO starts here | None |
 | `sent` | Transmitted to the supplier (by email or phone, outside the system) | None |
 | `confirmed` | The supplier has acknowledged it | None |
-| `delivered` | The goods arrived | **Every line is added to stock** |
-| `cancelled` | Abandoned; available at any stage | None, unless it had been `delivered` — moving out of `delivered` takes the stock back off |
+| `partially_delivered` | Some of it arrived; the rest is still to come | What each delivery brought is added as it is received |
+| `delivered` | Everything arrived, or the rest was given up on (**Close Order**) | The same, delivery by delivery |
+| `cancelled` | Abandoned, before anything arrived | None |
 
-PO numbers look like `PO-20260804-A1B2`. Any status change notifies all staff and admins.
+PO numbers look like `PO-20260804-A1B2`. Any status change notifies all staff and admins. The unit price paid on a delivery becomes the item's current cost ([Staff §10](StaffUserGuide.md#receiving-a-delivery)).
 
 ---
 
@@ -162,8 +163,7 @@ Every automatic movement in the system:
 | Admin approves an order | Raw materials **down** (by the product's bill of materials × quantity) and the design's texture **down**. Approval is **refused** if that would take anything below zero |
 | Admin rejects an order at review | Product stock **up** (materials were never consumed) |
 | Admin cancels an approved, processing, or ready order | Product stock **up**, materials and textures **up** |
-| PO marked `delivered` | Every line — product, material, or texture — **up** |
-| PO moved back out of `delivered` | The same amounts **down** again |
+| A delivery received on a PO | What arrived — product, material, or texture — **up** |
 
 Manual edits to any stock figure are always allowed for staff and admins; use them to correct counts after a physical audit.
 
@@ -189,7 +189,7 @@ The bell in the top bar polls every 30 seconds, and again whenever you come back
 
 Clicking a notification marks it read and opens its page on whichever address you are signed in on.
 
-The overdue check runs daily at 07:00 and flags POs still `sent` or `confirmed` past their expected delivery date, once each. It needs Laravel's scheduler running on the server — see [README §8](../../README.md#8-run-the-app).
+The overdue check runs daily at 07:00 and flags POs still `sent`, `confirmed` or `partially_delivered` past their expected delivery date, once each. It needs Laravel's scheduler running on the server — see [README §8](../../README.md#8-run-the-app).
 
 ---
 

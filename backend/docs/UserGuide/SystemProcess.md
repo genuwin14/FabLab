@@ -541,8 +541,7 @@ Stock moves on its own as orders and purchase orders progress. Three item types 
 | A priced PR order is closed or dropped while awaiting its number | Product stock **↑**, materials **↑**, textures **↑** |
 | Admin **rejects** at review | Product stock **↑** (materials were never taken) |
 | Admin cancels a Ready for Checkout / approved / processing / ready order | Product stock **↑**, materials **↑**, textures **↑** |
-| Purchase order marked **`delivered`** | Every line **↑** |
-| Purchase order moved **back out of** `delivered` | The same amounts **↓** |
+| A delivery received on a purchase order | What arrived **↑**; the price paid becomes the item's current cost |
 
 ## E2. Manual corrections
 
@@ -565,12 +564,18 @@ flowchart TD
     C --> D["Add PO for that supplier<br/>lines pre-filled from the shortfall<br/>status: draft"]
     D --> E["sent — emailed/phoned to supplier"]
     E --> F["confirmed — supplier acknowledged"]
-    F --> G["delivered — goods arrived<br/>EVERY LINE ADDED TO STOCK"]
-    D -. "cancelled at any stage" .-> X["cancelled"]
+    E --> R{"Receive Delivery<br/>WHAT ARRIVED ADDED TO STOCK<br/>price paid = current cost"}
+    F --> R
+    R -- "some still to come" --> P["partially_delivered"]
+    P --> R
+    R -- "every line in" --> G["delivered"]
+    P -- "Close: the rest isn't coming" --> G
+    D -. "cancelled before anything arrives" .-> X["cancelled"]
     E -. .-> X
     F -. .-> X
     E -. "past expected date" .-> OD["Overdue alert<br/>daily 07:00"]
     F -. .-> OD
+    P -. .-> OD
 ```
 
 ## F1. The trigger
@@ -599,16 +604,23 @@ Items with no default supplier sit in their own group and can't be pre-filled. *
 | :--- | :--- | :--- |
 | `sent` | You've emailed or phoned it through | None |
 | `confirmed` | The supplier acknowledged it | None |
-| `delivered` | The goods are physically in front of you | **Every line is added to stock** |
-| `cancelled` | It's not happening | None |
+| `cancelled` | It's not happening. Offered until something arrives | None |
 
-**Mark `delivered` only when the delivery has actually arrived** — that click is what puts the stock in. Marked in error? Moving it back off `delivered` removes the same quantities again.
+## F4b. Receive each delivery
 
-Every status change notifies all staff and admins.
+**Receive Delivery** on a sent, confirmed or partially delivered PO. **Detail:** [Staff §10](StaffUserGuide.md#receiving-a-delivery)
+
+1. For each line, enter how much **arrived now** (it starts at what is still to come) and the **unit price** charged this time; add a **note** worth keeping ("3 rolls short, the rest next week").
+2. What arrived is **added to stock**. The price paid becomes the line's price for the rest of the order and the item's **current cost**: a material's or texture's cost per unit, or this supplier's cost for a product (never its selling price).
+3. The PO is **`partially_delivered`** while anything is still to come, and **`delivered`** once every line is in.
+
+Each delivery is kept on the PO: when, who received it, what came at what price, and the note. **Close Order** finishes a partially delivered PO whose rest isn't coming: it becomes `delivered` with what arrived, and its total becomes what that cost.
+
+**Receive only what has actually arrived** — receiving is what puts the stock in. Every status change notifies all staff and admins.
 
 ## F5. Overdue chasing
 
-A daily **07:00** check flags any PO still `sent` or `confirmed` past its expected delivery date and notifies the team **once per PO**. It needs Laravel's scheduler running on the server — locally that comes up with `composer dev`; in production it needs the cron entry in [README §12](../../README.md#12-production-deployment-notes). Without it, overdue POs pass silently.
+A daily **07:00** check flags any PO still `sent`, `confirmed` or `partially_delivered` past its expected delivery date and notifies the team **once per PO**. It needs Laravel's scheduler running on the server — locally that comes up with `composer dev`; in production it needs the cron entry in [README §12](../../README.md#12-production-deployment-notes). Without it, overdue POs pass silently.
 
 ---
 
@@ -689,7 +701,7 @@ The reason is shown to the customer on their order, and they're notified.
 
 Approval is **refused** if it would take any material or texture below zero. The message names what's short and by how much — for example *"Fabric (needs 6 m, 5 in stock)"*.
 
-**The fix:** restock via a [purchase order](#part-f--the-procurement-process), mark it `delivered`, then approve the order again. Or correct the stock figure manually if it was simply mis-counted.
+**The fix:** restock via a [purchase order](#part-f--the-procurement-process), receive the delivery, then approve the order again. Or correct the stock figure manually if it was simply mis-counted.
 
 ## I4. Submission blocked — sold out
 
@@ -751,7 +763,7 @@ A single continuous run that touches every major process in dependency order. Ro
 | 15 | Admin records the payment, then staff process | A, S | [C3](#c3-production--staff) | 3 |
 | 16 | Ready for pickup → completed | S | [C3](#c3-production--staff) | 2 |
 | 17 | Sales page — *the order now counts as revenue* | A | [G1](#g1-sales) | 2 |
-| 18 | Watchlist → pre-filled PO → delivered → stock returns | S | [Part F](#part-f--the-procurement-process) | 5 |
+| 18 | Watchlist → pre-filled PO → delivery received → stock returns | S | [Part F](#part-f--the-procurement-process) | 5 |
 | 19 | Reports: materials and equipment, PDF and DOCX | A | [G2](#g2-inventory-reports) | 3 |
 | 20 | Exceptions: rejection with a reason, and a refused approval | A | [I2](#i2-shop-cancels)–[I3](#i3-approval-refused--not-enough-materials) | 3 |
 | 21 | User management: disable and re-enable | A | [H5](#h5-enabling-and-disabling--admin) | 2 |
@@ -763,7 +775,7 @@ These are the points where a viewer understands the system rather than just the 
 1. **Chapter 7** — open the category dropdown and show it contains exactly what you made in chapter 3. That's the dependency made visible.
 2. **Chapter 12 → 13** — have the admin product list open in a second tab. Stock drops at submission, then materials drop when the price is set. Two separate events, and explaining why is the heart of the system.
 3. **Chapter 15** — look at the staff list before the payment is recorded, so the *Awaiting payment* badge is seen in place of the Process button, not just described.
-4. **Chapter 18** — show the material's stock figure before and after marking the PO `delivered`. That one click is the entire restock.
+4. **Chapter 18** — show the material's stock figure before and after receiving the delivery. Receive part of it first to show **Partially Delivered** and the note, then the rest.
 5. **Chapter 20** — deliberately approve an order that outruns its materials so the shortfall message appears on camera.
 
 ## Setting up chapter 20 deliberately
@@ -799,8 +811,9 @@ To force the refused approval: edit the raw material and drop its stock below wh
 | `draft` | None — every PO starts here |
 | `sent` | None |
 | `confirmed` | None |
-| `delivered` | **Every line added to stock** |
-| `cancelled` | None, unless it had been delivered — then the stock comes back off |
+| `partially_delivered` | What each delivery brought is added as it is received |
+| `delivered` | The same; everything is in, or the rest was given up on (Close Order) |
+| `cancelled` | None — offered until something arrives |
 
 ## K4. Where each process lives
 

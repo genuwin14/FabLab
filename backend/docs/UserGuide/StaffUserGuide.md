@@ -43,7 +43,7 @@ Two things to take from this:
 | :--- | :--- |
 | **Pipeline counters** | Pending, processing, ready for pickup, and completed-today counts |
 | **Stock alerts** | How many products, raw materials, and textures sit at or below their threshold |
-| **Incoming deliveries** | Purchase orders currently `sent` or `confirmed` |
+| **Incoming deliveries** | Purchase orders currently `sent`, `confirmed` or `partially_delivered` |
 | **Order status breakdown** | Live chart of pending / approved / processing / ready-for-pickup |
 | **Daily orders** | Order volume over the last 7 days |
 | **Order queue** | The six oldest orders still pending, approved, or processing — work down from the top |
@@ -193,14 +193,23 @@ Every PO with its number, supplier, total cost, status, and expected delivery da
 | :--- | :--- | :--- |
 | `sent` | You've emailed or phoned the order through | None |
 | `confirmed` | The supplier acknowledged it | None |
-| `delivered` | The goods physically arrived | **Every line is added to stock** |
-| `cancelled` | It's not happening | None |
+| `cancelled` | It's not happening. Offered until something arrives | None |
 
-Mark `delivered` only when the delivery is in front of you — that click is what puts the stock in. If you marked it in error, moving it back off `delivered` removes the same quantities again.
+### Receiving a delivery
 
-Every status change notifies all staff and admins, so the whole team sees a delivery land.
+When goods arrive, open the PO and press **Receive Delivery** (on a sent, confirmed or partially delivered PO). For each line, enter how much **arrived now** and the **unit price** the supplier charged this time. Each line starts at what is still to come, so a complete delivery is one click; for a short one, lower the lines that came short, or set them to 0. Add a **note** worth keeping, such as "3 rolls short, the rest next week", then press **Receive Delivery**:
 
-**Overdue POs:** a daily check flags anything still `sent` or `confirmed` past its expected delivery date and notifies the team once per PO — your cue to chase the supplier.
+- What arrived is **added to stock** straight away. A product is counted in whole units; a material or texture can come in fractions (12.5 m).
+- The unit price paid becomes the item's **current cost**: a raw material's or texture's cost per unit, or this supplier's cost for a product, never the price the shop sells it at. Whatever is still to come is expected at that price, and the PO total follows.
+- While anything is still to come, the PO is **Partially Delivered**: receive the rest the same way when it comes. Once every line is in, it is **Delivered**.
+
+The PO page shows a **Received** column (complete, still to come, or short) and a **Deliveries** card listing each delivery: when, who received it, what came at what price, and the note.
+
+**If the rest isn't coming,** press **Close Order** on the partially delivered PO and say why. It becomes Delivered with what arrived, its total becomes what that cost, and nothing more is added to stock.
+
+Receive only what is in front of you: receiving is what puts the stock in. Every status change notifies all staff and admins, so the whole team sees a delivery land.
+
+**Overdue POs:** a daily check flags anything still `sent`, `confirmed` or `partially_delivered` past its expected delivery date and notifies the team once per PO — your cue to chase the supplier.
 
 ---
 
@@ -215,7 +224,7 @@ The bell refreshes every 30 seconds and holds your ten most recent items; **View
 | **New customer registered** | Somebody signs up |
 | **Low stock** / **Out of stock** | Any product, raw material, or texture crosses its threshold or hits zero |
 | **Purchase order status changed** | Anyone moves a PO |
-| **Purchase order overdue** | A sent or confirmed PO passes its expected delivery date |
+| **Purchase order overdue** | A sent, confirmed or partially delivered PO passes its expected delivery date |
 
 Click any notification to jump to the page it refers to — a new order opens the order list filtered to that order — and it is marked read on the way. Mark all as read, or delete items individually.
 

@@ -40,7 +40,7 @@ You are also half of procurement: purchase orders are shared ground with staff, 
 | **Revenue** | All-time and today's revenue from **completed** orders, plus month-on-month growth |
 | **Orders** | Orders awaiting review, and month-on-month order growth |
 | **Low stock** | A single count across products, raw materials, and textures below threshold |
-| **Catalog counters** | Total products, customers, suppliers, and open purchase orders (`draft`, `sent`, or `confirmed`) |
+| **Catalog counters** | Total products, customers, suppliers, and open purchase orders (`draft`, `sent`, `confirmed`, or `partially_delivered`) |
 | **New customers** | Sign-ups this month |
 | **Stock trend** | The five most-ordered products over the last 30 days, with stock levels reconstructed from completed sales |
 | **Top products** | Best sellers by quantity |
@@ -202,7 +202,7 @@ Deleting from the product page is a **soft delete**: the row stays, so order his
 
 `/admin/raw-materials` — create, edit, delete. Fields: name, **supplier** (required), cost per unit, stock quantity, low-stock threshold, unit, description, image, the four unit buckets, and department.
 
-Stock falls automatically when you approve orders for products that list the material in their BOM, and rises when a purchase order containing it is marked `delivered`. Staff can correct the figures ([Staff Guide §8](StaffUserGuide.md#8-raw-materials)).
+Stock falls automatically when you approve orders for products that list the material in their BOM, and rises when a delivery of it is received on a purchase order. Staff can correct the figures ([Staff Guide §8](StaffUserGuide.md#8-raw-materials)).
 
 Raw materials raise a low-stock alert the moment they cross their threshold, the same as products and textures.
 
@@ -256,8 +256,8 @@ Staff see this same watchlist without the assign action ([Staff Guide §6](Staff
 
 - Every PO is created as a **draft**, numbered `PO-20260804-A1B2`, against one supplier, with lines of products, raw materials, or textures.
 - Starting from a supplier group on the watchlist pre-fills the lines from the shortfall, raised to the minimum order quantity.
-- `draft` → `sent` → `confirmed` → `delivered`, with `cancelled` available throughout.
-- **Marking `delivered` is what adds stock.** Moving a PO back out of `delivered` takes the same quantities off again.
+- `draft` → `sent` → `confirmed`, then **Receive Delivery** as goods arrive: `partially_delivered` until every line is in, then `delivered`. **Close Order** finishes a partially delivered PO whose rest isn't coming. `cancelled` is offered until something arrives.
+- **Receiving is what adds stock**, a delivery at a time, with a note, and the unit price paid becomes the item's current cost ([Staff Guide §10](StaffUserGuide.md#receiving-a-delivery)).
 - Every status change notifies all staff and admins; POs past their expected delivery date raise an overdue alert.
 
 The overdue alert is a daily 07:00 check and needs Laravel's scheduler running on the server — locally it comes up with `composer dev`, in production it needs the cron entry in [README §12](../../README.md#12-production-deployment-notes). Without it, overdue POs pass silently.
@@ -325,7 +325,7 @@ The bell refreshes every 30 seconds and holds the ten most recent items; **View 
 | **New customer registered** | Somebody signs up |
 | **Low stock** / **Out of stock** | Any product, raw material, or texture crosses its threshold or hits zero |
 | **Purchase order status changed** | Anyone moves a PO |
-| **Purchase order overdue** | A sent or confirmed PO passes its expected delivery date |
+| **Purchase order overdue** | A sent, confirmed or partially delivered PO passes its expected delivery date |
 
 Click a notification to open the page it refers to; it is marked read on the way. A new order opens All Orders filtered to that order, and a new customer opens Users filtered to them.
 
