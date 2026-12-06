@@ -32,6 +32,24 @@ trait SavesCustomDesign
     private const MAX_PRINT_ZONES = 12;
 
     /**
+     * The studio's recipe as an array, or null when the post doesn't hold
+     * one: cut off on the way, or made by hand. saveCustomDesign() needs an
+     * array, and a bad one used to end in a server error.
+     *
+     * @return array<string, mixed>|null
+     */
+    protected function readRecipe(mixed $recipe): ?array
+    {
+        if (! is_string($recipe) || $recipe === '') {
+            return null;
+        }
+
+        $data = json_decode($recipe, true);
+
+        return is_array($data) ? $data : null;
+    }
+
+    /**
      * @param  array<string, mixed>  $recipe
      */
     protected function saveCustomDesign(Request $request, int|string|null $designId, int|string $productId, array $recipe): CustomDesign

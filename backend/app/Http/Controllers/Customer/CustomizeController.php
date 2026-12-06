@@ -117,15 +117,25 @@ class CustomizeController extends Controller
 
     public function save(Request $request)
     {
-        $productId = $request->input('product_id');
-        $designId = $request->input('design_id');
+        // Whole numbers or nothing: anything else used to end in a server error.
+        $productId = filter_var($request->input('product_id'), FILTER_VALIDATE_INT, FILTER_NULL_ON_FAILURE);
+        $designId = filter_var($request->input('design_id'), FILTER_VALIDATE_INT, FILTER_NULL_ON_FAILURE);
         $recipe = $request->input('custom_recipe');
 
         if (!$recipe) {
             return response()->json(['success' => false, 'message' => 'Design data is missing.'], 400);
         }
 
-        $recipeData = json_decode($recipe, true);
+        $recipeData = $this->readRecipe($recipe);
+
+        if ($recipeData === null) {
+            return response()->json(['success' => false, 'message' => 'The design data could not be read. Reload the studio and try again.'], 400);
+        }
+
+        // The studio opened without a product, or one since deleted.
+        if ($productId === null || ! Product::whereKey($productId)->exists()) {
+            return response()->json(['success' => false, 'message' => 'Pick a base product before saving your design.'], 400);
+        }
 
         // Update existing if designId is provided, otherwise create new — and
         // measure the design's ink off the print the studio sent with it.

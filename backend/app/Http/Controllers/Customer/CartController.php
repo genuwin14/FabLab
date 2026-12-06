@@ -61,7 +61,8 @@ class CartController extends Controller
     {
         $this->absorbSessionCart();
 
-        $productId = $request->input('product_id');
+        // Whole numbers or nothing: anything else used to end in a server error.
+        $productId = filter_var($request->input('product_id'), FILTER_VALIDATE_INT, FILTER_NULL_ON_FAILURE);
         $quantity = max(1, (int) $request->input('quantity', 1));
         $recipe = $request->input('custom_recipe');
 
@@ -69,16 +70,23 @@ class CartController extends Controller
         $stock = app(ProductStockService::class);
 
         $price = $product->price;
-        $designId = $request->input('custom_design_id');
+        $designId = filter_var($request->input('custom_design_id'), FILTER_VALIDATE_INT, FILTER_NULL_ON_FAILURE);
         $design = null;
 
         // Handle Customization
         if ($recipe) {
-            $recipeData = json_decode($recipe, true);
+            $recipeData = $this->readRecipe($recipe);
+
+            if ($recipeData === null) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'The design data could not be read. Reload the studio and try again.',
+                ], 422);
+            }
 
             // Save/Update Design (Normalized), and measure its ink off the
             // print the studio sent with it.
-            $design = $this->saveCustomDesign($request, $designId, $productId, $recipeData);
+            $design = $this->saveCustomDesign($request, $designId, $product->product_id, $recipeData);
             $designId = $design->custom_design_id;
 
             // Price the saved design through the model so the cart, My Designs
