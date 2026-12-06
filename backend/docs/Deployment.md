@@ -28,7 +28,7 @@ machine.
 | 10 GB SSD storage | Comfortable. The app is roughly 300 MB installed (99 MB of `vendor/`, 132 MB of 3D models); the rest is room for uploaded designs and order files. |
 | 1 mailbox (1 yr free) | Use it as the sender for order slips and updates ([§10](#10-email)). |
 | PHP + MySQL | Everything FabLab needs. Laravel 12 requires PHP 8.2+. |
-| Cron jobs | Required — the scheduler and the mail queue both run from cron ([§9](#9-cron-jobs)). |
+| Cron jobs | Required — the scheduler runs from cron ([§9](#9-cron-jobs)). |
 
 **Things shared hosting does *not* give you**, and how this guide works around them:
 
@@ -471,9 +471,11 @@ This single line drives all four scheduled tasks:
 
 ### 9.2 Queue worker
 
-Order receipt emails are queued (`App\Mail\OrderReceipt` implements
-`ShouldQueue`), so **with no worker they are written to the `jobs` table and
-never sent.** This cron drains the queue and exits:
+Nothing in FabLab is queued today. The transaction slip and every other e-mail
+go out while the page loads (`App\Mail\OrderReceipt` does not implement
+`ShouldQueue`), and a mail failure is logged without stopping the page. This
+cron is a safety net for a queued job added later: it drains the queue and
+exits.
 
 ```
 * * * * * /usr/bin/php /home/u123456789/domains/your-domain.com/fablab/artisan queue:work --stop-when-empty --max-time=55 --tries=3 >> /dev/null 2>&1
@@ -483,11 +485,8 @@ never sent.** This cron drains the queue and exits:
 tripping the host's process limits.
 
 > **If hPanel will not let you schedule every minute** — some shared plans have a
-> 5- or 15-minute minimum — you have two choices. Either accept that receipts are
-> delayed by up to that interval, or set `QUEUE_CONNECTION=sync` in `.env` so
-> mail sends inline during checkout. `sync` makes the customer wait a second or
-> two longer at checkout and turns a mail-server outage into a checkout error, so
-> prefer the cron if you can get it.
+> 5- or 15-minute minimum — use the longer interval, or leave this cron out:
+> nothing waits on it today.
 >
 > The scheduler cron is less fussy, but not by much. A task only runs when
 > `schedule:run` happens in the minute it is due (00:15, 01:30 and 07:00), so
@@ -618,7 +617,7 @@ failed on a real deployment.
 - [ ] Register a new customer: the OTP email arrives.
 - [ ] Log in with Google.
 - [ ] Log in as admin, staff and customer.
-- [ ] Place a test order end to end; the receipt email arrives within a minute or two (queue cron).
+- [ ] Place a test order end to end; the slip e-mail arrives when the customer checks out to pay at PAXS.
 - [ ] Generate a sales report as PDF and as DOCX.
 - [ ] Upload a product image from the admin panel and see it appear on the shop.
 - [ ] Run the materials DOCX import with a real file.
@@ -641,7 +640,7 @@ failed on a real deployment.
 | Images 404 under `/storage/...` | Symlink missing | §8.4. |
 | 3D customiser shows nothing | `public/gbl/` not uploaded | Upload it — §3.1. |
 | Config change has no effect | Cached config | `php artisan config:clear`, then `config:cache`. |
-| Receipts never arrive | No queue worker | §9.2. Check the `jobs` table — rows piling up confirm it. |
+| Receipts never arrive | Mail settings | `php artisan smtp:test you@example.com` shows the SMTP error (§10). |
 | `redirect_uri_mismatch` | Google URI mismatch | §11. |
 | Mixed-content warnings behind HTTPS | URLs generated as `http://` | Confirm `APP_URL` is `https://`; if it persists, add `URL::forceScheme('https')` in `AppServiceProvider::boot()` when `APP_ENV=production`. |
 | 404 on every route but `/` | Rewrite rules not applied | `public/.htaccess` was not uploaded — it is a hidden file, so enable "show hidden files" in the File Manager. |
