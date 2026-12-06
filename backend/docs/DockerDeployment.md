@@ -25,7 +25,7 @@ These are the three containers from the hosting request:
 | Container | Image | Job |
 | :--- | :--- | :--- |
 | `fablab-app` | built here, from `php:8.2-apache` | The website. Apache + PHP, port 80 inside the container, published on the server as port **8080**. |
-| `fablab-scheduler` | the same image | Runs `php artisan schedule:work`, which fires the three timed jobs ([§12.1](#121-scheduled-jobs-run-on-utc)). |
+| `fablab-scheduler` | the same image | Runs `php artisan schedule:work`, which fires the four timed jobs ([§12.1](#121-scheduled-jobs-run-on-utc)). |
 | `fablab-db` | `mysql:8.0` | The database `fablab_db`. **Not published**: only the two containers above can reach it. |
 
 And three Docker volumes hold everything that must survive a rebuild:
@@ -452,7 +452,8 @@ cd backend/docker && ./fablab.sh update
    security fixes in the PHP base image.
 3. Pulls the latest `mysql:8.0` patch release.
 4. Recreates the containers. As `fablab-app` starts, it runs any new database
-   migrations by itself, before it serves a page.
+   migrations by itself, before it serves a page. (`FABLAB_AUTO_MIGRATE=false`
+   in `.env` turns that off; then run `./fablab.sh artisan migrate --force`.)
 
 The site is down for about a minute while the containers swap.
 
