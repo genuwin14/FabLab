@@ -333,8 +333,11 @@ Buying stock and taking it in, the same for admins and staff.
 - `Services\PurchaseOrderReceiving` takes in one delivery at a time: how much
   of each line came, at what price, with a note. A PO is
   `partially_delivered` until every line is in. The price paid becomes the
-  item's current cost (never its selling price). The controllers share
-  `Concerns\ReceivesPurchaseDeliveries`.
+  item's current cost (never its selling price). Raw materials come in as
+  Received rows in the Usage Log, and moving the PO back writes a Reversal.
+  The controllers share `Concerns\ReceivesPurchaseDeliveries`, which also
+  limits status changes: a cancelled PO stays cancelled, and only a PO
+  waiting for a delivery can be marked delivered.
 - Models: `PurchaseOrder`, `PurchaseOrderItem`, `PurchaseOrderDelivery`,
   `PurchaseOrderDeliveryItem`, `Supplier` (**Admin → Suppliers**).
 - A daily job warns about overdue POs (`notifications:check-overdue-pos`,

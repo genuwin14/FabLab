@@ -348,7 +348,7 @@ class PurchaseOrderController extends Controller
         } elseif (in_array($oldStatus, ['partially_delivered', 'delivered'], true) && $newStatus !== $oldStatus) {
             // Back before delivery, or cancelled from there: what came in
             // goes back off the shelf.
-            $receiving->undo($po, $newStatus);
+            $receiving->undo($po, $newStatus, Auth::user());
         } else {
             $po->update(['status' => $newStatus]);
         }

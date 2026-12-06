@@ -24,11 +24,17 @@ use Illuminate\Support\Facades\DB;
  * - undo(): what came in goes back off the shelf, for a PO moved back before
  *   delivery or cancelled from there.
  *
+ * Raw materials come in and go out through RawMaterialStockService, so the
+ * Usage Log shows each delivery (Received) and each undo (Reversal).
+ *
  * Admin and Staff PurchaseOrderController both come through here.
  */
 class PurchaseOrderReceiving
 {
-    public function __construct(private ProductStockService $products) {}
+    public function __construct(
+        private ProductStockService $products,
+        private RawMaterialStockService $materials,
+    ) {}
 
     /**
      * @param  array<int, array{quantity: float|int, unit_cost: float|int}>  $lines
@@ -44,6 +50,8 @@ class PurchaseOrderReceiving
                 'received_by' => $by?->id,
                 'note' => $note !== null && trim($note) !== '' ? trim($note) : null,
             ]);
+
+            $ledger = ['user_id' => $by?->id, 'note' => "Delivery on {$po->po_number}"];
 
             foreach ($po->items as $item) {
                 $line = $lines[$item->purchase_order_item_id] ?? null;
@@ -61,7 +69,7 @@ class PurchaseOrderReceiving
                     'unit_cost' => $price,
                 ]);
 
-                $this->stockIn($item, $quantity);
+                $this->stockIn($item, $quantity, $ledger);
                 $this->keepPrice($po, $item, $price);
             }
 
@@ -114,16 +122,21 @@ class PurchaseOrderReceiving
      * goes back to $status as if nothing had arrived. A PO delivered before
      * deliveries were recorded gives back its full quantities.
      */
-    public function undo(PurchaseOrder $po, string $status): void
+    public function undo(PurchaseOrder $po, string $status, ?User $by = null): void
     {
-        DB::transaction(function () use ($po, $status) {
+        DB::transaction(function () use ($po, $status, $by) {
             $po->load('items.product', 'items.productVariant', 'items.rawMaterial', 'items.texture', 'deliveries.items');
+
+            $ledger = [
+                'user_id' => $by?->id,
+                'note' => sprintf('%s is now %s, so what came in on it came off.', $po->po_number, PurchaseOrder::label($status)),
+            ];
 
             foreach ($po->receivedQuantities() as $itemId => $quantity) {
                 $item = $po->items->firstWhere('purchase_order_item_id', $itemId);
 
                 if ($item !== null && $quantity > 0) {
-                    $this->stockOut($item, $item->countsWhole() ? (int) $quantity : $quantity);
+                    $this->stockOut($item, $item->countsWhole() ? (int) $quantity : $quantity, $ledger);
                 }
             }
 
@@ -152,25 +165,34 @@ class PurchaseOrderReceiving
         $po->save();
     }
 
-    private function stockIn(PurchaseOrderItem $item, int|float $quantity): void
+    /**
+     * @param  array{note: string, user_id: int|null}  $ledger  for a raw material's ledger row
+     */
+    private function stockIn(PurchaseOrderItem $item, int|float $quantity, array $ledger): void
     {
         if ($item->product) {
             // Into the size-and-colour cell the line names, or the product's
             // first cell when it names none.
             $this->products->give($item->product, $item->productVariant, (int) $quantity);
         } elseif ($item->rawMaterial) {
-            $item->rawMaterial->increment('stock_quantity', $quantity);
+            // A quantity too small to keep at two decimals comes to 0: no row.
+            if ($quantity > 0) {
+                $this->materials->receive($item->rawMaterial, (float) $quantity, $ledger);
+            }
         } elseif ($item->texture) {
             $item->texture->increment('stock_quantity', $quantity);
         }
     }
 
-    private function stockOut(PurchaseOrderItem $item, int|float $quantity): void
+    /**
+     * @param  array{note: string, user_id: int|null}  $ledger  for a raw material's ledger row
+     */
+    private function stockOut(PurchaseOrderItem $item, int|float $quantity, array $ledger): void
     {
         if ($item->product) {
             $this->products->take($item->product, $item->productVariant, (int) $quantity);
         } elseif ($item->rawMaterial) {
-            $item->rawMaterial->decrement('stock_quantity', $quantity);
+            $this->materials->takeBack($item->rawMaterial, (float) $quantity, $ledger);
         } elseif ($item->texture) {
             $item->texture->decrement('stock_quantity', $quantity);
         }

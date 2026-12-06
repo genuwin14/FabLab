@@ -18,12 +18,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * alerts, and department picks its section of the materials report.
  * Deleting one only soft-deletes it.
  *
- * Usage, corrections, order draws and the materials import all go through
- * Services\RawMaterialStockService, which moves stock_quantity and the
- * units_* report counters together and writes a ledger row for each
- * (RawMaterialMovement, see movements()). A purchase order delivery is the
- * exception: PurchaseOrderReceiving adds to stock_quantity directly, with
- * no ledger row.
+ * Usage, corrections, order draws, purchase order deliveries and the
+ * materials import all go through Services\RawMaterialStockService, which
+ * moves stock_quantity and the units_* report counters together and writes
+ * a ledger row for each (RawMaterialMovement, see movements()).
  */
 class RawMaterial extends Model
 {

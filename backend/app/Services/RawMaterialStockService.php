@@ -120,6 +120,11 @@ class RawMaterialStockService
         return DB::transaction(function () use ($movement, $context) {
             $movement->load('reversal');
 
+            // The purchase order still says it came, so the two would disagree.
+            if ($movement->reason === StockMovementReason::Received) {
+                throw new RuntimeException('That stock came in on a purchase order. Move the order back to take it off.');
+            }
+
             if (! $movement->isReversible()) {
                 throw new RuntimeException('That entry has already been reversed.');
             }
@@ -149,6 +154,69 @@ class RawMaterialStockService
                 bucketDelta: -(float) $movement->quantity,
                 context: $context,
                 reverses: $movement->movement_id,
+            );
+        });
+    }
+
+    /**
+     * Stock that came in on a purchase order delivery
+     * (PurchaseOrderReceiving::receive()). It goes onto the shelf and fills no
+     * bucket.
+     *
+     * @param  array{note?: string|null, user_id?: int|null}  $context
+     *
+     * @throws RuntimeException when the quantity is not positive
+     */
+    public function receive(RawMaterial $material, float $quantity, array $context = []): RawMaterialMovement
+    {
+        return DB::transaction(function () use ($material, $quantity, $context) {
+            $material = $this->lock($material);
+            $quantity = round($quantity, 4);
+
+            if ($quantity <= 0) {
+                throw new RuntimeException('Enter a quantity greater than zero.');
+            }
+
+            return $this->write(
+                material: $material,
+                reason: StockMovementReason::Received,
+                quantity: $quantity,
+                stockDelta: $quantity,
+                bucketColumn: null,
+                bucketDelta: 0.0,
+                context: $context,
+            );
+        });
+    }
+
+    /**
+     * Delivered stock coming back off the shelf, because its purchase order
+     * was moved back or cancelled (PurchaseOrderReceiving::undo()). Written as
+     * a reversal. Unlike reverse(), it may leave stock below zero: the order
+     * said the stock came, so it goes, as it always did.
+     *
+     * @param  array{note?: string|null, user_id?: int|null}  $context
+     *
+     * @throws RuntimeException when the quantity is not positive
+     */
+    public function takeBack(RawMaterial $material, float $quantity, array $context = []): RawMaterialMovement
+    {
+        return DB::transaction(function () use ($material, $quantity, $context) {
+            $material = $this->lock($material);
+            $quantity = round($quantity, 4);
+
+            if ($quantity <= 0) {
+                throw new RuntimeException('Enter a quantity greater than zero.');
+            }
+
+            return $this->write(
+                material: $material,
+                reason: StockMovementReason::Reversal,
+                quantity: $quantity,
+                stockDelta: -$quantity,
+                bucketColumn: null,
+                bucketDelta: 0.0,
+                context: $context,
             );
         });
     }

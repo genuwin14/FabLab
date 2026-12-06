@@ -11,11 +11,12 @@
 
     // The filter lists everything the log can *contain*, which is wider than
     // what a person can pick in the Record Usage form: reservations are written
-    // by order approvals and reversals by the Reverse button, but both show up
-    // here and are worth being able to narrow to.
+    // by order approvals, deliveries by Receive Delivery on a purchase order and
+    // reversals by the Reverse button, but all show up here and are worth being
+    // able to narrow to.
     $logReasons = array_merge(
         StockMovementReason::selectable($canCorrect),
-        [StockMovementReason::Reserved, StockMovementReason::Reversal],
+        [StockMovementReason::Reserved, StockMovementReason::Received, StockMovementReason::Reversal],
     );
 @endphp
 

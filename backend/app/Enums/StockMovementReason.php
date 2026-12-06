@@ -9,6 +9,9 @@ namespace App\Enums;
  * point: recording a movement is now the only thing that touches those
  * counters, so the report and the shelf can't drift apart. `Correction`
  * reconciles a physical count and `Reversal` undoes an earlier entry.
+ * `Received` is stock coming in on a purchase order delivery
+ * (PurchaseOrderReceiving); it fills no bucket, and only moving the order
+ * back takes it off again.
  *
  * `Reserved` is the odd one out. Approving an order takes its materials off
  * the shelf so a second order can't be promised the same stock, but nothing
@@ -25,6 +28,7 @@ enum StockMovementReason: string
     case OnDisplay = 'on_display';
     case Correction = 'correction';
     case Reversal = 'reversal';
+    case Received = 'received';
 
     public function label(): string
     {
@@ -36,6 +40,7 @@ enum StockMovementReason: string
             self::OnDisplay => 'Moved to display',
             self::Correction => 'Stock correction',
             self::Reversal => 'Reversal',
+            self::Received => 'Received on a purchase order',
         };
     }
 
@@ -52,6 +57,7 @@ enum StockMovementReason: string
             self::OnDisplay => 'On Display',
             self::Correction => 'Correction',
             self::Reversal => 'Reversal',
+            self::Received => 'Received',
         };
     }
 
@@ -65,6 +71,7 @@ enum StockMovementReason: string
             self::OnDisplay => 'Shown in the showroom. Still owned, so stock is unchanged.',
             self::Correction => 'Reconcile against a physical count. Enter the counted total.',
             self::Reversal => 'Undoes an earlier movement.',
+            self::Received => 'Came in on a purchase order delivery. Moving the order back takes it off again.',
         };
     }
 
@@ -78,6 +85,7 @@ enum StockMovementReason: string
             self::OnDisplay => 'bi-easel',
             self::Correction => 'bi-sliders',
             self::Reversal => 'bi-arrow-counterclockwise',
+            self::Received => 'bi-truck',
         };
     }
 
@@ -91,6 +99,7 @@ enum StockMovementReason: string
             self::OnDisplay => '#6f42c1',
             self::Correction => '#6c757d',
             self::Reversal => '#198754',
+            self::Received => '#20c997',
         };
     }
 
@@ -109,7 +118,7 @@ enum StockMovementReason: string
             self::Damaged => 'units_damaged',
             self::Sponsored => 'units_sponsored',
             self::OnDisplay => 'units_on_display',
-            self::Correction, self::Reversal => null,
+            self::Correction, self::Reversal, self::Received => null,
         };
     }
 
@@ -122,7 +131,7 @@ enum StockMovementReason: string
     {
         return match ($this) {
             self::Reserved, self::Consumed, self::Damaged, self::Sponsored => true,
-            self::OnDisplay, self::Correction, self::Reversal => false,
+            self::OnDisplay, self::Correction, self::Reversal, self::Received => false,
         };
     }
 

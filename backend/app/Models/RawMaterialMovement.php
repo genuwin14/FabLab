@@ -69,11 +69,13 @@ class RawMaterialMovement extends Model
 
     /**
      * Only a plain, un-reversed entry can be undone. Reversing a reversal
-     * would just re-apply the original.
+     * would just re-apply the original. A delivery comes off by moving its
+     * purchase order back, so the order and the shelf agree.
      */
     public function isReversible(): bool
     {
         return $this->reason !== StockMovementReason::Reversal
+            && $this->reason !== StockMovementReason::Received
             && $this->reversal === null;
     }
 
