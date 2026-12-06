@@ -440,9 +440,13 @@
                                 });
                             }
                         },
-                        error: function () {
+                        error: function (xhr) {
                             $('#deleteConfirmModal').modal('hide');
-                            showToast('Error deleting design', 'error');
+                            // The server says why, e.g. a design on an order stays.
+                            const message = xhr.responseJSON && xhr.responseJSON.message
+                                ? xhr.responseJSON.message
+                                : 'Error deleting design';
+                            showToast(message, 'error');
                         },
                         complete: function () {
                             btn.prop('disabled', false);

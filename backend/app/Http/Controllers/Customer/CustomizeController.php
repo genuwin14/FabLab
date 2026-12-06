@@ -175,6 +175,17 @@ class CustomizeController extends Controller
             return response()->json(['success' => false, 'message' => 'Design not found or unauthorized.'], 404);
         }
 
+        // An order keeps pointing at its design (order_items has no foreign
+        // key to stop it): staff make the order from it, its stock is worked
+        // out from it, and the order history shows it. So a design on any
+        // order stays. In a cart only, it goes, and the cart line with it.
+        if ($design->orderItems()->exists()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'This design is on an order, so it stays in your collection. The shop needs it to make and show that order.',
+            ], 409);
+        }
+
         $design->delete();
 
         return response()->json(['success' => true, 'message' => 'Design deleted successfully!']);
