@@ -180,11 +180,13 @@
                                             <input class="form-check-input" type="checkbox" id="notifySms" value="1"
                                                 {{ $updates['sms'] ? 'checked' : '' }} {{ $updates['phone'] ? '' : 'disabled' }}>
                                             <label class="form-check-label" for="notifySms">
-                                                <span class="fw-semibold">SMS</span>
+                                                <span class="fw-semibold checkout-option-title">SMS</span>
                                                 @if($updates['phone'])
                                                     <span class="d-block text-muted">Texts go to {{ $updates['phone'] }}.</span>
                                                 @else
-                                                    <span class="d-block text-muted">There is no phone number on your account. Add one in your
+                                                    {{-- In the normal text colour, not faded with the box, so the
+                                                         way to turn SMS on can be read and its link clicked. --}}
+                                                    <span class="d-block checkout-option-note">There is no phone number on your account. Add one in your
                                                         <a href="#" data-bs-toggle="modal" data-bs-target="#profileModal">Profile</a> to get texts.</span>
                                                 @endif
                                             </label>
@@ -269,11 +271,16 @@
         }
         .checkout-option .form-check-input { margin-top: 0.15rem; flex-shrink: 0; }
         .checkout-option .form-check-label { cursor: pointer; font-size: 0.875rem; }
-        .checkout-option .form-check-label .text-muted { font-size: 0.78rem; line-height: 1.3; }
-        /* Personal while a Purchase Request is chosen: shown, but out of reach. */
-        .checkout-option:has(input:disabled) { opacity: 0.5; cursor: not-allowed; }
+        .checkout-option .form-check-label .text-muted,
+        .checkout-option .form-check-label .checkout-option-note { font-size: 0.78rem; line-height: 1.3; }
+        /* Out of reach (SMS with no number on the account): only the box and
+           its name fade. The line under them stays in the normal text colour,
+           so its Profile link can be read and clicked. opacity: 1 undoes
+           Bootstrap fading the whole label after a disabled box. */
+        .checkout-option:has(input:disabled) { cursor: not-allowed; }
         .checkout-option:has(input:disabled):hover { background-color: transparent; }
-        .checkout-option:has(input:disabled) .form-check-label { cursor: not-allowed; }
+        .checkout-option:has(input:disabled) .form-check-label { cursor: not-allowed; opacity: 1; }
+        .checkout-option:has(input:disabled) .checkout-option-title { opacity: 0.5; }
 
         /* Hide spin buttons */
         .cart-quantity::-webkit-outer-spin-button,
