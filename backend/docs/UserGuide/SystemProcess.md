@@ -685,7 +685,7 @@ There are no passwords, so there is nothing to reset: Google looks after the sig
 
 ## I1. Customer cancels
 
-Possible **only while the order is Pending**. Product stock returns immediately. After that the customer must ask the shop.
+Possible **only while the order is Pending or Awaiting PR**. Its stock returns immediately, and staff and admins get a bell. After that the customer must ask the shop.
 
 ## I2. Shop cancels
 

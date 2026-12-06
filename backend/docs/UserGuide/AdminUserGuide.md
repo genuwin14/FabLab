@@ -71,7 +71,7 @@ Open **Review** and check the lines and any customization — clicking a tailore
 
 Product stock was already held when the customer submitted, so this does not touch it again.
 
-The customer then checks out on My Orders, choosing how to pay and who the order is for. At **PAXS** the order becomes `approved` and their transaction slip is emailed, if they ticked Email. On a **Purchase Request** it waits at `awaiting_pr` for the PR number ([below](#purchase-request-orders)). Or they **decline**, which cancels the order and returns its product stock and reserved materials. You get a bell when they check out or decline. A price left unanswered past the deadline is cancelled the same way overnight, and only the customer is told.
+The customer then checks out on My Orders, choosing how to pay and who the order is for. At **PAXS** the order becomes `approved` and their transaction slip is emailed, if they ticked Email. On a **Purchase Request** it waits at `awaiting_pr` for the PR number ([below](#purchase-request-orders)). Or they **decline**, which cancels the order and returns its product stock and reserved materials. You get a bell when they check out or decline, and when they cancel an order still pending or awaiting its PR number. A price left unanswered past the deadline is cancelled the same way overnight, and only the customer is told.
 
 Review runs once. An order that has already been reviewed can't be reviewed again — otherwise a second approval would reserve its materials twice.
 

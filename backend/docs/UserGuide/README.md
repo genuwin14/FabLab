@@ -180,7 +180,7 @@ The bell in the top bar polls every 30 seconds, and again whenever you come back
 | Event | Goes to | Links to |
 | :--- | :--- | :--- |
 | New order submitted | Staff + Admins | Their orders list, filtered to that order |
-| Customer checked out, declined, or entered a PR number | Staff + Admins | Their orders list, filtered to that order |
+| Customer checked out, declined, entered a PR number, or cancelled | Staff + Admins | Their orders list, filtered to that order |
 | Final price set (with the date to check out by) | The customer who owns it | That order's details on their orders page |
 | New custom design saved | Staff + Admins | Their dashboard |
 | New customer registered | Staff + Admins | The Users list filtered to that customer (admins); the dashboard (staff) |
@@ -201,7 +201,7 @@ The overdue check runs daily at 07:00 and flags POs still `sent`, `confirmed` or
 | :--- | :--- | :--- | :--- |
 | Shop, cart, submitting for approval, checkout | Full | — | — |
 | Customization studio, My Designs | Full | — | — |
-| Own orders (view, check out or decline at the final price, cancel while pending, receipt) | Full | — | — |
+| Own orders (view, check out or decline at the final price, cancel while pending or awaiting its PR number, receipt) | Full | — | — |
 | All orders — list and filter | — | Yes | Yes |
 | Order review (set the final price / approve / reject) | — | — | **Yes** |
 | Order production statuses | — | **Yes** | — |

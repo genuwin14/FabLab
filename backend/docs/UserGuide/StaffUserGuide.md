@@ -44,9 +44,9 @@ Two things to take from this:
 | **Pipeline counters** | Pending, processing, ready for pickup, and completed-today counts |
 | **Stock alerts** | How many products, raw materials, and textures sit at or below their threshold |
 | **Incoming deliveries** | Purchase orders currently `sent`, `confirmed` or `partially_delivered` |
-| **Order status breakdown** | Live chart of pending / approved / processing / ready-for-pickup |
+| **Order status breakdown** | Live chart of pending / approved / paid / processing / ready-for-pickup |
 | **Daily orders** | Order volume over the last 7 days |
-| **Order queue** | The six oldest orders still pending, approved, or processing — work down from the top |
+| **Order queue** | The six oldest orders still pending, approved, paid or processing — work down from the top |
 | **Critical stock** | The five products closest to (or furthest below) their threshold |
 
 ---
