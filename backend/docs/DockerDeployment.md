@@ -235,7 +235,8 @@ around one that contains a `$`, because Docker Compose reads `$` as a variable.
 ### 6.1 E-mail
 
 The site e-mails order updates, order slips and stock alerts. Until mail is
-set up, `MAIL_MAILER=log` writes each message to the log instead of sending it.
+set up, `MAIL_MAILER=log` sends nothing. The log keeps a copy of each message
+only while `LOG_LEVEL=debug`; at the default `info` they are left out.
 
 With a Gmail or Google Workspace account (for example a `@cspc.edu.ph` account
 made for the FabLab):
