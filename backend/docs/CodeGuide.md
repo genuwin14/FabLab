@@ -134,6 +134,10 @@ Every account has a `role` on the `users` table: `customer`, `staff` or
 | Everyone signed in | `auth:sanctum` | `/notifications/...`, sign-out |
 | Public | none | `/`, `/login`, `/privacy-policy`, `/files/...`, `/up` |
 
+`privacy.accepted` (`Middleware\EnsurePrivacyPolicyAccepted`) guards `/` and
+`/login/google`: a browser that hasn't accepted the Privacy Policy is shown it
+first (§5.1).
+
 `verified.account` keeps out an account that has verified neither its e-mail
 nor its phone. Google sign-in verifies the e-mail, so this mostly matters for
 accounts made before sign-in became Google-only.
@@ -151,7 +155,18 @@ The home page at `/` is open to everyone. It shows the products for sale
 (Available or Out of stock, never counts), contact details from `.env`, and a
 sign-in button.
 
+A first visit shows the Privacy Policy instead, with an Accept and continue
+button. Accepting opens the page the visitor wanted, and that browser isn't
+asked again for a year. Starting a Google sign-in asks the same way.
+
 - `LandingController::index()` → `resources/views/landing/index.blade.php`
+- The Privacy Policy gate: `Middleware\EnsurePrivacyPolicyAccepted` (alias
+  `privacy.accepted`) sends the visitor to `/privacy-policy`, and
+  `PrivacyPolicyController::accept()` sets the `fablab-privacy-accepted`
+  cookie. `Support\PrivacyPolicy::UPDATED` is the policy's date. The cookie
+  holds it, so moving it when the policy changes asks every browser again.
+  Someone signed in counts as having accepted. Tests that open `/` accept
+  first (`Tests\Concerns\AcceptsPrivacyPolicy`).
 - `Product::forSale()`: the one filter for what the shop sells, shared with
   the customer's shop page.
 - Contact settings: `FABLAB_CONTACT_*`, `FABLAB_OFFICE_HOURS`,
