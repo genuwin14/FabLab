@@ -30,7 +30,7 @@ class DashboardController extends Controller
         $lowStockMaterials = RawMaterial::needsRestock()->count();
         $lowStockTextures = Texture::needsRestock()->count();
 
-        $incomingPOCount = PurchaseOrder::whereIn('status', ['sent', 'confirmed'])->count();
+        $incomingPOCount = PurchaseOrder::whereIn('status', PurchaseOrder::AWAITING_DELIVERY)->count();
 
         // ---------------- Charts ----------------
         // Order status breakdown (live pipeline)

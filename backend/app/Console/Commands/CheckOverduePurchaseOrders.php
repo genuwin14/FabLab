@@ -17,7 +17,8 @@ class CheckOverduePurchaseOrders extends Command
     public function handle(): int
     {
         $overdue = PurchaseOrder::with('supplier')
-            ->whereIn('status', ['sent', 'confirmed'])
+            // A partial delivery still leaves the rest late.
+            ->whereIn('status', PurchaseOrder::AWAITING_DELIVERY)
             ->whereNotNull('expected_delivery_date')
             ->whereDate('expected_delivery_date', '<', now()->toDateString())
             ->get();

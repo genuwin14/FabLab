@@ -45,4 +45,27 @@ class PurchaseOrderItem extends Model
     {
         return $this->belongsTo(Texture::class, 'texture_id', 'texture_id');
     }
+
+    /** What the deliveries brought of this line. */
+    public function deliveryItems()
+    {
+        return $this->hasMany(PurchaseOrderDeliveryItem::class, 'purchase_order_item_id');
+    }
+
+    /** The name the PO pages show: the product, material or texture. */
+    public function itemName(): string
+    {
+        return $this->product?->name ?? $this->rawMaterial?->name ?? $this->texture?->name ?? 'Item deleted';
+    }
+
+    public function unit(): ?string
+    {
+        return $this->product?->unit ?? $this->rawMaterial?->unit ?? $this->texture?->unit;
+    }
+
+    /** Products are counted whole; materials and textures can come in fractions. */
+    public function countsWhole(): bool
+    {
+        return $this->product_id !== null;
+    }
 }

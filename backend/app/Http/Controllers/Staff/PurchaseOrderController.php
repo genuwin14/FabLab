@@ -15,6 +15,9 @@ use Illuminate\Support\Str;
 
 class PurchaseOrderController extends Controller
 {
+    // Receive Delivery and Close: partial deliveries with notes (ICTU #6).
+    use \App\Http\Controllers\Concerns\ReceivesPurchaseDeliveries;
+
     public function index(Request $request)
     {
         // Cast rather than lean on input()'s default: clearing a filter sends
@@ -304,40 +307,25 @@ class PurchaseOrderController extends Controller
         $oldStatus = $po->status;
         $newStatus = $request->status;
 
-        $stock = app(\App\Services\ProductStockService::class);
+        $receiving = app(\App\Services\PurchaseOrderReceiving::class);
 
         if ($newStatus === 'delivered' && $oldStatus !== 'delivered') {
-            foreach ($po->items as $item) {
-                if ($item->product_id) {
-                    // Into the size-and-colour cell the line names, or the
-                    // product's first cell when it names none.
-                    $stock->give($item->product, $item->productVariant, (int) $item->quantity);
-                } elseif ($item->raw_material_id) {
-                    $item->rawMaterial->increment('stock_quantity', $item->quantity);
-                } elseif ($item->texture_id) {
-                    $item->texture->increment('stock_quantity', $item->quantity);
-                }
-            }
+            // Everything still to come, in one delivery at the lines' prices.
+            $receiving->receiveRest($po, Auth::user());
+        } elseif (in_array($oldStatus, ['partially_delivered', 'delivered'], true) && $newStatus !== $oldStatus) {
+            // Back before delivery, or cancelled from there: what came in
+            // goes back off the shelf.
+            $receiving->undo($po, $newStatus);
+        } else {
+            $po->update(['status' => $newStatus]);
         }
 
-        if ($oldStatus === 'delivered' && $newStatus !== 'delivered') {
-            foreach ($po->items as $item) {
-                if ($item->product_id) {
-                    $stock->take($item->product, $item->productVariant, (int) $item->quantity);
-                } elseif ($item->raw_material_id) {
-                    $item->rawMaterial->decrement('stock_quantity', $item->quantity);
-                } elseif ($item->texture_id) {
-                    $item->texture->decrement('stock_quantity', $item->quantity);
-                }
-            }
+        $po->refresh();
+
+        if ($oldStatus !== $po->status) {
+            \App\Support\Notifier::staffAndAdmins(new \App\Notifications\PurchaseOrderStatusChanged($po, $oldStatus, $po->status));
         }
 
-        $po->update(['status' => $newStatus]);
-
-        if ($oldStatus !== $newStatus) {
-            \App\Support\Notifier::staffAndAdmins(new \App\Notifications\PurchaseOrderStatusChanged($po, $oldStatus, $newStatus));
-        }
-
-        return back()->with('success', "Order status updated to " . ucfirst($newStatus));
+        return back()->with('success', "Order status updated to " . PurchaseOrder::label($po->status));
     }
 }

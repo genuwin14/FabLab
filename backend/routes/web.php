@@ -144,6 +144,8 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::post('/admin/purchase', [\App\Http\Controllers\Admin\PurchaseOrderController::class, 'store'])->name('admin.purchase.store');
     Route::get('/admin/purchase/{id}', [\App\Http\Controllers\Admin\PurchaseOrderController::class, 'show'])->name('admin.purchase.show');
     Route::put('/admin/purchase/{id}/status', [\App\Http\Controllers\Admin\PurchaseOrderController::class, 'updateStatus'])->name('admin.purchase.updateStatus');
+    Route::post('/admin/purchase/{id}/deliveries', [\App\Http\Controllers\Admin\PurchaseOrderController::class, 'receive'])->name('admin.purchase.receive');
+    Route::post('/admin/purchase/{id}/close', [\App\Http\Controllers\Admin\PurchaseOrderController::class, 'close'])->name('admin.purchase.close');
 
     // Admin Routes/Orders
     Route::get('/admin/orders', [\App\Http\Controllers\Admin\OrderController::class, 'index'])->name('admin.orders.index');
@@ -229,6 +231,8 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::post('/staff/purchase', [\App\Http\Controllers\Staff\PurchaseOrderController::class, 'store'])->name('staff.purchase.store');
     Route::get('/staff/purchase/{id}', [\App\Http\Controllers\Staff\PurchaseOrderController::class, 'show'])->name('staff.purchase.show');
     Route::put('/staff/purchase/{id}/status', [\App\Http\Controllers\Staff\PurchaseOrderController::class, 'updateStatus'])->name('staff.purchase.updateStatus');
+    Route::post('/staff/purchase/{id}/deliveries', [\App\Http\Controllers\Staff\PurchaseOrderController::class, 'receive'])->name('staff.purchase.receive');
+    Route::post('/staff/purchase/{id}/close', [\App\Http\Controllers\Staff\PurchaseOrderController::class, 'close'])->name('staff.purchase.close');
     // Staff Routes/Profile
     Route::put('/staff/profile', [\App\Http\Controllers\Staff\ProfileController::class, 'update'])->name('staff.profile.update');
     // Staff Routes/Settings

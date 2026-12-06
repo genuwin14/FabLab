@@ -56,7 +56,7 @@ class DashboardController extends Controller
         $totalProducts = Product::count();
         $totalCustomers = User::where('role', 'customer')->count();
         $totalSuppliers = Supplier::count();
-        $pendingPOCount = PurchaseOrder::whereIn('status', ['draft', 'sent', 'confirmed'])->count();
+        $pendingPOCount = PurchaseOrder::whereIn('status', PurchaseOrder::OPEN)->count();
 
         $newCustomersThisMonth = User::where('role', 'customer')
             ->where('created_at', '>=', $startOfMonth)

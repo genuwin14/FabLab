@@ -27,7 +27,7 @@ class PurchaseOrderStatusChanged extends Notification
             'category' => 'purchase',
             'icon' => 'bi-truck',
             'title' => "PO {$this->purchaseOrder->po_number}",
-            'body' => ucfirst($supplier) . " — status changed to " . ucfirst($this->newStatus) . '.',
+            'body' => ucfirst($supplier) . " — status changed to " . PurchaseOrder::label($this->newStatus) . '.',
             'url' => Notifier::routeFor($notifiable, 'purchase.show', $this->purchaseOrder->purchase_order_id),
             'purchase_order_id' => $this->purchaseOrder->purchase_order_id,
         ];
