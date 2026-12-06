@@ -193,7 +193,8 @@
                     @else
                         <a href="{{ route('login') }}"
                             class="btn btn-glass btn-lg rounded-pill px-5 py-3 d-flex align-items-center justify-content-center gap-2 text-uppercase tracking-wider">
-                            <i class="bi bi-google"></i>
+                            {{-- Google's own four-colour G, as on the sign-in page. --}}
+                            <img src="{{ asset('img/google-g.svg') }}" alt="" width="20" height="20">
                             Sign In
                         </a>
                     @endauth
