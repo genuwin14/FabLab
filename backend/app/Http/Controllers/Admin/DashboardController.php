@@ -31,10 +31,12 @@ use Illuminate\Support\Facades\DB;
  *   products, raw materials and textures).
  * - Products, Customers (with those who signed up this month), Suppliers,
  *   and Open POs (PurchaseOrder::OPEN).
- * - Stock Trend follows the five products sold most in the last 30 days,
- *   worked backwards from today's stock by adding back what completed
- *   orders took each day (dated by the order's updated_at). It is an
- *   estimate: deliveries, cancellations and stock edits are not in it.
+ * - Stock Trend: the five products with the most units on orders placed in
+ *   the last 30 days. Each line works back from today's stock, adding back
+ *   what those orders took on the day each was placed, which is when the
+ *   cart takes stock. A cancelled order gave its stock back, so it is left
+ *   out. It is an estimate: deliveries, stock edits and the days a
+ *   cancelled order held its stock are not in it.
  * - Top Products: the five with the most units on completed orders, all
  *   time.
  */
@@ -89,33 +91,32 @@ class DashboardController extends Controller
             ->count();
 
         // ---------------- Charts ----------------
-        // Stock trend — top 5 most-active products' inventory levels over the last 30 days.
-        // Reverse-calculated from current stock + cumulative completed-order quantities.
+        // Stock trend: the five products most ordered in the last 30 days,
+        // with each day's stock worked back from today's. The cart takes the
+        // stock when an order is placed (ProductStockService::take()), so an
+        // order counts on the day it was placed, whatever its status now. A
+        // cancelled order gave its stock back, so it is left out.
         $days = 30;
         $stockTrendStart = $now->copy()->subDays($days)->startOfDay();
+        $tookStock = fn ($order) => $order->where('status', '!=', 'cancelled')
+            ->where('created_at', '>=', $stockTrendStart);
 
-        $topActiveProducts = Product::whereHas('orderItems.order', function ($q) use ($stockTrendStart) {
-            $q->where('status', 'completed')->where('updated_at', '>=', $stockTrendStart);
-        })
-            ->withSum(['orderItems as recent_sold' => function ($q) use ($stockTrendStart) {
-                $q->whereHas('order', function ($qq) use ($stockTrendStart) {
-                    $qq->where('status', 'completed')->where('updated_at', '>=', $stockTrendStart);
-                });
-            }], 'quantity')
+        $topActiveProducts = Product::whereHas('orderItems.order', $tookStock)
+            ->withSum(['orderItems as recent_sold' => fn ($items) => $items->whereHas('order', $tookStock)], 'quantity')
             ->orderByDesc('recent_sold')
             ->take(5)
             ->get();
 
-        // Single batched query for daily sales of the chosen products
+        // What those orders took of each chosen product, day by day, in one query.
         $productIds = $topActiveProducts->pluck('product_id');
         $salesByProduct = collect();
         if ($productIds->isNotEmpty()) {
             $salesByProduct = DB::table('order_items')
                 ->join('orders', 'orders.order_id', '=', 'order_items.order_id')
                 ->whereIn('order_items.product_id', $productIds)
-                ->where('orders.status', 'completed')
-                ->where('orders.updated_at', '>=', $stockTrendStart)
-                ->selectRaw('order_items.product_id, DATE(orders.updated_at) as day, SUM(order_items.quantity) as qty')
+                ->where('orders.status', '!=', 'cancelled')
+                ->where('orders.created_at', '>=', $stockTrendStart)
+                ->selectRaw('order_items.product_id, DATE(orders.created_at) as day, SUM(order_items.quantity) as qty')
                 ->groupBy('order_items.product_id', 'day')
                 ->get()
                 ->groupBy('product_id')
@@ -133,7 +134,8 @@ class DashboardController extends Controller
             $points = [];
             $cumulativeSold = 0;
 
-            // Walk from today backward — stock at end of day i = current stock + items sold AFTER day i
+            // Walk back from today: stock at the end of day i is today's
+            // stock plus what the orders placed after day i took.
             for ($i = 0; $i <= $days; $i++) {
                 $date = $now->copy()->subDays($i);
                 $points[] = max(0, (int) ($product->stock + $cumulativeSold));

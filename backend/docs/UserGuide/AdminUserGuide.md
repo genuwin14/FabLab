@@ -42,7 +42,7 @@ You are also half of procurement: purchase orders are shared ground with staff, 
 | **Low stock** | A single count across products, raw materials, and textures below threshold |
 | **Catalog counters** | Total products, customers, suppliers, and open purchase orders (`draft`, `sent`, `confirmed`, or `partially_delivered`) |
 | **New customers** | Sign-ups this month |
-| **Stock trend** | The five most-ordered products over the last 30 days, with stock levels reconstructed from completed sales |
+| **Stock trend** | The five most-ordered products over the last 30 days, with stock levels worked back from what their orders took on the day each was placed (cancelled orders left out) |
 | **Top products** | Best sellers by quantity |
 
 Revenue counts `completed` orders only — an approved order that hasn't been handed over yet is not yet revenue.
