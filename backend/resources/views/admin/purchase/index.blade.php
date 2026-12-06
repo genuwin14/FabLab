@@ -36,6 +36,7 @@
                             'draft'     => ['label' => 'Draft',     'icon' => 'bi-pencil-square',    'bg' => 'rgba(108, 117, 125, 0.15)', 'color' => '#5a6268'],
                             'sent'      => ['label' => 'Sent',      'icon' => 'bi-send-fill',        'bg' => 'rgba(13, 110, 253, 0.12)',  'color' => '#0d6efd'],
                             'confirmed' => ['label' => 'Confirmed', 'icon' => 'bi-check2-circle',    'bg' => 'rgba(13, 202, 240, 0.15)',  'color' => '#087990'],
+                            'partially_delivered' => ['label' => 'Partially Delivered', 'icon' => 'bi-box-seam', 'bg' => 'rgba(253, 126, 20, 0.14)', 'color' => '#b95900'],
                             'delivered' => ['label' => 'Delivered', 'icon' => 'bi-truck',            'bg' => 'rgba(25, 135, 84, 0.12)',   'color' => '#198754'],
                             'cancelled' => ['label' => 'Cancelled', 'icon' => 'bi-x-circle-fill',    'bg' => 'rgba(220, 53, 69, 0.12)',   'color' => '#dc3545'],
                         ];

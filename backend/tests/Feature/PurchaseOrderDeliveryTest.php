@@ -316,6 +316,41 @@ class PurchaseOrderDeliveryTest extends TestCase
             fn ($n) => $n->toArray($this->staff)['body'] === 'Acme — status changed to Partially Delivered.');
     }
 
+    public function test_the_po_page_follows_the_deliveries(): void
+    {
+        $po = $this->purchaseOrder();
+        Sanctum::actingAs($this->staff);
+        $page = "/staff/purchase/{$po->purchase_order_id}";
+
+        // Waiting: Receive Delivery replaces Mark as Delivered.
+        $this->get($page)->assertOk()
+            ->assertSee('data-bs-target="#receiveDeliveryModal"', false)
+            ->assertSee('id="receiveDeliveryModal"', false)
+            ->assertDontSee('Mark as Delivered')
+            ->assertSee('Nothing has arrived yet.')
+            ->assertSee('data-bs-target="#cancelPOModal"', false);
+
+        $this->receive($po, ['product_id' => [4]], '3 rolls short, rest next week');
+
+        // Part of it in: what came, what's to come, the note, and Close.
+        $this->get($page)->assertOk()
+            ->assertSee('Partially Delivered')
+            ->assertSee('6 to come')
+            ->assertSee('3 rolls short, rest next week')
+            ->assertSee('data-bs-target="#closePOModal"', false)
+            ->assertSee('id="closePOModal"', false)
+            ->assertDontSee('data-bs-target="#cancelPOModal"', false);
+
+        $this->post("{$page}/close", ['note' => 'Supplier ran out.']);
+
+        // Closed: what never came, and why.
+        $this->get($page)->assertOk()
+            ->assertSee('Closed short:')
+            ->assertSee('Supplier ran out.')
+            ->assertSee('25 short')
+            ->assertDontSee('data-bs-target="#receiveDeliveryModal"', false);
+    }
+
     public function test_admins_receive_deliveries_too(): void
     {
         $admin = User::create([

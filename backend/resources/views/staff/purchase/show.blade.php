@@ -35,10 +35,18 @@
                             'draft'     => ['label' => 'Draft',     'icon' => 'bi-pencil-square',    'bg' => 'rgba(108, 117, 125, 0.15)', 'color' => '#5a6268'],
                             'sent'      => ['label' => 'Sent',      'icon' => 'bi-send-fill',        'bg' => 'rgba(13, 110, 253, 0.12)',  'color' => '#0d6efd'],
                             'confirmed' => ['label' => 'Confirmed', 'icon' => 'bi-check2-circle',    'bg' => 'rgba(13, 202, 240, 0.15)',  'color' => '#087990'],
+                            'partially_delivered' => ['label' => 'Partially Delivered', 'icon' => 'bi-box-seam', 'bg' => 'rgba(253, 126, 20, 0.14)', 'color' => '#b95900'],
                             'delivered' => ['label' => 'Delivered', 'icon' => 'bi-truck',            'bg' => 'rgba(25, 135, 84, 0.12)',   'color' => '#198754'],
                             'cancelled' => ['label' => 'Cancelled', 'icon' => 'bi-x-circle-fill',    'bg' => 'rgba(220, 53, 69, 0.12)',   'color' => '#dc3545'],
                         ];
                         $currentStatus = $statusMeta[$purchaseOrder->status] ?? $statusMeta['draft'];
+
+                        // Partial deliveries (ICTU #6): how much of each line came in,
+                        // and what each line is worth at the prices paid.
+                        $showReceived = in_array($purchaseOrder->status, ['partially_delivered', 'delivered'], true);
+                        $received = $purchaseOrder->receivedQuantities();
+                        $lineValues = $purchaseOrder->lineValues();
+                        $readable = fn ($n) => rtrim(rtrim(number_format((float) $n, 2), '0'), '.');
                     @endphp
 
                     <!-- Top Action Row -->
@@ -67,16 +75,26 @@
                                         title="Mark as Confirmed">
                                         <i class="bi bi-check2-circle me-lg-1"></i><span class="d-none d-lg-inline">Mark as Confirmed</span>
                                     </button>
-                                @elseif($purchaseOrder->status === 'confirmed')
-                                    <button name="status" value="delivered"
-                                        class="btn btn-success rounded-2 px-3 shadow-sm fw-bold small"
-                                        title="Mark as Delivered">
-                                        <i class="bi bi-box-seam me-lg-1"></i><span class="d-none d-lg-inline">Mark as Delivered</span>
-                                    </button>
                                 @endif
                             </form>
 
-                            @if($purchaseOrder->status !== 'delivered' && $purchaseOrder->status !== 'cancelled')
+                            {{-- What came, at what price, with a note (ICTU #6). --}}
+                            @if($purchaseOrder->canReceive())
+                                <button type="button" class="btn btn-success rounded-2 px-3 shadow-sm fw-bold small"
+                                    data-bs-toggle="modal" data-bs-target="#receiveDeliveryModal" title="Receive Delivery">
+                                    <i class="bi bi-box-arrow-in-down me-lg-1"></i><span class="d-none d-lg-inline">Receive Delivery</span>
+                                </button>
+                            @endif
+
+                            @if($purchaseOrder->status === 'partially_delivered')
+                                <button type="button" class="btn btn-outline-secondary rounded-2 px-3 shadow-sm fw-bold small"
+                                    data-bs-toggle="modal" data-bs-target="#closePOModal" title="Close with what arrived">
+                                    <i class="bi bi-flag me-lg-1"></i><span class="d-none d-lg-inline">Close Order</span>
+                                </button>
+                            @endif
+
+                            {{-- Once something has arrived, Close ends it instead. --}}
+                            @if(in_array($purchaseOrder->status, ['draft', 'sent', 'confirmed'], true))
                                 <button type="button"
                                     class="btn btn-outline-danger rounded-2 px-3 shadow-sm fw-bold small"
                                     data-bs-toggle="modal" data-bs-target="#cancelPOModal" title="Cancel Order">
@@ -129,7 +147,11 @@
                                                     <th class="py-3 text-primary small text-uppercase fw-bold border-0 text-center">
                                                         Unit</th>
                                                     <th class="py-3 text-primary small text-uppercase fw-bold border-0 text-center">
-                                                        Qty</th>
+                                                        {{ $showReceived ? 'Ordered' : 'Qty' }}</th>
+                                                    @if($showReceived)
+                                                        <th class="py-3 text-primary small text-uppercase fw-bold border-0 text-center">
+                                                            Received</th>
+                                                    @endif
                                                     <th class="py-3 text-primary small text-uppercase fw-bold border-0 text-end">
                                                         Unit Cost</th>
                                                     <th class="pe-4 py-3 text-primary small text-uppercase fw-bold border-0 text-end">
@@ -179,18 +201,31 @@
                                                         </td>
                                                         <td class="text-center fw-bold text-dark">{{ $item->quantity }}
                                                         </td>
+                                                        @if($showReceived)
+                                                            @php $in = $received[$item->purchase_order_item_id] ?? 0; @endphp
+                                                            <td class="text-center po-received-cell">
+                                                                <div class="fw-bold text-dark">{{ $readable($in) }}</div>
+                                                                @if($in >= (float) $item->quantity)
+                                                                    <span class="badge rounded-pill bg-success bg-opacity-10 text-success">Complete</span>
+                                                                @elseif($purchaseOrder->status === 'delivered')
+                                                                    <span class="badge rounded-pill bg-warning bg-opacity-25 text-dark">{{ $readable($item->quantity - $in) }} short</span>
+                                                                @else
+                                                                    <span class="badge rounded-pill bg-warning bg-opacity-25 text-dark">{{ $readable($item->quantity - $in) }} to come</span>
+                                                                @endif
+                                                            </td>
+                                                        @endif
                                                         <td class="text-end text-muted small">
                                                             ₱{{ number_format($item->cost, 2) }}
                                                         </td>
                                                         <td class="pe-4 text-end fw-bold text-dark">
-                                                            ₱{{ number_format($item->quantity * $item->cost, 2) }}
+                                                            ₱{{ number_format($lineValues[$item->purchase_order_item_id] ?? $item->quantity * $item->cost, 2) }}
                                                         </td>
                                                     </tr>
                                                 @endforeach
                                             </tbody>
                                             <tfoot>
                                                 <tr style="background-color: rgba(13, 110, 253, 0.05);">
-                                                    <td colspan="4"
+                                                    <td colspan="{{ $showReceived ? 5 : 4 }}"
                                                         class="ps-4 text-end fw-bold text-uppercase small py-3"
                                                         style="letter-spacing: 0.04em;">
                                                         Grand Total
@@ -281,6 +316,10 @@
                                     </div>
                                 </div>
                             </div>
+
+                            @if(in_array($purchaseOrder->status, ['sent', 'confirmed', 'partially_delivered', 'delivered'], true))
+                                @include('partials.purchase.deliveries-card')
+                            @endif
 
                             <!-- Activity Timeline -->
                             <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
@@ -480,4 +519,11 @@
     </style>
 
     @include('staff.purchase.components.modal-cancel-po')
+    @include('partials.purchase.flow-styles')
+    @if($purchaseOrder->canReceive())
+        @include('partials.purchase.receive-modal', ['role' => 'staff'])
+    @endif
+    @if($purchaseOrder->status === 'partially_delivered')
+        @include('partials.purchase.close-modal', ['role' => 'staff'])
+    @endif
 @endsection

@@ -293,7 +293,7 @@ class PurchaseOrderController extends Controller
 
     public function show($id)
     {
-        $purchaseOrder = PurchaseOrder::with(['supplier', 'items.product', 'items.productVariant.color', 'items.rawMaterial', 'items.texture', 'creator'])->findOrFail($id);
+        $purchaseOrder = PurchaseOrder::with(['supplier', 'items.product', 'items.productVariant.color', 'items.rawMaterial', 'items.texture', 'creator', 'deliveries.items', 'deliveries.receiver'])->findOrFail($id);
         return view('staff.purchase.show', compact('purchaseOrder'));
     }
 
