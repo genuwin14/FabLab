@@ -113,8 +113,9 @@ class PurchaseOrderController extends Controller
 
             foreach ($lowStockProducts as $product) {
                 $supplierPivot = $product->suppliers->first()->pivot;
-                $needed = max(0, $product->low_stock_threshold - $product->stock);
-                if ($needed == 0) continue;
+                // At least one: an item exactly at its line is on the watchlist too,
+                // and used to get no line here.
+                $needed = max(1, $product->low_stock_threshold - $product->stock);
 
                 $qty = $needed;
                 if (isset($supplierPivot->min_order_qty) && $qty < $supplierPivot->min_order_qty) {
@@ -139,8 +140,9 @@ class PurchaseOrderController extends Controller
                 ->get();
 
             foreach ($lowStockMaterials as $material) {
-                $needed = max(0, $material->low_stock_threshold - $material->stock_quantity);
-                if ($needed == 0) continue;
+                // At least one: an item exactly at its line is on the watchlist too,
+                // and used to get no line here.
+                $needed = max(1, $material->low_stock_threshold - $material->stock_quantity);
 
                 $prefillItems[] = [
                     'type' => 'material',
@@ -159,8 +161,9 @@ class PurchaseOrderController extends Controller
                 ->get();
 
             foreach ($lowStockTextures as $texture) {
-                $needed = max(0, $texture->low_stock_threshold - $texture->stock_quantity);
-                if ($needed == 0) continue;
+                // At least one: an item exactly at its line is on the watchlist too,
+                // and used to get no line here.
+                $needed = max(1, $texture->low_stock_threshold - $texture->stock_quantity);
 
                 $prefillItems[] = [
                     'type' => 'texture',
