@@ -70,7 +70,14 @@ class TextureController extends Controller
             'unit.in' => 'Pick a unit from the list.',
         ] + Texture::MATERIAL_VALIDATION_MESSAGES);
 
-        $data = Texture::normaliseMaterial($request->except('image_file'));
+        // Only what the staff form edits. except() used to pass on anything
+        // else in the request too, so a hand-made one could set the image
+        // path, the department or the unit counters, none of them checked here.
+        $data = Texture::normaliseMaterial($request->only([
+            'name', 'description', 'supplier_id', 'cost_per_unit', 'stock_quantity',
+            'low_stock_threshold', 'unit', 'price_modifier',
+            'raw_material_id', 'material_quantity',
+        ]));
 
         // `textures.unit` is NOT NULL with a 'pcs' default, and Laravel turns an
         // empty form field into null — which would fail the update rather than

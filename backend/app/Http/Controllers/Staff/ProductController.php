@@ -95,7 +95,13 @@ class ProductController extends Controller
             'unit.in' => 'Pick a unit from the list.',
         ]);
 
-        $data = $request->except('image_file', 'variants');
+        // Only what the staff form edits. except() used to pass on anything
+        // else in the request too, so a hand-made one could set the image
+        // path, the department or the print area, none of them checked here.
+        $data = $request->only([
+            'name', 'sku', 'category_id', 'price', 'stock', 'unit',
+            'brand', 'low_stock_threshold', 'description', 'status',
+        ]);
         $data['is_customizable'] = $request->has('is_customizable');
         $data['has_sizes'] = $request->has('has_sizes');
 
