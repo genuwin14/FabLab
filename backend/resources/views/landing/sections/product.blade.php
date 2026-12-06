@@ -8,6 +8,11 @@
     A visitor sees whether a product is available, never how many are left.
     Customize and Order lead into customer pages, so a guest goes through
     Google sign-in first and comes back to that product afterwards.
+
+    The most ordered come first. With five products or more the grid opens on
+    three of them ($leading, from LandingController) and a fourth card, Show
+    more, which brings out the rest in place. A category chip shows every
+    product in that category.
 --}}
 <style>
     #product {
@@ -214,9 +219,108 @@
         border-color: rgba(255, 255, 255, 0.12);
     }
 
+    /* The fourth card, Show more: brings out the products held back. */
+    .catalog-more {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.85rem;
+        padding: 1.5rem 1rem;
+        background: linear-gradient(160deg, rgba(255, 197, 8, 0.12) 0%, rgba(255, 255, 255, 0.04) 65%);
+        border: 1px dashed rgba(255, 197, 8, 0.5);
+        border-radius: 1rem;
+        color: #fff;
+        text-align: center;
+        transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .catalog-more:hover,
+    .catalog-more:focus-visible {
+        transform: translateY(-4px);
+        border-color: #ffc508;
+        background: linear-gradient(160deg, rgba(255, 197, 8, 0.2) 0%, rgba(255, 255, 255, 0.06) 65%);
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .catalog-more:focus-visible {
+        outline: 2px solid #ffc508;
+        outline-offset: 3px;
+    }
+
+    /* A peek at what's behind it: the next products' photos, overlapping. */
+    .catalog-more-thumbs {
+        display: flex;
+    }
+
+    .catalog-more-thumbs img,
+    .catalog-more-icon {
+        width: 3.25rem;
+        height: 3.25rem;
+        border-radius: 50%;
+        border: 2px solid #0e2e45;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .catalog-more-thumbs img {
+        object-fit: cover;
+        background: #f4f6f8;
+    }
+
+    .catalog-more-thumbs img + img {
+        margin-left: -0.9rem;
+    }
+
+    /* No photos to peek at: a grid mark instead. */
+    .catalog-more-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #ffc508;
+        color: #0e2e45;
+        font-size: 1.35rem;
+    }
+
+    .catalog-more-text {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+    }
+
+    .catalog-more-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+    }
+
+    .catalog-more-sub {
+        font-size: 0.8rem;
+        color: rgba(255, 255, 255, 0.6);
+    }
+
+    .catalog-more-chevron {
+        color: #ffc508;
+        font-size: 1.1rem;
+    }
+
+    /* Tablets hold three cards a row, so Show more is a bar under them. */
+    @media (min-width: 768px) and (max-width: 1199.98px) {
+        .catalog-more {
+            flex-direction: row;
+            gap: 1.25rem;
+            padding: 1rem 1.5rem;
+        }
+
+        .catalog-more-text {
+            text-align: left;
+        }
+    }
+
     @media (prefers-reduced-motion: reduce) {
         .catalog-card,
-        .catalog-card:hover {
+        .catalog-card:hover,
+        .catalog-more,
+        .catalog-more:hover,
+        .catalog-more:focus-visible {
             transition: none;
             transform: none;
         }
@@ -258,6 +362,21 @@
             padding: 0.3rem 0.8rem;
             font-size: 0.78rem;
         }
+
+        .catalog-more {
+            gap: 0.6rem;
+            padding: 1rem 0.6rem;
+        }
+
+        .catalog-more-thumbs img,
+        .catalog-more-icon {
+            width: 2.5rem;
+            height: 2.5rem;
+        }
+
+        .catalog-more-title {
+            font-size: 0.9rem;
+        }
     }
 </style>
 
@@ -283,7 +402,7 @@
             </h2>
 
             <p class="text-white-50 lead mb-0 mx-auto" style="max-width: 640px; font-weight: 300;">
-                Everything you can order right now. Browse freely, then sign in with Google to order or customize.
+                The most ordered come first. Browse freely, then sign in with Google to order or customize.
             </p>
         </div>
 
@@ -306,16 +425,23 @@
                 </div>
             @endif
 
+            @php
+                // Held back behind Show more until it is pressed, or a
+                // category is picked.
+                $held = $products->count() - $leading;
+            @endphp
             <div class="row g-3 g-md-4" id="catalogGrid">
                 @foreach ($products as $product)
                     @php
+                        $extra = $loop->index >= $leading;
                         $inStock = $product->stock > 0;
                         $customizable = (bool) $product->is_customizable;
                         // A colour's hex goes into a style attribute, so only a
                         // real hex colour is let through.
                         $swatches = $product->colors->filter(fn ($color) => preg_match('/^#[0-9a-f]{3,8}$/i', (string) $color->hex_code));
                     @endphp
-                    <div class="col-6 col-md-4 col-xl-3 catalog-item" data-category="{{ $product->category->name ?? '' }}">
+                    <div class="col-6 col-md-4 col-xl-3 catalog-item{{ $extra ? ' catalog-extra' : '' }}"
+                        data-category="{{ $product->category->name ?? '' }}" @if ($extra) hidden @endif>
                         <article class="catalog-card h-100 d-flex flex-column">
                             <div class="catalog-media">
                                 @if ($product->image_url)
@@ -391,6 +517,33 @@
                             </div>
                         </article>
                     </div>
+
+                    @if ($held > 0 && $loop->index === $leading - 1)
+                        @php
+                            // Up to three photos of what it holds back.
+                            $peek = $products->slice($leading)->filter(fn ($next) => $next->image_url)->take(3);
+                        @endphp
+                        {{-- A full-width bar on tablets, where a row holds three. --}}
+                        <div class="col-6 col-md-12 col-xl-3" id="catalogMoreCell">
+                            <button type="button" class="catalog-more h-100 w-100" id="catalogMore"
+                                aria-controls="catalogGrid" aria-expanded="false">
+                                @if ($peek->isNotEmpty())
+                                    <span class="catalog-more-thumbs" aria-hidden="true">
+                                        @foreach ($peek as $next)
+                                            <img src="{{ $next->image_url }}" alt="" loading="lazy">
+                                        @endforeach
+                                    </span>
+                                @else
+                                    <span class="catalog-more-icon" aria-hidden="true"><i class="bi bi-grid-fill"></i></span>
+                                @endif
+                                <span class="catalog-more-text">
+                                    <span class="catalog-more-title">Show more</span>
+                                    <span class="catalog-more-sub">{{ $held }} more products</span>
+                                </span>
+                                <i class="bi bi-chevron-down catalog-more-chevron" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    @endif
                 @endforeach
             </div>
 
@@ -412,22 +565,63 @@
 </section>
 
 <script>
-    // The category chips: show one category's cards, or all of them.
+    // The category chips and Show more. "All" shows the leading cards and
+    // Show more until it is pressed, then every card. A category shows every
+    // card in it.
     (function () {
+        const grid = document.getElementById('catalogGrid');
+
+        if (!grid) {
+            return;
+        }
+
         const chips = document.querySelectorAll('#product .catalog-chip');
-        const items = document.querySelectorAll('#catalogGrid .catalog-item');
+        const items = grid.querySelectorAll('.catalog-item');
+        const moreCell = document.getElementById('catalogMoreCell');
+        const more = document.getElementById('catalogMore');
+        let pick = 'all';
+        let expanded = !more;
+
+        function show() {
+            const teaser = pick === 'all' && !expanded;
+
+            items.forEach((item) => {
+                item.hidden = teaser
+                    ? item.classList.contains('catalog-extra')
+                    : pick !== 'all' && item.dataset.category !== pick;
+            });
+
+            if (moreCell) {
+                moreCell.hidden = !teaser;
+            }
+        }
 
         chips.forEach((chip) => chip.addEventListener('click', () => {
-            const pick = chip.dataset.category;
+            pick = chip.dataset.category;
 
             chips.forEach((other) => {
                 other.classList.toggle('active', other === chip);
                 other.setAttribute('aria-pressed', other === chip ? 'true' : 'false');
             });
 
-            items.forEach((item) => {
-                item.hidden = pick !== 'all' && item.dataset.category !== pick;
-            });
+            show();
         }));
+
+        if (more) {
+            more.addEventListener('click', () => {
+                expanded = true;
+                more.setAttribute('aria-expanded', 'true');
+                show();
+
+                // The button has gone, so keyboard focus moves on to the
+                // first card it brought out.
+                const first = grid.querySelector('.catalog-extra .catalog-card');
+
+                if (first) {
+                    first.setAttribute('tabindex', '-1');
+                    first.focus({ preventScroll: true });
+                }
+            });
+        }
     })();
 </script>

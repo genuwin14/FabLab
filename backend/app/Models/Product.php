@@ -158,6 +158,28 @@ class Product extends Model
         $query->whereIn('status', ['active', 'functional'])->where('price', '>', 0);
     }
 
+    /**
+     * The most ordered first: how many orders include the product, then how
+     * many units they took, then the newest. A cancelled order doesn't count.
+     * Orders, not units, come first, so one bulk office order doesn't outrank
+     * what many customers keep buying.
+     *
+     * Adds times_ordered and units_ordered to each product. The landing
+     * page's catalogue leads with the first three (LandingController).
+     */
+    public function scopeMostOrdered(\Illuminate\Database\Eloquent\Builder $query): void
+    {
+        $counted = fn ($items) => $items->whereHas('order', fn ($order) => $order->where('status', '!=', 'cancelled'));
+
+        $query->withCount(['orderItems as times_ordered' => $counted])
+            ->withSum(['orderItems as units_ordered' => $counted], 'quantity')
+            ->orderByDesc('times_ordered')
+            ->orderByDesc('units_ordered')
+            ->latest()
+            // Seeded products share a timestamp; the id keeps the order fixed.
+            ->orderByDesc('product_id');
+    }
+
     public function category()
     {
         return $this->belongsTo(Category::class, 'category_id');

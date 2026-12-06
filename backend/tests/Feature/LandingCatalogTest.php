@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Category;
+use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -32,6 +34,25 @@ class LandingCatalogTest extends TestCase
             'category_id' => $category->category_id, 'status' => 'active', 'is_customizable' => false,
             'low_stock_threshold' => 5,
         ], $overrides));
+    }
+
+    /** One order of $quantity of the product. */
+    private function ordered(Product $product, int $quantity = 1, string $status = 'completed'): void
+    {
+        $buyer = User::firstOrCreate(['email' => 'buyer@example.test'], [
+            'fullname' => 'Juan Buyer', 'password' => null, 'role' => 'customer',
+            'contact_number' => '09171234568', 'phone_verified' => true, 'email_verified_at' => now(),
+        ]);
+
+        $order = Order::create([
+            'order_number' => 'ORDR-TEST-' . (Order::count() + 1), 'user_id' => $buyer->id,
+            'status' => $status, 'total_amount' => $product->price * $quantity,
+        ]);
+
+        OrderItem::create([
+            'order_id' => $order->order_id, 'product_id' => $product->product_id,
+            'quantity' => $quantity, 'price' => $product->price,
+        ]);
     }
 
     private function customer(): User
@@ -117,6 +138,76 @@ class LandingCatalogTest extends TestCase
             ->assertOk()
             ->assertDontSee('Defective Keychain')
             ->assertSee("That product isn't available any more.", false);
+    }
+
+    /**
+     * What gets ordered most leads: how many orders include a product, then
+     * how many units, then the newest. A cancelled order doesn't count.
+     */
+    public function test_the_most_ordered_products_come_first(): void
+    {
+        $quiet = $this->product(['name' => 'Quiet Keychain']);
+        $favourite = $this->product(['name' => 'Favourite Mug']);
+        $bulk = $this->product(['name' => 'Bulk Lanyard']);
+        $steady = $this->product(['name' => 'Steady Tote']);
+        $dropped = $this->product(['name' => 'Dropped Plaque']);
+
+        // Two orders beat one, however big that one is. One still in
+        // progress counts too.
+        $this->ordered($favourite);
+        $this->ordered($favourite, status: 'pending');
+        $this->ordered($bulk, quantity: 100);
+        // One order each: more units first.
+        $this->ordered($steady, quantity: 3);
+        $this->ordered($dropped, quantity: 5, status: 'cancelled');
+        $this->ordered($dropped, quantity: 5, status: 'cancelled');
+
+        $this->get('/')->assertOk()->assertSeeInOrder([
+            'Favourite Mug', 'Bulk Lanyard', 'Steady Tote',
+            // Nothing counted: the newest first.
+            'Dropped Plaque', 'Quiet Keychain',
+        ]);
+    }
+
+    /**
+     * Three products and a fourth card, Show more, which holds the rest back
+     * on the page itself: the whole catalogue stays public.
+     */
+    public function test_the_section_opens_on_three_products_and_show_more(): void
+    {
+        foreach (['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth'] as $rank => $name) {
+            $product = $this->product(['name' => "{$name} Product"]
+                + ($name === 'Fourth' ? ['image' => 'products/fourth.jpg'] : []));
+
+            // Six orders for the first, five for the second, and so on.
+            foreach (range(1, 6 - $rank) as $_) {
+                $this->ordered($product);
+            }
+        }
+
+        $fourth = Product::where('name', 'Fourth Product')->sole();
+
+        $html = $this->get('/')->assertOk()
+            ->assertSeeInOrder(['First Product', 'Second Product', 'Third Product', 'Show more', 'Fourth Product'])
+            ->assertSee('3 more products')
+            // The card peeks at the photos of what it holds back.
+            ->assertSeeInOrder(['id="catalogMore"', 'class="catalog-more-thumbs"', e($fourth->image_url), 'Show more'], false)
+            ->getContent();
+
+        // Held back, and hidden until Show more is pressed.
+        $this->assertSame(3, preg_match_all('/catalog-item catalog-extra"\s+data-category="[^"]*"\s+hidden/', $html));
+    }
+
+    public function test_four_products_or_fewer_all_show(): void
+    {
+        foreach (['One', 'Two', 'Three', 'Four'] as $name) {
+            $this->product(['name' => "{$name} Product"]);
+        }
+
+        $this->get('/')->assertOk()
+            ->assertSee('Four Product')
+            ->assertDontSee('id="catalogMore"', false)
+            ->assertDontSee('catalog-item catalog-extra', false);
     }
 
     public function test_an_empty_catalogue_says_more_is_coming(): void

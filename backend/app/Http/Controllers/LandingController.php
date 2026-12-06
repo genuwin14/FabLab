@@ -17,12 +17,20 @@ use App\Models\Product;
  * Each card's Customize and Order buttons lead to customer pages, so a guest
  * is sent to Google sign-in first and brought back to that product after
  * (see AuthController::continueToIntended).
+ *
+ * The most ordered come first (Product::scopeMostOrdered). The section opens
+ * on three of them, with a fourth card, Show more, that brings out the rest
+ * in place, so the whole catalogue stays public.
  */
 class LandingController extends Controller
 {
     public function index()
     {
-        $products = Product::with(['category', 'colors'])->forSale()->latest()->get();
+        $products = Product::with(['category', 'colors'])->forSale()->mostOrdered()->get();
+
+        // A row holds four cards: three products and Show more. Four products
+        // or fewer all fit, so nothing is held back.
+        $leading = $products->count() > 4 ? 3 : $products->count();
 
         // The chips above the grid: only categories that have something in it.
         $categories = $products->map(fn (Product $product) => $product->category?->name)
@@ -44,6 +52,6 @@ class LandingController extends Controller
             'facebook' => str_starts_with($facebook, 'https://') && filter_var($facebook, FILTER_VALIDATE_URL) ? $facebook : null,
         ];
 
-        return view('landing.index', compact('products', 'categories', 'sizeRange', 'contact'));
+        return view('landing.index', compact('products', 'leading', 'categories', 'sizeRange', 'contact'));
     }
 }
