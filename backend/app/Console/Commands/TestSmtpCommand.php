@@ -22,11 +22,6 @@ class TestSmtpCommand extends Command
      *
      * @var string
      */
-    /**
-     * The name and signature of the console command.
-     *
-     * @var string
-     */
     protected $signature = 'smtp:test {email}';
 
     /**

@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Support\PhoneVerification;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Mail;
 
@@ -41,10 +42,11 @@ class TestResendOtpEmail extends Command
     {
         $email = $this->argument('email');
 
-        // Mirrors the OTP format in OtpController::resend. Nothing is written
-        // to the database — this only proves the mail leg of the flow works.
+        // Mirrors the message Support\PhoneVerification::send() writes.
+        // Nothing is written to the database: this only proves the mail leg
+        // of the flow works.
         $otp = str_pad(rand(0, 999999), 6, '0', STR_PAD_LEFT);
-        $message = "Your FABLAB OTP code is {$otp} for account verification. Please do not share. Expires in 10 minutes.";
+        $message = "Your FABLAB OTP code is {$otp} for account verification. Please do not share. Expires in " . PhoneVerification::MINUTES . ' minutes.';
 
         $this->info("Sending resent verification code to {$email}...");
         $this->line("Subject: FABLAB Verification Code");

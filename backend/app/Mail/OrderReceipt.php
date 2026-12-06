@@ -3,7 +3,6 @@
 namespace App\Mail;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -20,15 +19,15 @@ use Illuminate\Queue\SerializesModels;
  * (Customer\OrderController::checkout()). `php artisan test:send-receipt`
  * sends one by hand.
  *
- * Not queued: it doesn't implement ShouldQueue (the import is unused), so
- * it goes out during the request, and both callers catch and log a failure.
+ * Not queued: it doesn't implement ShouldQueue, so it goes out during the
+ * request, and both callers catch and log a failure.
  */
 class OrderReceipt extends Mailable
 {
     use Queueable, SerializesModels;
 
     /**
-     * Create a new message instance.
+     * The order the slip is for.
      */
     public $order;
 
@@ -50,9 +49,6 @@ class OrderReceipt extends Mailable
         );
     }
 
-    /**
-     * Get the message content definition.
-     */
     /**
      * Get the message content definition.
      */

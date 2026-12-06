@@ -21,7 +21,7 @@ use Illuminate\Notifications\Notification;
  */
 class LowStockAlert extends Notification
 {
-    /** @param Model $item a product, raw material or texture */
+    /** @param Model $item a product, a size-and-colour cell (ProductVariant), a raw material or a texture */
     public function __construct(public Model $item) {}
 
     public function via(object $notifiable): array

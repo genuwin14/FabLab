@@ -69,7 +69,8 @@ class DashboardController extends Controller
         }
 
         // ---------------- Action Lists ----------------
-        // Orders needing staff action (pending + approved, oldest first)
+        // Orders needing staff action (pending, approved, paid or
+        // processing), oldest first
         $orderQueue = Order::with('user')
             ->whereIn('status', ['pending', 'approved', 'paid', 'processing'])
             ->orderBy('created_at')
