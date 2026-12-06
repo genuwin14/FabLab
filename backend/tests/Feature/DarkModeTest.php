@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
+use Tests\Concerns\AcceptsPrivacyPolicy;
 use Tests\TestCase;
 
 /**
@@ -15,6 +16,7 @@ use Tests\TestCase;
  */
 class DarkModeTest extends TestCase
 {
+    use AcceptsPrivacyPolicy;
     use RefreshDatabase;
 
     private function account(string $role): User
@@ -53,6 +55,7 @@ class DarkModeTest extends TestCase
     {
         // The theme's script and styles load everywhere; only a role page is
         // marked to use them, and only a role page has the button.
+        $this->acceptPrivacyPolicy();
         foreach (['/', '/login', '/privacy-policy'] as $page) {
             $this->get($page)->assertOk()
                 ->assertSee('<html lang="en" >', false)

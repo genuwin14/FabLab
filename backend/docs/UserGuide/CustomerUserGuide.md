@@ -14,6 +14,8 @@ Everything a customer can do in the FABLAB Inventory Monitoring System: creating
 
 ## 1. Creating your account
 
+The first time you open the site in a browser, it shows the **Privacy Policy** (`/privacy-policy`) first. Read it, then click **Accept and continue** to go on to the home page. That browser isn't asked again for a year, unless the policy changes. Signing in with Google asks for it too, if you haven't accepted it yet.
+
 You don't need an account to look around. The home page (`/`) shows the shop's three most-ordered products, with each one's price, sizes and colours, and whether it's available (not how many are left). A category chip shows that category's top three instead. **Show more** takes you to sign in with Google, and the Shop then lists everything. **Customize** and **Order** on a product ask you to sign in, then take you to that product: the 3D studio, or the Shop with that product open.
 
 There is no sign-up form. Your account is made the first time you sign in with Google:

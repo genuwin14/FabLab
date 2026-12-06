@@ -42,6 +42,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => \App\Http\Middleware\EnsureUserHasRole::class,
             'verified.account' => \App\Http\Middleware\EnsureAccountVerified::class,
+            // The Privacy Policy first, for a browser that hasn't accepted it.
+            'privacy.accepted' => \App\Http\Middleware\EnsurePrivacyPolicyAccepted::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

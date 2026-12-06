@@ -8,6 +8,7 @@ use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\AcceptsPrivacyPolicy;
 use Tests\TestCase;
 
 /**
@@ -18,7 +19,16 @@ use Tests\TestCase;
  */
 class LandingCatalogTest extends TestCase
 {
+    use AcceptsPrivacyPolicy;
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // A visitor sees the landing page once they've accepted the Privacy Policy.
+        $this->acceptPrivacyPolicy();
+    }
 
     /** @param  array<string, mixed>  $overrides */
     private function product(array $overrides = []): Product

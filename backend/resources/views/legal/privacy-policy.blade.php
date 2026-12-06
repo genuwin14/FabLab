@@ -4,13 +4,18 @@
      note like the one on CSPC's profiling system. The sign-in page links here
      next to its Google button, and so does the landing page's footer.
 
+     A browser that hasn't accepted the policy is sent here first, before the
+     landing page or Google sign-in, and gets the Accept bar at the end
+     ($askToAccept, PrivacyPolicyController).
+
      Keep it true to what the system does: if a feature starts collecting
      something new, or sends data to a new outside service, say so here and
-     move the date. The contact address is FABLAB_PRIVACY_EMAIL, else FABLAB_CONTACT_EMAIL,
-     else MAIL_FROM_ADDRESS (config/fablab.php). --}}
+     move the date (App\Support\PrivacyPolicy::UPDATED), which asks every
+     browser to accept it again. The contact address is FABLAB_PRIVACY_EMAIL,
+     else FABLAB_CONTACT_EMAIL, else MAIL_FROM_ADDRESS (config/fablab.php). --}}
 @section('content')
     @php
-        $updated = '29 November 2026';
+        $updated = \App\Support\PrivacyPolicy::updatedOn();
         $contact = config('fablab.privacy_email') ?: config('fablab.contact_email') ?: config('mail.from.address');
     @endphp
 
@@ -115,6 +120,23 @@
                             @endif
                             If this page changes, the new version will be posted here with a new date.
                         </p>
+
+                        @if ($askToAccept)
+                            {{-- Stays at the bottom of the screen while the
+                                 policy scrolls, and settles at its end. --}}
+                            <div class="privacy-accept">
+                                <p class="mb-0">
+                                    <strong>Before you continue</strong>
+                                    Please read and accept this policy.
+                                </p>
+                                <form method="POST" action="{{ route('privacy.accept') }}" class="privacy-accept-form">
+                                    @csrf
+                                    <button type="submit" class="btn btn-accent rounded-pill fw-bold privacy-accept-btn">
+                                        <i class="bi bi-check2-circle me-2"></i>Accept and continue
+                                    </button>
+                                </form>
+                            </div>
+                        @endif
                     </article>
 
                     <p class="text-center mt-4 mb-0">
@@ -159,10 +181,67 @@
             padding: 0.3rem 0.75rem;
         }
 
+        /* The Accept bar: navy, so it stands apart from the text it floats over. */
+        .privacy-accept {
+            position: sticky;
+            bottom: 1rem;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 1rem 1.5rem;
+            margin-top: 2rem;
+            padding: 1rem 1rem 1rem 1.25rem;
+            border-radius: 16px;
+            background-color: #0e2e45;
+            box-shadow: 0 14px 34px rgba(5, 17, 26, 0.32);
+            color: rgba(255, 255, 255, 0.72);
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+        .privacy-accept strong {
+            display: block;
+            color: #fff;
+            font-size: 0.95rem;
+        }
+        .privacy-accept-form {
+            flex-shrink: 0;
+            margin-left: auto;
+        }
+        /* Gold in every state. Bootstrap reads these for hover, focus and press,
+           which btn-accent alone leaves blank. */
+        .privacy-accept-btn {
+            --bs-btn-padding-x: 1.4rem;
+            --bs-btn-padding-y: 0.6rem;
+            --bs-btn-color: #0e2e45;
+            --bs-btn-bg: #ffc508;
+            --bs-btn-border-color: #ffc508;
+            --bs-btn-hover-color: #0e2e45;
+            --bs-btn-hover-bg: #eebb07;
+            --bs-btn-hover-border-color: #eebb07;
+            --bs-btn-active-color: #0e2e45;
+            --bs-btn-active-bg: #d9a906;
+            --bs-btn-active-border-color: #d9a906;
+            --bs-btn-focus-shadow-rgb: 255, 197, 8;
+            white-space: nowrap;
+        }
+
         @media (max-width: 575.98px) {
             .privacy-logo { height: 42px; }
             .privacy-page { padding-top: 4.5rem !important; }
             .privacy-card { font-size: 0.92rem; }
+
+            .privacy-accept {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.7rem;
+                bottom: 0.75rem;
+                margin-top: 1.5rem;
+                padding: 0.85rem;
+                font-size: 0.8rem;
+                text-align: center;
+            }
+            .privacy-accept-form { margin-left: 0; }
+            .privacy-accept-btn { width: 100%; }
         }
     </style>
 @endsection

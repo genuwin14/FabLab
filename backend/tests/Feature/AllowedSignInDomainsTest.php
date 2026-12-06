@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use App\Support\AllowedEmailDomains;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\AcceptsPrivacyPolicy;
 use Tests\Concerns\FakesGoogleSignIn;
 use Tests\TestCase;
 
@@ -16,6 +17,7 @@ use Tests\TestCase;
  */
 class AllowedSignInDomainsTest extends TestCase
 {
+    use AcceptsPrivacyPolicy;
     use FakesGoogleSignIn;
     use RefreshDatabase;
 
@@ -144,7 +146,7 @@ class AllowedSignInDomainsTest extends TestCase
             'services.google.redirect' => url('/auth/google/callback'),
         ]);
 
-        $location = $this->get(route('auth.google'))->assertRedirect()->headers->get('Location');
+        $location = $this->acceptPrivacyPolicy()->get(route('auth.google'))->assertRedirect()->headers->get('Location');
 
         $this->assertStringStartsWith('https://accounts.google.com/', $location);
         $this->assertStringContainsString('prompt=select_account', $location);

@@ -8,6 +8,7 @@ use Laravel\Socialite\Contracts\Provider;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\InvalidStateException;
 use Mockery;
+use Tests\Concerns\AcceptsPrivacyPolicy;
 use Tests\TestCase;
 
 /**
@@ -20,11 +21,15 @@ use Tests\TestCase;
  */
 class GoogleSignInAddressTest extends TestCase
 {
+    use AcceptsPrivacyPolicy;
     use RefreshDatabase;
 
     protected function setUp(): void
     {
         parent::setUp();
+
+        // Starting a sign-in needs the Privacy Policy accepted first.
+        $this->acceptPrivacyPolicy();
 
         config([
             'services.google.client_id' => 'test-client',

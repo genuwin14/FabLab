@@ -1,11 +1,14 @@
 <?php
 
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\PrivacyPolicyController;
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\Auth\AuthController;
 
-Route::get('/', [LandingController::class, 'index'])->name('landing');
+// A browser that hasn't accepted the Privacy Policy is shown it first
+// (privacy.accepted, App\Http\Middleware\EnsurePrivacyPolicyAccepted).
+Route::get('/', [LandingController::class, 'index'])->middleware('privacy.accepted')->name('landing');
 
 /*
 |--------------------------------------------------------------------------
@@ -20,15 +23,19 @@ Route::get('/', [LandingController::class, 'index'])->name('landing');
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-Route::get('/login/google', [AuthController::class, 'redirectToGoogle'])->name('auth.google');
+// Starting a sign-in needs the Privacy Policy accepted, so nobody signs in
+// without it. Google's callback doesn't ask again.
+Route::get('/login/google', [AuthController::class, 'redirectToGoogle'])->middleware('privacy.accepted')->name('auth.google');
 Route::get('/login/google/callback', [AuthController::class, 'handleGoogleCallback']);
 // The deployment guides, docker/.env.example and fablab.sh give Google this
 // address instead, so it must reach the same handler.
 Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallback']);
 
 // The Privacy Policy, public: the sign-in page's note and the landing
-// page's footer link to it.
-Route::view('/privacy-policy', 'legal.privacy-policy')->name('privacy');
+// page's footer link to it. Until this browser accepts it, the page also
+// has the Accept button that lets the visitor on.
+Route::get('/privacy-policy', [PrivacyPolicyController::class, 'show'])->name('privacy');
+Route::post('/privacy-policy/accept', [PrivacyPolicyController::class, 'accept'])->name('privacy.accept');
 
 // The old sign-up and password-reset pages, reached from a bookmark or an
 // old email, land on the sign-in page instead of a 404.

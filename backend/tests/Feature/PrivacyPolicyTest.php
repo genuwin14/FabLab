@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
+use Tests\Concerns\AcceptsPrivacyPolicy;
 use Tests\TestCase;
 
 /**
@@ -14,6 +15,7 @@ use Tests\TestCase;
  */
 class PrivacyPolicyTest extends TestCase
 {
+    use AcceptsPrivacyPolicy;
     use RefreshDatabase;
 
     public function test_anyone_can_read_the_policy(): void
@@ -56,7 +58,7 @@ class PrivacyPolicyTest extends TestCase
 
     public function test_the_landing_page_and_the_phone_prompt_link_to_it(): void
     {
-        $this->get('/')->assertOk()->assertSee('href="' . route('privacy') . '"', false);
+        $this->acceptPrivacyPolicy()->get('/')->assertOk()->assertSee('href="' . route('privacy') . '"', false);
 
         Sanctum::actingAs(User::create([
             'fullname' => 'New Customer', 'email' => 'new@gmail.com', 'password' => null,

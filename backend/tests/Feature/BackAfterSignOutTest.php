@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\AcceptsPrivacyPolicy;
 use Tests\TestCase;
 
 /**
@@ -14,6 +15,7 @@ use Tests\TestCase;
  */
 class BackAfterSignOutTest extends TestCase
 {
+    use AcceptsPrivacyPolicy;
     use RefreshDatabase;
 
     private function user(string $role): User
@@ -54,6 +56,7 @@ class BackAfterSignOutTest extends TestCase
 
     public function test_pages_for_visitors_can_still_be_kept(): void
     {
+        $this->acceptPrivacyPolicy();
         foreach (['/', '/login'] as $page) {
             $response = $this->get($page)->assertOk();
 
