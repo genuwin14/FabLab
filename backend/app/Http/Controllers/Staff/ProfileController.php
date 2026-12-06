@@ -35,7 +35,13 @@ class ProfileController extends Controller
         ]);
 
         $user->fullname = $validated['fullname'];
-        $user->contact_number = $validated['contact_number'] ?? $user->contact_number;
+        // A number typed in is not a number proven (as at Google sign-in), so
+        // a new one is no longer marked verified. Texts still go to it.
+        $newNumber = trim((string) ($validated['contact_number'] ?? ''));
+        if ($newNumber !== '' && $newNumber !== trim((string) $user->contact_number)) {
+            $user->contact_number = $newNumber;
+            $user->phone_verified = false;
+        }
         $user->address = $validated['address'] ?? $user->address;
 
         if ($request->hasFile('photo')) {
