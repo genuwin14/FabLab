@@ -28,6 +28,11 @@ class SupplierController extends Controller
         // ConvertEmptyStringsToNull has been through them.
         $search = (string) $request->input('search', '');
         $perPage = (int) $request->input('per_page', 10);
+        // The sizes the page offers. Anything else (a huge or negative number
+        // typed into the address bar) falls back to the default.
+        if (! in_array($perPage, [10, 25, 50, 100], true)) {
+            $perPage = 10;
+        }
 
         $query = Supplier::latest();
 

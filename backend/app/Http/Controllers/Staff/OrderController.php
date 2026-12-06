@@ -35,6 +35,11 @@ class OrderController extends Controller
         $filters = $list->filters($request);
         ['search' => $search, 'status' => $status, 'date' => $date, 'group' => $group] = $filters;
         $perPage = (int) $request->input('per_page', 10);
+        // The sizes the page offers. Anything else (a huge or negative number
+        // typed into the address bar) falls back to the default.
+        if (! in_array($perPage, [10, 25, 50, 100], true)) {
+            $perPage = 10;
+        }
 
         // The detail modal renders each line from this JSON, cell included.
         $orders = $list->query($filters)
