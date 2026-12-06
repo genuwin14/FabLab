@@ -165,8 +165,17 @@ class ProductController extends Controller
             'description' => 'nullable|string',
             'status' => 'nullable|string|max:50',
             'image_file' => 'nullable|image|max:2048',
+            // The Bill of Materials rows. Checked here, before anything is
+            // saved: an unknown material used to fail at the database after
+            // the product itself had changed, and a quantity below 0 would
+            // put stock back each time an order reserved it.
+            'materials' => 'nullable|array',
+            'materials.*.raw_material_id' => ['required', 'integer', Rule::exists('raw_materials', 'raw_material_id')->whereNull('deleted_at')],
+            'materials.*.quantity_required' => 'required|numeric|gt:0|max:9999999999999.99',
         ], [
             'unit.in' => 'Pick a unit from the list.',
+            'materials.*.raw_material_id.*' => 'Pick a material from the list for each Bill of Materials row.',
+            'materials.*.quantity_required.*' => 'Enter how much of each material one item uses, more than 0.',
         ]);
 
         $data = $request->except('image_file', 'variants');
