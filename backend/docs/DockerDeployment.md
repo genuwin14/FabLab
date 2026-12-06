@@ -572,6 +572,7 @@ on that clock:
 | :--- | :--- | :--- |
 | Flag purchase orders past their expected date | daily 07:00 | daily 3:00 PM |
 | Close orders whose Purchase Request deadline passed | daily 00:15 | daily 8:15 AM |
+| Cancel final prices nobody checked out in time | daily 00:20 | daily 8:20 AM |
 | Re-tune low-stock thresholds from last month | 1st of the month 01:30 | 1st of the month 9:30 AM |
 
 Times printed by the app (order details, slips, logs) are also in UTC, so they
@@ -609,6 +610,25 @@ reaching the end of their support:
 Everything inside runs as the `www-data` user (uid 33), artisan commands
 included. That way no file is ever left owned by root where the website cannot
 write it.
+
+### 12.5 Uploads stay on this server (no S3)
+
+Uploaded files (product photos, profile pictures, customers' designs and their
+print files, and the Notice of Award and Purchase Order documents) are kept in
+the `fablab-storage` volume on this server (§1), and `./fablab.sh backup`
+saves them (§10). FabLab does not use S3 or any other cloud store. The 3D models
+come with the code (`backend/public/gbl`) and are built into the image.
+
+Moving uploads to S3 later would take a code change, not only a setting.
+Laravel's `s3` disk is already in `backend/config/filesystems.php`, but its
+driver (`league/flysystem-aws-s3-v3`) is not installed, and the code saves
+uploads to the server's own disks by name. It would also need:
+
+- a bucket, and its keys from whoever owns the account: `AWS_ACCESS_KEY_ID`,
+  `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`, `AWS_BUCKET`, plus
+  `AWS_ENDPOINT` for a store that isn't Amazon's, such as MinIO;
+- the NOA and PO documents kept private there, since only admins may open them;
+- the files already uploaded copied across.
 
 ---
 
