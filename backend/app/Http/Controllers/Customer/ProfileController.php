@@ -6,6 +6,18 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
+/**
+ * The customer's profile pop-up: contact details, photo and school details.
+ *
+ * update() is the only action. It saves the name, address, photo (public
+ * disk, profile-photos/) and degree, year, section and gender. A changed
+ * phone number must be proven by a texted code (Support\PhoneVerification,
+ * then Auth\OtpController): one replacing a verified number waits in the
+ * session, and the old number stays until the code comes in; one replacing
+ * an unverified number, or none, is saved at once, unverified. The email is
+ * never on the form, since Google sign-in finds the account by it. An
+ * emptied field keeps its old value.
+ */
 class ProfileController extends Controller
 {
     /**

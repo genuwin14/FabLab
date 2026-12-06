@@ -6,6 +6,22 @@ use App\Models\Order;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
+/**
+ * Tells a customer that their order has moved to a new status.
+ *
+ * Always the bell, unless they turned it off in Settings; email and SMS as
+ * they chose when they submitted the order (Concerns\FollowsUpdateChoice),
+ * the SMS through Channels\SmsChannel. Approval sends no email from here:
+ * the transaction slip email (Mail\OrderReceipt) already says it. Setting
+ * the final price sends OrderPriced instead.
+ *
+ * Sent through Notifier::customer() by Admin\OrderController (review,
+ * cancel, and the Notice of Award and Purchase Order uploads), by
+ * Staff\OrderController::updateStatus() at each production step, by
+ * PurchaseRequestService::close() (an admin closing a PR order, or the
+ * nightly orders:close-expired-prs), and by the nightly
+ * orders:close-unclaimed-prices.
+ */
 class OrderStatusChanged extends Notification
 {
     use Concerns\FollowsUpdateChoice;

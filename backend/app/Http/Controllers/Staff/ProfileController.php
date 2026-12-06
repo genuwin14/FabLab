@@ -6,6 +6,16 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
+/**
+ * Saves the profile pop-up on staff pages: name, address, contact number
+ * and photo (the form is staff/profile/modal-profile.blade.php).
+ *
+ * A new photo goes on the public disk under profile-photos/, and the old
+ * file is deleted. A new contact number is saved as typed, with no texted
+ * code, unlike Customer\ProfileController.
+ *
+ * The same code as Admin\ProfileController, under the staff route.
+ */
 class ProfileController extends Controller
 {
     /**

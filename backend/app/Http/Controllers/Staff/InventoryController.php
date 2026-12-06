@@ -9,6 +9,20 @@ use App\Models\Supplier;
 use App\Models\RawMaterial;
 use App\Models\Texture;
 
+/**
+ * The staff Inventory page ("Inventory logs" in the sidebar): everything at
+ * or below its low-stock line, grouped by supplier for reordering.
+ *
+ * index() collects the products, raw materials and textures that
+ * needsRestock(), filters them by type, stock status and a name or SKU
+ * search, and groups them by default supplier. A group's Add PO button
+ * opens Staff\PurchaseOrderController with `?supplier_id=`, and the new
+ * purchase order starts filled in with that supplier's low items.
+ *
+ * Staff's copy of Admin\InventoryController (Stock Monitoring), read only:
+ * there is no assignSupplier(), so an item with no default supplier waits
+ * for an admin to give it one.
+ */
 class InventoryController extends Controller
 {
     public function index(Request $request)

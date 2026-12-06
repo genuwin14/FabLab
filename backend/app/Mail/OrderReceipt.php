@@ -9,6 +9,20 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
+/**
+ * The transaction slip email: an "order approved" message
+ * (emails/orders/message.blade.php) with the slip attached as a PDF
+ * (Support\TransactionSlip).
+ *
+ * Sent, if the customer ticked email for the order, when an admin approves
+ * an order that wasn't priced first (Admin\OrderController::review()), or
+ * when the customer checks out a priced order to pay at PAXS
+ * (Customer\OrderController::checkout()). `php artisan test:send-receipt`
+ * sends one by hand.
+ *
+ * Not queued: it doesn't implement ShouldQueue (the import is unused), so
+ * it goes out during the request, and both callers catch and log a failure.
+ */
 class OrderReceipt extends Mailable
 {
     use Queueable, SerializesModels;

@@ -9,6 +9,17 @@ use PhpOffice\PhpWord\PhpWord;
 use PhpOffice\PhpWord\Shared\Converter;
 use PhpOffice\PhpWord\SimpleType\Jc;
 
+/**
+ * Writes the Inventory of Machinery and Equipment report as a Word file.
+ *
+ * The Export Word button on the admin's Reports > Machinery & Equipment
+ * page starts it (Admin\ReportController::exportEquipmentDocx()), with the
+ * rows that page's filters select. The .docx holds the CSPC letterhead,
+ * the title, the status filter if one is set, the "as of" date, and a
+ * table with one row per machine: name, brand, property number, date
+ * acquired, cost and status. save() writes it to a temporary file and
+ * returns the path; the controller sends it and deletes it after.
+ */
 class EquipmentDocxGenerator
 {
     use BuildsLetterhead;

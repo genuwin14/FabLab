@@ -10,6 +10,23 @@ use Illuminate\Support\Facades\DB;
 
 use App\Models\Order;
 
+/**
+ * The admin's All Orders page: the list, and the steps only an admin takes.
+ *
+ * - review(): approve or reject an order awaiting review (`pending`).
+ *   Approving confirms its prices and reserves its materials
+ *   (Services\OrderStockService). An order from the cart then waits as
+ *   `price_set` for the customer to check out; an older one is `approved`.
+ * - recordPayment(): the PAXS receipt number takes `approved` to `paid`.
+ * - uploadDocument(): for a Purchase Request order, the Notice of Award
+ *   (to `processing`) and the Purchase Order (to `for_delivery`).
+ * - cancel(): an order past review; closePurchaseRequest(): one still
+ *   waiting on its PR number. Both put back what the order took.
+ *
+ * Each step tells the customer (Support\Notifier). The list's filters are
+ * Services\OrderList; materials() and export() come from traits shared
+ * with Staff\OrderController, which moves orders through production.
+ */
 class OrderController extends Controller
 {
     use \App\Http\Controllers\Concerns\ShowsOrderMaterials;

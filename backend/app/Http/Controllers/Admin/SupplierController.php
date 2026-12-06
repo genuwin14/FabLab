@@ -7,6 +7,19 @@ use Illuminate\Http\Request;
 
 use App\Models\Supplier;
 
+/**
+ * The admin's Suppliers page: who the FabLab buys from.
+ *
+ * index() lists and searches them (name, contact person, email, phone);
+ * store(), update() and destroy() add, edit and delete. destroy() refuses a
+ * supplier that still has purchase orders or raw materials, since both
+ * cascade on delete and the history would go with it. Its product links
+ * (product_suppliers) go with it; textures and machines only lose their
+ * supplier.
+ *
+ * A product's suppliers and costs are set on the product's own page
+ * (ProductController::assignSuppliers()).
+ */
 class SupplierController extends Controller
 {
     public function index(Request $request)

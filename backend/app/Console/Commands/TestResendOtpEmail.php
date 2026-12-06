@@ -5,6 +5,19 @@ namespace App\Console\Commands;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Mail;
 
+/**
+ * A manual check of the mail setup: sends one copy of the email with a new
+ * verification code, as when someone asks for their code again by email
+ * (Auth\OtpController::resend(), through Support\PhoneVerification::send()).
+ *
+ * Same subject and wording, with a random code printed on screen. Nothing
+ * is saved, so the code can't be entered anywhere: this only shows that
+ * the email goes out. It uses the mailer MAIL_MAILER picks; with `log` the
+ * email is only written to the log.
+ *
+ * Run by hand: `php artisan test:resend-otp-email you@example.com`
+ * (on the Docker server, `./fablab.sh artisan test:resend-otp-email ...`).
+ */
 class TestResendOtpEmail extends Command
 {
     /**

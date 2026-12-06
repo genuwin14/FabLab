@@ -6,6 +6,17 @@ use PhpOffice\PhpWord\Element\Section;
 use PhpOffice\PhpWord\PhpWord;
 use PhpOffice\PhpWord\SimpleType\Jc;
 
+/**
+ * The CSPC letterhead and footer rule shared by every Word (.docx) report.
+ *
+ * addLetterhead() lays out a borderless table: the college logo
+ * (public/img/CSPC-LOGO.png, left out if the file is missing) beside
+ * "Republic of the Philippines", "CAMARINES SUR POLYTECHNIC COLLEGES",
+ * "Nabua, Camarines Sur" and "PRODUCTION AND ENTREPRENEURIAL DEVELOPMENT
+ * SERVICES", with a blue rule under it. addBlueFooter() puts a blue rule
+ * in the page footer. The Equipment, Materials, Orders and Sales docx
+ * generators in this folder use it.
+ */
 trait BuildsLetterhead
 {
     private function addLetterhead(PhpWord $word, Section $section): void

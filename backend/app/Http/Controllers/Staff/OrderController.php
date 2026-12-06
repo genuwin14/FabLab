@@ -9,6 +9,22 @@ use App\Services\OrderStockService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * The staff Orders page: taking a paid order through production to the
+ * customer.
+ *
+ * - updateStatus(): moves an order one step on, from paid to processing,
+ *   to ready_for_pickup, to completed. A Purchase Request order only goes
+ *   from for_delivery to completed. Starting production calls
+ *   Services\OrderStockService::startProduction(), which turns the
+ *   materials reserved at approval into used ones.
+ * - receipt(): the transaction slip PDF (Support\TransactionSlip).
+ *
+ * Staff's side of Admin\OrderController, which reviews, prices, records
+ * the PAXS payment, cancels and takes the PR paperwork. Both list orders
+ * through Services\OrderList and share Concerns\ShowsOrderMaterials and
+ * Concerns\ExportsOrders. Admins may use this page too, to finish orders.
+ */
 class OrderController extends Controller
 {
     use \App\Http\Controllers\Concerns\ShowsOrderMaterials;

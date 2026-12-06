@@ -4,6 +4,17 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 
+/**
+ * A manual check of the mail setup: sends a short plain-text email
+ * ("SMTP Connection Test") to the address given, and prints the error if
+ * sending fails.
+ *
+ * Despite the name, it uses whichever mailer MAIL_MAILER picks: with `log`
+ * it reports success and the email is only written to the log.
+ *
+ * Run by hand: `php artisan smtp:test you@example.com`
+ * (on the Docker server, `./fablab.sh artisan smtp:test ...`).
+ */
 class TestSmtpCommand extends Command
 {
     /**

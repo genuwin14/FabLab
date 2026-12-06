@@ -10,6 +10,22 @@ use App\Models\RawMaterial;
 use App\Models\Texture;
 use Illuminate\Support\Carbon;
 
+/**
+ * The staff Dashboard: the day's orders and stock at a glance.
+ *
+ * index() counts everything straight from the models, with no service:
+ * - Tiles: orders to review (pending), processing, ready for pickup and
+ *   completed today; products, raw materials and textures at or below their
+ *   low-stock line (needsRestock()); purchase orders awaiting delivery.
+ * - Charts: orders placed on each of the last 7 days, and open orders by
+ *   status.
+ * - Lists: the Order Queue (the 6 oldest orders still pending, approved,
+ *   paid or processing) and Critical Stock (the 5 products lowest against
+ *   their low-stock line).
+ *
+ * Unlike Admin\DashboardController, which is built around sales (revenue,
+ * growth, best sellers), this page shows no money figures.
+ */
 class DashboardController extends Controller
 {
     public function index()

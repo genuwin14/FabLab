@@ -6,6 +6,19 @@ use App\Support\Notifier;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Notifications\Notification;
 
+/**
+ * Tells staff and admins that an item has dropped to its low-stock line.
+ *
+ * Observers\StockLevelObserver sends it when the stock of a product, a
+ * size-and-colour cell (ProductVariant), a raw material or a texture falls
+ * to or below its threshold from above it, not on every move below the
+ * line; a fall to zero sends OutOfStockAlert instead. The monthly
+ * stock:retune-thresholds also sends it for an item its new threshold has
+ * just put at or under the line. Goes to every active staff member and
+ * admin with notifications on (Notifier::staffAndAdmins()). Bell only (the
+ * database channel), linking to the inventory page; unread ones also show
+ * in the stock banner on admin and staff pages (Support\StockAlerts).
+ */
 class LowStockAlert extends Notification
 {
     /** @param Model $item a product, raw material or texture */

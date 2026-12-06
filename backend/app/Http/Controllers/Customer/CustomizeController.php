@@ -7,6 +7,23 @@ use Illuminate\Http\Request;
 use App\Models\Product;
 use App\Models\Texture;
 
+/**
+ * The customer's 3D studio (Customize Product) and My Designs.
+ *
+ * - index(): opens the studio on a product (?product_id=) or on one of the
+ *   customer's saved designs (?design_id=). It hands the page the product's
+ *   textures and colours (every colour if none are assigned), the stock of
+ *   each size and colour, and the rates from Customization Pricing, so the
+ *   live quote matches what the cart charges. The studio itself is
+ *   JavaScript in public/js/customizer/ (Three.js).
+ * - save(): the studio's Save button. The SavesCustomDesign trait, shared
+ *   with CartController's Add to Cart, writes the design and measures its
+ *   ink. A new design notifies staff and admins.
+ * - myDesigns() and destroy(): the My Designs page (Personal Design in the
+ *   sidebar), and deleting from it.
+ *
+ * Only the signed-in customer's own designs are ever opened or changed.
+ */
 class CustomizeController extends Controller
 {
     use \App\Http\Controllers\Concerns\SavesCustomDesign;

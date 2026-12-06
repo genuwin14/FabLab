@@ -10,13 +10,12 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Keep an account that has verified nothing out of the app.
  *
- * Signing up signs the customer in straight away, because entering the code
- * needs the session, and signing in to an unverified account does the same
- * so the verification prompt can follow. Nothing stopped either from typing
- * a page's address and skipping the code entirely. Every role's pages now
- * need the phone or the email verified first; the code page, sign-out and
- * the profile prompt stay reachable, since they are how the account gets
- * verified.
+ * Every role's pages need the phone or the email verified first. A Google
+ * sign-in marks the email verified (Auth\AuthController), so in practice
+ * every account that signs in passes; this stays as the guard that no page
+ * opens for an account with neither, by typing its address. The code page,
+ * sign-out and the profile prompt stay reachable, since they are how an
+ * account gets verified.
  */
 class EnsureAccountVerified
 {

@@ -6,6 +6,17 @@ use App\Models\Order;
 use App\Support\Notifier;
 use Illuminate\Notifications\Notification;
 
+/**
+ * Tells staff and admins that an order is waiting for them to review.
+ *
+ * Sent when a customer submits their cart for approval
+ * (Customer\CartController::submit()), and when an order placed before
+ * prices came first gets its PR number and goes to review
+ * (Customer\OrderController::submitPrNumber()). Goes to every active staff
+ * member and admin with notifications on (Notifier::staffAndAdmins()).
+ * Bell only (the database channel), linking to the order list searched to
+ * this order. OrderPlaced is the customer's own confirmation.
+ */
 class NewOrderPlaced extends Notification
 {
     public function __construct(public Order $order) {}

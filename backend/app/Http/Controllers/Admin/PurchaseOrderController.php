@@ -13,6 +13,22 @@ use App\Models\Texture;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
+/**
+ * The admin's Purchase Orders page: buying stock and receiving it.
+ *
+ * - index(): the list, and the Add Purchase Order form on the same page
+ *   (create() only redirects here). Opened from Stock Monitoring with
+ *   ?supplier_id=, the form starts with that supplier's low items, each at
+ *   the amount that brings it back to its low-stock line.
+ * - store(): saves a `draft` PO numbered PO-YYYYMMDD-XXXX. A line is a
+ *   product (or one size and colour of it), a raw material or a texture.
+ * - updateStatus(): setting `delivered` puts all that is still due on the
+ *   shelf; moving a (partly) delivered PO to any other status takes what
+ *   came in back off (Services\PurchaseOrderReceiving). Staff and admins
+ *   are told of every change.
+ * - receive() and close(): one delivery at a time, from a trait shared with
+ *   Staff\PurchaseOrderController (Concerns\ReceivesPurchaseDeliveries).
+ */
 class PurchaseOrderController extends Controller
 {
     // Receive Delivery and Close: partial deliveries with notes (ICTU #6).

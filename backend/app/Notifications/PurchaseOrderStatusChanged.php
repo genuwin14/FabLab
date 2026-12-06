@@ -6,6 +6,16 @@ use App\Models\PurchaseOrder;
 use App\Support\Notifier;
 use Illuminate\Notifications\Notification;
 
+/**
+ * Tells staff and admins that a purchase order's status has changed.
+ *
+ * Sent whenever a PO's status really changes: by updateStatus() on the
+ * admin and staff PurchaseOrderController, and by Receive Delivery and
+ * Close (Http\Controllers\Concerns\ReceivesPurchaseDeliveries). Goes to
+ * every active staff member and admin with notifications on
+ * (Notifier::staffAndAdmins()). Bell only (the database channel), linking
+ * to the PO.
+ */
 class PurchaseOrderStatusChanged extends Notification
 {
     public function __construct(

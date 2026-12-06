@@ -9,6 +9,22 @@ use App\Models\Supplier;
 use App\Models\RawMaterial;
 use App\Models\Texture;
 
+/**
+ * The admin's Stock Monitoring page: low stock, and who to reorder it from.
+ *
+ * - index(): every product, raw material and texture at or below its
+ *   low-stock line (the needsRestock() scope, which the sidebar badge counts
+ *   too), with filters for type, low or out of stock, and search. Items are
+ *   grouped by default supplier, and each group links to a new purchase
+ *   order already filled in with that supplier's low items
+ *   (PurchaseOrderController::index()).
+ * - assignSupplier(): sets an item's default supplier from here. For a
+ *   product that is the is_default row in product_suppliers, with its cost;
+ *   for a raw material or texture, its supplier_id.
+ *
+ * Staff\InventoryController shows staff the same list, with nothing to
+ * change.
+ */
 class InventoryController extends Controller
 {
     /**

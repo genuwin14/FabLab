@@ -5,6 +5,20 @@ namespace App\Support;
 use App\Models\User;
 use Illuminate\Notifications\Notification;
 
+/**
+ * Sends the app's notifications: every one goes out through here.
+ *
+ * - staffAndAdmins(): to the bell of every active staff and admin account
+ *   that has notifications on in its Settings page. New orders and
+ *   customers, stock alerts and purchase orders go this way.
+ * - customer(): to one customer, on the channels the notification picks
+ *   (Notifications\Concerns\FollowsUpdateChoice: bell, email, SMS). A
+ *   failure is logged, not thrown, so a mail error can't turn a saved
+ *   change into an error page.
+ * - routeFor(): the path a notification links to, on the admin or staff
+ *   pages by the reader's role. link(): where a stored link leads when
+ *   opened (NotificationController::open()), old whole URLs included.
+ */
 class Notifier
 {
     /**

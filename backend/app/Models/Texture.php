@@ -5,6 +5,22 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * A patterned finish a customer can pick for a product in the 3D studio.
+ *
+ * Table textures; product_textures says which products offer it. Unlike a
+ * Color, a texture is stocked: an order takes one stock_quantity unit per
+ * item made in it when its price is confirmed, and gives it back if
+ * cancelled (Services\OrderStockService, with no ledger), and purchase
+ * orders restock it. A raw material linked to it is drawn as well
+ * (Concerns\ConsumesRawMaterial). price_modifier is what it adds to a
+ * design's price. low_stock_threshold drives its low-stock alerts; the
+ * units_* counters, typed in on the texture form, and department feed the
+ * materials report.
+ *
+ * customizerPayload() is the catalogue the studio's renderer reads on
+ * every page that shows a design, retired textures included.
+ */
 class Texture extends Model
 {
     use SoftDeletes;

@@ -7,6 +7,24 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * A supply the shop makes things from, counted in its own `unit`.
+ *
+ * Table raw_materials. Bills of materials, finishes, the ink channels
+ * (InkChannel) and the transfer sheet (TransferSheet) point at the
+ * materials they use up, and orders draw on them through those links.
+ * stock_quantity is what is on the shelf, to four decimals because a small
+ * print draws very little ink. low_stock_threshold drives the low-stock
+ * alerts, and department picks its section of the materials report.
+ * Deleting one only soft-deletes it.
+ *
+ * Usage, corrections, order draws and the materials import all go through
+ * Services\RawMaterialStockService, which moves stock_quantity and the
+ * units_* report counters together and writes a ledger row for each
+ * (RawMaterialMovement, see movements()). A purchase order delivery is the
+ * exception: PurchaseOrderReceiving adds to stock_quantity directly, with
+ * no ledger row.
+ */
 class RawMaterial extends Model
 {
     use SoftDeletes;

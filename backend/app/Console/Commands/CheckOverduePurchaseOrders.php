@@ -8,6 +8,19 @@ use App\Support\Notifier;
 use Illuminate\Console\Command;
 use Illuminate\Notifications\DatabaseNotification;
 
+/**
+ * Tells staff and admins about purchase orders past their expected delivery
+ * date that haven't fully arrived.
+ *
+ * A PO counts when it is sent, confirmed or partially delivered
+ * (PurchaseOrder::AWAITING_DELIVERY) and its expected date is before today.
+ * Each gets one PurchaseOrderOverdue in the bell (Support\Notifier): a PO
+ * that already has one stored is skipped on later runs.
+ *
+ * Scheduled daily at 07:00 in bootstrap/app.php. The app's clock is UTC, so
+ * that is 3:00 PM in Manila. To run it by hand:
+ * `php artisan notifications:check-overdue-pos`
+ */
 class CheckOverduePurchaseOrders extends Command
 {
     protected $signature = 'notifications:check-overdue-pos';

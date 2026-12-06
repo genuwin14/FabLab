@@ -7,6 +7,19 @@ use App\Models\Equipment;
 use App\Models\Supplier;
 use Illuminate\Http\Request;
 
+/**
+ * The admin's Machinery & Equipment page: the FabLab's register of machines.
+ *
+ * A fixed-asset list, not stock: orders never touch it. index() lists it,
+ * with search on name, brand and property number and a filter on status;
+ * store(), update() and destroy() (a soft delete) add, edit and delete. The
+ * form offers four statuses (Serviceable, Non-Serviceable, Functional,
+ * Returned to supplier for repair), but any text up to 100 characters is
+ * accepted. The supplier is optional.
+ *
+ * The printable register is ReportController::equipment(). Staff have no
+ * equipment page.
+ */
 class EquipmentController extends Controller
 {
     public function index(Request $request)

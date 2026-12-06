@@ -8,6 +8,21 @@ use Illuminate\Validation\Rule;
 use App\Models\Texture;
 use App\Models\Supplier;
 
+/**
+ * The admin's Textures page: the customizer's image finishes and their stock.
+ *
+ * A texture is both a finish a customer can pick in the 3D studio, at the
+ * surcharge in price_modifier, and a stock item with its own cost, stock,
+ * low-stock line and report counters. Those figures can be typed straight
+ * into the form: unlike raw materials, textures have no usage ledger. A
+ * texture can also be linked to a raw material it uses up when an item is
+ * made in it (Models\Concerns\ConsumesRawMaterial, normaliseMaterial()).
+ *
+ * destroy() refuses a texture that is on a purchase order line. Which
+ * products offer it is set on each product's page
+ * (ProductController::assignTextures()). Staff can list and edit textures
+ * (Staff\TextureController) but not add or delete them.
+ */
 class TextureController extends Controller
 {
     public function index(Request $request)

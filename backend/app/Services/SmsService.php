@@ -9,8 +9,9 @@ use Illuminate\Support\Facades\Log;
  * Sends one SMS, through whichever driver config/sms.php selects.
  *
  * `send()` keeps its original signature and its "never throw, return a bool"
- * contract, because registration and password reset call it inline and must
- * not 500 when a phone is off or a gateway is down.
+ * contract, because the phone verification code (Support\PhoneVerification)
+ * and the order texts (Notifications\Channels\SmsChannel) send inline, while
+ * a page loads, and must not 500 when a phone is off or a gateway is down.
  *
  * Settings come from config() rather than env(). env() outside a config file
  * returns null once `php artisan config:cache` has run, which would have made

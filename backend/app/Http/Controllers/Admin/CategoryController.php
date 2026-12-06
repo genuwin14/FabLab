@@ -7,6 +7,14 @@ use Illuminate\Http\Request;
 
 use App\Models\Category;
 
+/**
+ * The admin's Categories page: the groups products are filed under.
+ *
+ * index() lists and searches them (name and description); store(), update()
+ * and destroy() add, edit and delete. destroy() refuses a category that
+ * still has products, soft-deleted ones included: products.category_id
+ * cascades on delete, so the products and their order history would go too.
+ */
 class CategoryController extends Controller
 {
     public function index(Request $request)

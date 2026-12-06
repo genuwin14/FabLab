@@ -5,6 +5,20 @@ namespace App\Console\Commands;
 use App\Services\SmsService;
 use Illuminate\Console\Command;
 
+/**
+ * A manual check of the SMS setup: sends one text through
+ * Services\SmsService, on the driver SMS_DRIVER picks (config/sms.php).
+ *
+ * It prints the driver, number and message first. For macrodroid it also
+ * shows part of the webhook URL, and for unisms the sender and the start of
+ * the key; it stops if that URL or key is missing. On a failure the reason
+ * is in storage/logs/laravel.log, and for those two drivers it lists the
+ * usual causes. Success means the driver took the text, not that the phone
+ * got it. With `log` the text is only written to the log.
+ *
+ * Run by hand: `php artisan sms:test 09171234567 "Optional message"`
+ * (on the Docker server, `./fablab.sh artisan sms:test ...`).
+ */
 class TestSmsCommand extends Command
 {
     /**

@@ -4,6 +4,26 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * A design a customer made on one product in the 3D studio.
+ *
+ * Table custom_designs. The customer keeps it in My Designs, and cart and
+ * order lines point at it by custom_design_id. `recipe` (JSON) is what the
+ * studio rebuilds it from: the text, shapes and uploaded images with their
+ * Size slider values, the size, the finish (texture_id or color_id) and
+ * LED lighting. `snapshot` is a picture of the model, used as its
+ * thumbnail. When it is saved, the flat print the studio exports is
+ * measured into ink_coverage and kept as print_image, with its panels in
+ * print_zones: see Http\Controllers\Concerns\SavesCustomDesign.
+ *
+ * price_breakdown lists every charge it adds to the product's price, at
+ * the Customization Pricing rates (CustomizationRate) and the finish's
+ * price_modifier; calculated_price is the total the cart charges.
+ * customizationUnits() is the same tally as units per rate, which
+ * Services\OrderStockService turns into the materials an order draws.
+ * texture() and color() look the finish up from the recipe: they are not
+ * Eloquent relations.
+ */
 class CustomDesign extends Model
 {
     /**

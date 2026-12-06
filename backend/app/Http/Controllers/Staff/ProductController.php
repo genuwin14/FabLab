@@ -9,6 +9,21 @@ use Illuminate\Validation\Rule;
 use App\Models\Product;
 use App\Models\Category;
 
+/**
+ * The staff Products page: staff look products up and edit them, but can't
+ * add or delete one.
+ *
+ * - index(): the list, searched by name, SKU or brand and filtered by
+ *   category and stock status.
+ * - update(): the edit form. A product stocked per size and colour saves
+ *   its stock cell by cell through Concerns\SyncsProductVariants, which the
+ *   admin screen shares.
+ *
+ * Staff's copy of Admin\ProductController, without store(), destroy() or
+ * the supplier, texture and colour assignments. Its update() leaves the
+ * bill of materials alone, and its form has no print area, department or
+ * report counters (units_*).
+ */
 class ProductController extends Controller
 {
     use \App\Http\Controllers\Concerns\SyncsProductVariants;

@@ -5,6 +5,15 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 
+/**
+ * The admin's Settings page: one switch, for in-app notifications.
+ *
+ * update() saves it as notifications_enabled. While it is off,
+ * Support\Notifier::staffAndAdmins() skips this admin, and as staff and
+ * admin notifications only go to the bell, none reach them.
+ * Staff\SettingsController is the same for staff; customers have their own
+ * (Customer\SettingsController).
+ */
 class SettingsController extends Controller
 {
     public function index()

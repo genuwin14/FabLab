@@ -12,6 +12,23 @@ use App\Models\Supplier;
 use App\Models\RawMaterial;
 use App\Models\Texture;
 
+/**
+ * The admin's Products page: the catalogue, its stock and its materials.
+ *
+ * - store(): adds a product, then opens its suppliers page.
+ * - assignSuppliers(), assignTextures() and assignColors(), each saved by
+ *   the matching store*() method: who sells it at what cost, and which
+ *   textures and colours the 3D customizer offers on it.
+ * - update(): the edit form, with the bill of materials on its Materials
+ *   tab (product_raw_materials); posting none clears it.
+ *   Services\OrderStockService reserves what it lists when an order is
+ *   approved.
+ * - destroy(): a soft delete, so past orders keep their product.
+ *
+ * Stock can be kept per size and colour, one figure per cell, and assigning
+ * colours reshapes the grid: see Product::ensureVariants() and the
+ * SyncsProductVariants trait, shared with Staff\ProductController.
+ */
 class ProductController extends Controller
 {
     use \App\Http\Controllers\Concerns\SyncsProductVariants;

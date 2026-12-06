@@ -7,7 +7,7 @@ use Illuminate\Notifications\Notification;
 
 /**
  * Sends a notification as a text, through the same SmsService (and the same
- * SMS_DRIVER switch) as the sign-up and password-reset codes.
+ * SMS_DRIVER switch) as the codes that confirm a phone number.
  *
  * A notification on this channel provides toSms($notifiable) and returns the
  * message. The notifiable names the number with routeNotificationForSms().

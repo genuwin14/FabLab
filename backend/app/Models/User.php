@@ -7,6 +7,24 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
+/**
+ * One account, and its `role`: customer, staff or admin. Table users.
+ *
+ * Everyone signs in with Google (Auth\AuthController), with no password.
+ * The first sign-in makes a customer account; an admin gives the staff and
+ * admin roles on the Users page or with `php artisan users:create`.
+ * homeRoute() is where each role lands, and the `role:` middleware keeps
+ * each role to its own pages. A disabled account (`status`) cannot sign
+ * in, and one with neither its email nor its phone verified is held at
+ * the code page (the verified.account middleware).
+ *
+ * Notifications arrive on the bell (the database channel), which the
+ * Settings switch notifications_enabled turns off. A customer can also
+ * get order updates by email and SMS, as they chose for the order (see
+ * Notifications\Concerns\FollowsUpdateChoice); an SMS goes to
+ * contact_number through Channels\SmsChannel. degree, year, section and
+ * gender are optional fields on a customer's profile.
+ */
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */

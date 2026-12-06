@@ -5,6 +5,16 @@ namespace App\Notifications;
 use App\Models\User;
 use Illuminate\Notifications\Notification;
 
+/**
+ * Tells staff and admins that a new customer account has been made.
+ *
+ * Sent by Auth\AuthController::handleGoogleCallback() when someone signs
+ * in with Google for the first time, which is how customer accounts are
+ * made. Goes to every active staff member and admin with notifications on
+ * (Notifier::staffAndAdmins()). Bell only (the database channel): an
+ * admin's link opens the Users page searched to this customer, and a staff
+ * member's opens their dashboard, since staff have no user list.
+ */
 class NewCustomerRegistered extends Notification
 {
     public function __construct(public User $customer) {}

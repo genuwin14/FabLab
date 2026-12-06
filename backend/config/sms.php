@@ -58,7 +58,8 @@ return [
             'number_format' => env('MACRODROID_NUMBER_FORMAT', 'e164'),
 
             // Kept short deliberately. This call happens inline while someone
-            // is registering, so a phone that is off must not hold up the page.
+            // waits for their code, so a phone that is off must not hold up
+            // the page.
             'timeout' => (int) env('MACRODROID_TIMEOUT', 10),
         ],
 

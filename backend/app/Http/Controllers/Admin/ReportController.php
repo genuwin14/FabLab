@@ -13,6 +13,22 @@ use App\Services\Reports\MaterialsDocxGenerator;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 
+/**
+ * The admin's Reports: Inventory of Materials, and Machinery & Equipment.
+ *
+ * - materials(): products, raw materials and textures, one section per
+ *   department (Enums\Department) plus Uncategorized, with each item's on
+ *   display, sponsored, damaged, consumed and available figures. These are
+ *   current totals: the date range only picks items by when their row last
+ *   changed (updated_at). ?department= keeps one section.
+ * - equipment(): the machine register, filtered by status and date acquired.
+ * - previewMaterials() and previewEquipment() show the PDF in the browser;
+ *   the export*() methods download it as PDF (views in admin.reports.pdf,
+ *   DomPDF) or Word (Services\Reports\MaterialsDocxGenerator and
+ *   EquipmentDocxGenerator).
+ *
+ * Importing an old materials report back in is MaterialsImportController.
+ */
 class ReportController extends Controller
 {
     public function index()

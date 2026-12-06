@@ -4,6 +4,28 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * One purchase order to a supplier, for products, raw materials or textures.
+ *
+ * Table purchase_orders. Its lines are PurchaseOrderItem rows, and what
+ * arrived is kept per delivery (PurchaseOrderDelivery). Admins and staff
+ * both create one as a draft and work it from the PO page. The status
+ * moves in this order (STATUSES):
+ *
+ *   draft → sent → confirmed → partially_delivered → delivered
+ *
+ * Deliveries are received while it is sent, confirmed or partially
+ * delivered (AWAITING_DELIVERY): it is delivered once every line is in,
+ * and partially_delivered until then. Closing a partial one ends it as
+ * delivered with what came, and closed_note says why. The PO page offers
+ * Cancel (cancelled) while it is draft, sent or confirmed. Still awaiting
+ * delivery after expected_delivery_date, it is overdue, and the daily
+ * notifications:check-overdue-pos tells staff and admins.
+ *
+ * A delivery puts stock on the shelf and makes the price paid the item's
+ * current cost, all in Services\PurchaseOrderReceiving. total_cost is the
+ * sum of lineValues(): what came at the prices paid, plus what is to come.
+ */
 class PurchaseOrder extends Model
 {
     protected $primaryKey = 'purchase_order_id';

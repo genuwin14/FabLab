@@ -9,6 +9,20 @@ use Illuminate\Validation\Rule;
 use App\Models\RawMaterial;
 use App\Models\Supplier;
 
+/**
+ * The staff Raw Materials page: the materials list, its Usage Log tab, and
+ * editing a material's details. Staff can't add or delete a material.
+ *
+ * The edit form never sets stock: update() saves only the name, supplier,
+ * cost, low-stock line, unit and description. On this page stock moves
+ * only through Record Usage (storeUsage(), reverseUsage()), which writes a
+ * ledger row for each change (Services\RawMaterialStockService).
+ *
+ * Staff's copy of Admin\RawMaterialController, without store(), destroy(),
+ * the department or the image. Both share Concerns\RecordsMaterialUsage,
+ * which holds the other difference: only an admin may correct stock to a
+ * physical count. usageRoutePrefix() sends its redirects to staff pages.
+ */
 class RawMaterialController extends Controller
 {
     use RecordsMaterialUsage;

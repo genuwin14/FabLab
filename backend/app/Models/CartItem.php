@@ -4,6 +4,20 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * One line of a customer's cart: a product, how many, and the unit price
+ * worked out when it was added.
+ *
+ * Table cart_items. The cart is kept in the database, not the session, so
+ * it survives signing out and moving to another device. A line may also
+ * name a saved design (custom_design_id) or the size-and-colour cell it
+ * takes (product_variant_id). Two designs, sizes or colours of one product
+ * are separate lines, and lineKey() is how the cart page tells them apart.
+ *
+ * A line holds no stock. Customer\CartController::submit() takes it when
+ * the chosen lines become an order, and their prices become the order's
+ * estimate.
+ */
 class CartItem extends Model
 {
     protected $primaryKey = 'cart_item_id';

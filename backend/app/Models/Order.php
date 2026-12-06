@@ -4,6 +4,28 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * One customer order, with its lines in OrderItem. Table orders.
+ *
+ * Its status moves in this order, by how it is paid (payment_method):
+ *
+ *   cash (PAXS):           pending → price_set → approved → paid
+ *                          → processing → ready_for_pickup → completed
+ *   pr (Purchase Request): pending → price_set → awaiting_pr → approved
+ *                          → processing → for_delivery → completed
+ *
+ * pending waits for an admin to set the final price, price_set for the
+ * customer to check out or decline, awaiting_pr for the PR number. An
+ * admin records the PAXS receipt (paid) or uploads a PR order's Notice of
+ * Award and Purchase Order; staff do the rest. Orders called off on the
+ * way end as cancelled. An order with price_first false predates pricing
+ * first: it chose how to pay at checkout, and review approved it.
+ *
+ * Items leave the shelf on submit (Services\ProductStockService); raw
+ * materials and textures follow when the price is confirmed
+ * (Services\OrderStockService). total_amount is the system's estimate
+ * until priceIsConfirmed().
+ */
 class Order extends Model
 {
     protected $primaryKey = 'order_id';

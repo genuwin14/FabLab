@@ -4,6 +4,21 @@ namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
 
+/**
+ * App-wide setup, run on every request and artisan command. It is the app's
+ * only service provider (bootstrap/providers.php).
+ *
+ * boot():
+ * - Forces https:// links when APP_URL starts with https://, for a reverse
+ *   proxy that ends HTTPS but doesn't send X-Forwarded-Proto.
+ * - Draws pagination links with Bootstrap 5 markup.
+ * - Attaches Observers\StockLevelObserver to Product, ProductVariant,
+ *   RawMaterial and Texture: it raises the low- and out-of-stock alerts.
+ * - Gives the customer sidebar its My Orders badge and the card for the
+ *   newest order that is pending, priced or in production.
+ *
+ * register() is empty.
+ */
 class AppServiceProvider extends ServiceProvider
 {
     /**

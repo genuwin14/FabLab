@@ -5,6 +5,14 @@ namespace App\Http\Controllers\Customer;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 
+/**
+ * The customer's Settings page: one switch, for in-app notifications.
+ *
+ * update() saves it as notifications_enabled. It turns the bell on or off
+ * and nothing else: emails and texts about an order follow what the
+ * customer chose for that order (notify_email, notify_sms), as
+ * Notifications\Concerns\FollowsUpdateChoice explains.
+ */
 class SettingsController extends Controller
 {
     public function index()

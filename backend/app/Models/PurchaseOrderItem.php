@@ -4,6 +4,17 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * One line of a purchase order: how much of one item, at what unit cost.
+ *
+ * Table purchase_order_items, with no timestamps. The item is a product
+ * (with the size-and-colour cell to restock, where it has them), a raw
+ * material or a texture; itemName() and unit() read whichever is set.
+ * quantity is what was ordered; what has arrived is in deliveryItems(),
+ * added up by PurchaseOrder::receivedQuantities(). When a delivery comes
+ * in at another price, `cost` becomes the price paid
+ * (Services\PurchaseOrderReceiving).
+ */
 class PurchaseOrderItem extends Model
 {
     public $timestamps = false;

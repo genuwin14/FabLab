@@ -9,6 +9,19 @@ use Illuminate\Validation\Rule;
 use App\Models\RawMaterial;
 use App\Models\Supplier;
 
+/**
+ * The admin's Raw Materials page: the materials, and the Usage Log tab.
+ *
+ * On this page stock moves only through Record Usage, never the edit form:
+ * store() sets the opening stock, and update() leaves stock and the four
+ * report counters (on display, sponsored, damaged, consumed) alone.
+ * storeUsage(), reverseUsage() and the Usage Log come from the
+ * RecordsMaterialUsage trait, shared with Staff\RawMaterialController; each
+ * movement is a ledger row written by Services\RawMaterialStockService.
+ * Only an admin may record a Correction to match a physical count.
+ *
+ * destroy() refuses a material that is on any purchase order line.
+ */
 class RawMaterialController extends Controller
 {
     use RecordsMaterialUsage;

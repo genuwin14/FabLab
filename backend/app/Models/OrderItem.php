@@ -4,6 +4,16 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * One line of an order: a product, how many, and at what unit price.
+ *
+ * Table order_items, with no timestamps. estimated_price is the unit price
+ * the system worked out when the order was submitted; `price` starts the
+ * same and is what the shop confirmed, which an admin may change at review
+ * (Admin\OrderController::review()). custom_design_id names the design to
+ * make, if any, and product_variant_id the size-and-colour cell the line
+ * took its stock from, so cancelling puts the stock back in that cell.
+ */
 class OrderItem extends Model
 {
     public $timestamps = false;

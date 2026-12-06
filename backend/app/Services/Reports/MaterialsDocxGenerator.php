@@ -9,6 +9,23 @@ use PhpOffice\PhpWord\PhpWord;
 use PhpOffice\PhpWord\Shared\Converter;
 use PhpOffice\PhpWord\SimpleType\Jc;
 
+/**
+ * Writes the Inventory of Materials report as a Word file.
+ *
+ * On the admin's Reports > Materials page, Export All Sections (Word) or a
+ * department section's own Word button starts it
+ * (Admin\ReportController::exportMaterialsDocx()), with the rows the
+ * page's filters select. Under the CSPC letterhead, each department
+ * section starts on a page of its own: "INVENTORY OF MATERIALS", "PEDS"
+ * and the department (or "UNCATEGORIZED"), the "as of" date, and a table
+ * of products, raw materials and textures with their unit, units on
+ * display, sponsored, damaged, consumed and available for production. A
+ * zero prints as a dash. save() returns the path of a temporary file.
+ *
+ * Import\MaterialsDocxParser reads such a file back for the materials
+ * import: it finds each table by its column headings and its department
+ * by the heading above it.
+ */
 class MaterialsDocxGenerator
 {
     use BuildsLetterhead;

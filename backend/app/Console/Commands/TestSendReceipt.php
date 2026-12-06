@@ -10,6 +10,18 @@ use App\Models\User;
 use App\Models\Product;
 use App\Models\OrderItem;
 
+/**
+ * A manual check of the mail setup: sends the transaction slip email
+ * (Mail\OrderReceipt, with its PDF) to the address given.
+ *
+ * It uses the newest order in the database, so on a live server the slip
+ * shows a real customer's name and items. With no orders at all it falls
+ * back to an unsaved dummy order of two lines. It uses the mailer
+ * MAIL_MAILER picks; with `log` the email is only written to the log.
+ *
+ * Run by hand: `php artisan test:send-receipt you@example.com`
+ * (on the Docker server, `./fablab.sh artisan test:send-receipt ...`).
+ */
 class TestSendReceipt extends Command
 {
     /**

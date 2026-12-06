@@ -6,6 +6,17 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
+/**
+ * The admin's profile pop-up: name, contact number, address and photo.
+ *
+ * update() is the only action; the pop-up is admin.profile.modal-profile,
+ * in the admin navbar. A new photo goes to the public disk under
+ * profile-photos/ and the old one is deleted. The number is saved as typed,
+ * with no texted code, unlike a customer's (Customer\ProfileController). An
+ * emptied number or address keeps its old value.
+ *
+ * Staff\ProfileController is the same for staff.
+ */
 class ProfileController extends Controller
 {
     /**

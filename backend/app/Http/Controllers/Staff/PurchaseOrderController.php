@@ -13,6 +13,22 @@ use App\Models\Texture;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
+/**
+ * The staff Purchase Orders page ("Purchase Supply" in the sidebar):
+ * ordering stock from suppliers and taking it in, the same as admins.
+ *
+ * - index(): the list and its Add Purchase Order form. `?supplier_id=` (the
+ *   Inventory page's Add PO button) fills the form with that supplier's
+ *   low-stock items, at least enough of each to bring it back to its line.
+ * - store(): saves a new PO as a draft.
+ * - updateStatus(): marking a PO delivered takes in everything still to
+ *   come, and moving one with deliveries to another status takes what came
+ *   in back off the shelf (Services\PurchaseOrderReceiving).
+ * - receive() and close(): from Concerns\ReceivesPurchaseDeliveries.
+ *
+ * The same code as Admin\PurchaseOrderController apart from route and view
+ * names, so a change to one usually belongs in the other.
+ */
 class PurchaseOrderController extends Controller
 {
     // Receive Delivery and Close: partial deliveries with notes (ICTU #6).

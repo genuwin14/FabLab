@@ -7,6 +7,23 @@ use Illuminate\Http\Request;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Carbon;
 
+/**
+ * The notification bell and the Notifications page, for every role.
+ *
+ * Notifications are Laravel database notifications (the `notifications`
+ * table), sent through Support\Notifier. This controller shows them, marks
+ * them read and deletes them:
+ *
+ * - index(): the full list, 20 a page, in the view for the reader's role.
+ * - poll(): the JSON the navbar bell polls: the unread count, the latest
+ *   ten and, for admin and staff, the Stock Monitoring badge
+ *   (Services\StockWatch) and the low-stock banner (Support\StockAlerts).
+ * - open(): marks one read and goes to its page. Every link to a
+ *   notification comes through here, so the redirect stays on the host the
+ *   reader is signed in on (Notifier::link()).
+ * - markRead(), markAllRead() and destroy(); dismissStockAlerts() is the
+ *   low-stock banner's dismiss button.
+ */
 class NotificationController extends Controller
 {
     /**

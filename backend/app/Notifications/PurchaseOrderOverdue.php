@@ -7,6 +7,17 @@ use App\Support\Notifier;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Carbon;
 
+/**
+ * Tells staff and admins that a purchase order is overdue.
+ *
+ * Sent by the daily notifications:check-overdue-pos
+ * (Console\Commands\CheckOverduePurchaseOrders, scheduled in
+ * bootstrap/app.php) for a PO still waiting on its supplier (sent,
+ * confirmed or partially delivered) after its expected delivery date.
+ * Each PO is flagged once only. Goes to every active staff member and
+ * admin with notifications on (Notifier::staffAndAdmins()). Bell only (the
+ * database channel), linking to the PO.
+ */
 class PurchaseOrderOverdue extends Notification
 {
     public function __construct(public PurchaseOrder $purchaseOrder) {}

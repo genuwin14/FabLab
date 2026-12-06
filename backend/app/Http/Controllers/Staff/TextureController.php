@@ -8,6 +8,19 @@ use Illuminate\Validation\Rule;
 use App\Models\Texture;
 use App\Models\Supplier;
 
+/**
+ * The staff Textures page: the texture list and editing one. Staff can't add
+ * or delete a texture.
+ *
+ * update() saves the name, description, image, supplier, cost, stock,
+ * low-stock line, unit, price modifier, and the raw material drawn for each
+ * item made in it (Models\Concerns\ConsumesRawMaterial). Stock is typed
+ * straight in: textures have no usage ledger, unlike raw materials.
+ *
+ * Staff's copy of Admin\TextureController, without store() or destroy();
+ * its form has no department or report counters (units_*).
+ * Staff\ColorController does the same for plain colours.
+ */
 class TextureController extends Controller
 {
     public function index(Request $request)

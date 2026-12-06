@@ -6,6 +6,22 @@ use App\Http\Controllers\Controller;
 use App\Support\PhoneVerification;
 use Illuminate\Http\Request;
 
+/**
+ * The /verify-code page: entering the 6-digit code sent by text or email.
+ *
+ * Support\PhoneVerification::send() makes and sends each code, and keeps
+ * its channel, its ten-minute expiry and any new number in the session.
+ * Codes come from the phone prompt after Google sign-in
+ * (AuthController::storeCompleteProfile()), a number changed on the
+ * customer's profile (Customer\ProfileController), and resend() here. An
+ * account already verified by its Google email may skip the page; one with
+ * neither its phone nor its email verified is sent here by the
+ * verified.account middleware (EnsureAccountVerified).
+ *
+ * - verify(): checks the code and its expiry, then marks verified only the
+ *   channel the code went to. A new number replaces the old one only now.
+ * - resend(): a fresh code, to the channel asked for, else the last one.
+ */
 class OtpController extends Controller
 {
     public function show()
@@ -28,10 +44,10 @@ class OtpController extends Controller
         $channel = session('verification_channel')
             ?? ($request->input('verification_mode') === 'email' ? 'email' : 'sms');
 
-        // A code lives ten minutes from when it was sent (AuthController::register
-        // and resend() below). With no expiry on record (a code from before this
-        // rule, or another browser) it counts as expired, and Resend Code
-        // issues a fresh one.
+        // A code lives ten minutes from when it was sent
+        // (Support\PhoneVerification::send()). With no expiry on record (a
+        // code from before this rule, or another browser) it counts as
+        // expired, and Resend Code issues a fresh one.
         $expires = session('phone_verification_expires');
 
         if (! $expires || now()->greaterThan($expires)) {
@@ -49,7 +65,7 @@ class OtpController extends Controller
         $message = null;
 
         // Verify the channel the code actually went to, and only that one.
-        // Access is granted on either (see AuthController::authenticated), so
+        // Access is granted on either (Middleware\EnsureAccountVerified), so
         // an email-verified account still gets in — but its phone number is
         // not passed off as confirmed.
         if ($channel === 'email') {

@@ -13,6 +13,21 @@ use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * The admin's Dashboard: figures and charts, worked out on every visit.
+ *
+ * - Revenue counts completed orders only, by the day they were placed
+ *   (created_at), as Services\SalesReport does: Today's Revenue is orders
+ *   placed today and already completed. Growth is month on month.
+ * - Pending Orders are those awaiting review (`pending`); Stock Alerts
+ *   counts the Stock Monitoring list (the needsRestock() scope); open
+ *   purchase orders are PurchaseOrder::OPEN.
+ * - Stock Trend follows the five products sold most in the last 30 days,
+ *   worked backwards from today's stock by adding back what completed
+ *   orders took each day (dated by the order's updated_at). It is an
+ *   estimate: deliveries, cancellations and stock edits are not in it.
+ * - Top Products: the five sold most, over all completed orders.
+ */
 class DashboardController extends Controller
 {
     public function index()

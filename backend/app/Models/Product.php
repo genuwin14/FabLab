@@ -5,6 +5,25 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * One product the shop sells, bought plain or designed in the 3D studio.
+ *
+ * Table products. forSale() is what customers may buy: status active or
+ * functional, and a price above ₱0. The shop (Customer\ShopController) and
+ * the landing page (LandingController) both list only those; the product
+ * forms also offer maintenance and broken. is_customizable puts a
+ * Customize Now button on it in the shop, and the studio opens the model
+ * customizerShape() finds in its name. Deleting one only soft-deletes it.
+ *
+ * Stock: `stock` is the shelf count. A product with sizes (has_sizes) or
+ * colours is stocked per cell instead (ProductVariant, see variants()),
+ * and `stock` is then their sum, kept in step by syncStockFromVariants().
+ * Orders and purchase order deliveries move it through
+ * Services\ProductStockService, and the product form can also set it.
+ * The units_* counters and department feed the materials report.
+ * rawMaterials() is its bill of materials, and priceForSize() adds a
+ * size's surcharge to the price.
+ */
 class Product extends Model
 {
     use SoftDeletes;
