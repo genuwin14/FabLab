@@ -7,9 +7,10 @@ use App\Support\Notifier;
 use Illuminate\Notifications\Notification;
 
 /**
- * Tells staff and admins what a customer did with an order FabLab priced
- * (ICTU suggestions #11): checked it out, declined it, or entered the PR
- * number on a priced Purchase Request order. Bell only, like NewOrderPlaced.
+ * Tells staff and admins what a customer did with their order: checked out
+ * or declined one FabLab priced (ICTU suggestions #11), entered the PR
+ * number on a priced Purchase Request order, or cancelled one still
+ * awaiting review or its PR number. Bell only, like NewOrderPlaced.
  *
  * $did finishes the sentence after the customer's name, e.g.
  * "checked out at ₱1,250.00 and will pay at PAXS."

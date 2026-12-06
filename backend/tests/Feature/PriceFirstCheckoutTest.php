@@ -334,6 +334,37 @@ class PriceFirstCheckoutTest extends TestCase
         $this->assertSame(100.0, (float) $this->material->refresh()->stock_quantity);
     }
 
+    public function test_staff_and_admins_hear_when_the_customer_cancels(): void
+    {
+        $order = $this->submit();
+
+        Sanctum::actingAs($this->customer);
+        $this->post(route('customer.orders.cancel', $order->order_id))->assertSessionHas('success');
+
+        $this->assertSame('cancelled', $order->refresh()->status);
+
+        foreach ([$this->admin, $this->staff] as $member) {
+            $notice = $member->notifications()->where('type', CustomerOrderUpdate::class)->sole();
+
+            $this->assertSame("Order {$order->order_number}", $notice->data['title']);
+            $this->assertSame('Customer cancelled the order while it was awaiting review. Its stock is returned.', $notice->data['body']);
+        }
+
+        $this->assertSame(0, $this->customer->notifications()->where('type', CustomerOrderUpdate::class)->count());
+    }
+
+    public function test_they_hear_too_when_an_order_waiting_on_its_pr_number_is_cancelled(): void
+    {
+        $order = $this->priced();
+        $this->checkout($order, ['payment_method' => Order::METHOD_PR, 'office' => 'Registrar']);
+
+        Sanctum::actingAs($this->customer);
+        $this->post(route('customer.orders.cancel', $order->order_id))->assertSessionHas('success');
+
+        $this->assertTrue($this->admin->notifications()->get()->contains(fn ($notice) => $notice->type === CustomerOrderUpdate::class
+            && $notice->data['body'] === 'Customer cancelled the order while it was waiting on its PR number. Its stock is returned.'));
+    }
+
     // ------------------------------------------------------- old-style orders
 
     /** An order placed before prices came first chose how to pay already. */

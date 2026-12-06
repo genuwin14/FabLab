@@ -208,18 +208,21 @@ class OrderController extends Controller
 
     /**
      * Cancel an order before its price is set, or while it waits on its PR
-     * number. A priced order waiting on checkout is declined instead.
+     * number. A priced order waiting on checkout is declined instead. Staff
+     * and admins are told, as for a decline.
      */
     public function cancel($id)
     {
         $order = Order::where('order_id', $id)
             ->where('user_id', Auth::id())
+            ->with('user')
             ->firstOrFail();
 
         if (in_array($order->status, ['pending', 'awaiting_pr'], true)) {
             // Read before the status changes: a priced order waiting on its
             // PR number reserved its materials when the price was set.
             $committed = $order->hasMaterialsCommitted();
+            $was = $order->status === 'awaiting_pr' ? 'waiting on its PR number' : 'awaiting review';
 
             $order->status = 'cancelled';
             $order->save();
@@ -232,6 +235,10 @@ class OrderController extends Controller
             if ($committed) {
                 $stock->restore($order);
             }
+
+            // They were told the order came in, so they hear it is off.
+            Notifier::staffAndAdmins(new CustomerOrderUpdate($order, 'bi-x-circle',
+                "cancelled the order while it was {$was}. Its stock is returned."));
 
             return redirect()->back()->with('success', 'Order cancelled successfully.');
         }
