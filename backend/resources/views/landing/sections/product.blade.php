@@ -321,6 +321,13 @@
         transition: background 0.25s ease, border-color 0.25s ease;
     }
 
+    /* Google's own four-colour G, as on the sign-in page; it scales with the text. */
+    .catalog-more-signin img {
+        width: 1.25em;
+        height: 1.25em;
+        flex: none;
+    }
+
     .catalog-more:hover .catalog-more-signin,
     .catalog-more:focus-visible .catalog-more-signin {
         background: rgba(255, 255, 255, 0.12);
@@ -584,7 +591,7 @@
                                     <span class="catalog-more-sub" id="catalogMoreCount">{{ $held }} more products</span>
                                 </span>
                                 @guest
-                                    <span class="catalog-more-signin"><i class="bi bi-google"></i>Sign in</span>
+                                    <span class="catalog-more-signin"><img src="{{ asset('img/google-g.svg') }}" alt="" width="16" height="16">Sign in</span>
                                 @else
                                     <i class="bi bi-arrow-right catalog-more-arrow" aria-hidden="true"></i>
                                 @endguest

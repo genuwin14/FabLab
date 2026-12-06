@@ -192,7 +192,7 @@ class LandingCatalogTest extends TestCase
             ->assertSee('3 more products')
             // A guest signs in with Google for the rest.
             ->assertSee('href="' . route('login') . '" id="catalogMore"', false)
-            ->assertSee('<span class="catalog-more-signin"><i class="bi bi-google"></i>Sign in</span>', false)
+            ->assertSee('<span class="catalog-more-signin"><img src="' . asset('img/google-g.svg') . '" alt="" width="16" height="16">Sign in</span>', false)
             // The card peeks at the photos of what it holds back.
             ->assertSeeInOrder(['id="catalogMore"', 'class="catalog-more-thumbs"', e($fourth->image_url), 'Show more'], false)
             ->getContent();
