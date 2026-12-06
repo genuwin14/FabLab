@@ -11,17 +11,19 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
- * Converts rows still holding a base64 data URI into files on the public disk.
+ * Converts rows still holding a base64 data URI into files on the "uploads"
+ * disk (storage/app/public, or the S3 bucket when UPLOADS_STORAGE=s3).
  *
- * This is deliberately a command rather than a migration: it needs a writable
- * public disk and a `storage:link` in place, and rows it hasn't touched keep
- * rendering perfectly well from the database. Run it once those are ready.
+ * This is deliberately a command rather than a migration: it needs somewhere
+ * writable to put the files (and a `storage:link`, on this server), and rows
+ * it hasn't touched keep rendering perfectly well from the database. Run it
+ * once those are ready.
  */
 class OffloadInlineImages extends Command
 {
     protected $signature = 'images:offload {--dry-run : List what would move without writing anything}';
 
-    protected $description = 'Move base64 images out of the database and onto the public disk.';
+    protected $description = 'Move base64 images out of the database and into the uploads disk.';
 
     public function handle(): int
     {
@@ -67,7 +69,7 @@ class OffloadInlineImages extends Command
         return self::SUCCESS;
     }
 
-    /** Decode one data URI onto the public disk, returning its path. */
+    /** Decode one data URI onto the uploads disk, returning its path. */
     private function write(string $dataUri, string $directory, bool $dryRun): ?string
     {
         if (! preg_match('/^data:([^;]+);base64,(.*)$/s', $dataUri, $matches)) {

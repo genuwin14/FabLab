@@ -6,7 +6,9 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Images live on the public disk and the row keeps the path.
+ * Images live on the "uploads" disk and the row keeps the path. Where that
+ * disk is (this server or an S3 bucket) is UPLOADS_STORAGE's business
+ * (config/filesystems.php); the path is the same either way.
  *
  * They used to be base64 data URIs in the column itself, which meant every
  * listing query dragged the image bytes along and every page inlined them.
@@ -14,6 +16,8 @@ use Illuminate\Support\Facades\Storage;
  * back — so existing data keeps working while new uploads become files.
  *
  * A model using this trait declares `$imageColumn` and `$imageDirectory`.
+ * A new directory must also be added to UploadedFileController::FOLDERS, or
+ * its images won't be served (or copied) once uploads are in a bucket.
  */
 trait HasStoredImage
 {
@@ -34,7 +38,7 @@ trait HasStoredImage
     }
 
     /**
-     * Store an upload on the public disk and return the path to save. Any
+     * Store an upload on the uploads disk and return the path to save. Any
      * file the model was pointing at is removed.
      */
     public function storeImage(UploadedFile $file): string
