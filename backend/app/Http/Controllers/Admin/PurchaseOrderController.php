@@ -328,6 +328,10 @@ class PurchaseOrderController extends Controller
         $oldStatus = $po->status;
         $newStatus = $request->status;
 
+        if ($refusal = $this->statusChangeRefusal($po, $newStatus)) {
+            return back()->with('error', $refusal);
+        }
+
         $receiving = app(\App\Services\PurchaseOrderReceiving::class);
 
         if ($newStatus === 'delivered' && $oldStatus !== 'delivered') {

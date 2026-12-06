@@ -13,7 +13,8 @@ use Illuminate\Validation\ValidationException;
 /**
  * Receive Delivery and Close on a purchase order, for admins and staff alike
  * (ICTU suggestions #6). The work is PurchaseOrderReceiving's; this checks
- * the form and says what happened.
+ * the form and says what happened. It also has the check both controllers'
+ * updateStatus() run first (statusChangeRefusal()).
  */
 trait ReceivesPurchaseDeliveries
 {
@@ -126,5 +127,30 @@ trait ReceivesPurchaseDeliveries
             $po->po_number,
             number_format((float) $po->total_cost, 2),
         ));
+    }
+
+    /**
+     * Why updateStatus() must not move this PO to $status, or null when it
+     * may. The PO page offers only the sensible moves; this stops a page
+     * left open from before a change, or a request made by hand, from the
+     * rest. A cancelled PO stays cancelled. "Delivered" puts the rest of the
+     * order on the shelf, so only a PO that is waiting for a delivery (the
+     * same ones Receive Delivery takes) can be marked delivered.
+     */
+    protected function statusChangeRefusal(PurchaseOrder $po, string $status): ?string
+    {
+        if ($po->status === $status) {
+            return null;
+        }
+
+        if ($po->status === 'cancelled') {
+            return "{$po->po_number} is cancelled, so its status can't change.";
+        }
+
+        if ($status === 'delivered' && ! $po->canReceive()) {
+            return "{$po->po_number} is " . PurchaseOrder::label($po->status) . '. Only an order waiting for a delivery can be marked delivered.';
+        }
+
+        return null;
     }
 }

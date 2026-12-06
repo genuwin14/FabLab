@@ -275,6 +275,44 @@ class PurchaseOrderDeliveryTest extends TestCase
         $this->assertEquals(1325, $po->total_cost);
     }
 
+    public function test_a_cancelled_po_stays_cancelled(): void
+    {
+        $po = $this->purchaseOrder('cancelled');
+        Sanctum::actingAs($this->staff);
+
+        // A page left open from before the cancel, or a request made by hand.
+        foreach (['delivered', 'sent', 'confirmed', 'draft'] as $status) {
+            $this->from("/staff/purchase/{$po->purchase_order_id}")
+                ->put("/staff/purchase/{$po->purchase_order_id}/status", ['status' => $status])
+                ->assertSessionHas('error');
+        }
+
+        $this->assertSame('cancelled', $po->refresh()->status);
+        $this->assertEquals(5, $this->product->refresh()->stock, 'Nothing went on the shelf.');
+        $this->assertEquals(20, $this->material->refresh()->stock_quantity);
+        $this->assertCount(0, $po->deliveries);
+    }
+
+    public function test_a_draft_cannot_be_marked_delivered(): void
+    {
+        $po = $this->purchaseOrder('draft');
+        Sanctum::actingAs(User::create([
+            'fullname' => 'Admin', 'email' => 'a@example.test', 'password' => 'password',
+            'role' => 'admin', 'contact_number' => '09123456780', 'phone_verified' => true,
+        ]));
+
+        $this->from("/admin/purchase/{$po->purchase_order_id}")
+            ->put("/admin/purchase/{$po->purchase_order_id}/status", ['status' => 'delivered'])
+            ->assertSessionHas('error');
+
+        $this->assertSame('draft', $po->refresh()->status);
+        $this->assertEquals(5, $this->product->refresh()->stock);
+
+        // The moves the page offers still work.
+        $this->put("/admin/purchase/{$po->purchase_order_id}/status", ['status' => 'sent']);
+        $this->assertSame('sent', $po->refresh()->status);
+    }
+
     /** Delivered before deliveries were recorded: it came in whole. */
     public function test_an_older_delivered_po_counts_as_received_in_full(): void
     {
