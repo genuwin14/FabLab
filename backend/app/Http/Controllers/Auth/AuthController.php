@@ -99,8 +99,25 @@ class AuthController extends Controller
             ->with('success', 'Number saved. Enter the code we texted to verify it, or skip for now.');
     }
 
-    public function redirectToGoogle()
+    public function redirectToGoogle(Request $request)
     {
+        // Google comes back to the address GOOGLE_REDIRECT_URI names. Begun
+        // on another address for the same site (127.0.0.1 against localhost,
+        // which is what `php artisan serve` prints; an IP against the domain),
+        // the browser keeps this session under the first address and never
+        // sends it to the second, so the callback can't match the sign-in it
+        // started and the first try always failed. So begin on the
+        // callback's address, carrying the page they were heading to.
+        if ($there = $this->callbackAddressIfElsewhere($request)) {
+            return redirect()->away($there);
+        }
+
+        // Moved here from another address: the page they were heading to.
+        $next = (string) $request->query('next', '');
+        if ($this->isPathOnThisSite($next)) {
+            $request->session()->put('url.intended', url($next));
+        }
+
         return Socialite::driver('google')
             // Always show Google's account chooser. Without it, someone
             // signed in to Google with a personal account (or on a shared
@@ -120,7 +137,12 @@ class AuthController extends Controller
         try {
             $googleUser = Socialite::driver('google')->user();
         } catch (\Exception $e) {
-            return redirect()->route('login')->with('error', 'Google authentication failed.');
+            // Say why in the log; the visitor only needs to know to try again.
+            \Illuminate\Support\Facades\Log::warning('Google sign-in failed: ' . $e::class . ($e->getMessage() !== '' ? ': ' . $e->getMessage() : ''));
+
+            return redirect()->route('login')->with('error', $e instanceof \Laravel\Socialite\Two\InvalidStateException
+                ? "Google sign-in couldn't be matched to this browser, or took too long. Please try again."
+                : 'Google authentication failed.');
         }
 
         // The account is matched on its email, so the email has to be one
@@ -195,5 +217,46 @@ class AuthController extends Controller
         }
 
         return redirect()->intended(route($user->homeRoute()));
+    }
+
+    /**
+     * Where to begin Google sign-in when this request is on another host than
+     * the one Google returns to: the same step on that host, with the page
+     * the visitor was heading to as `next`. Null when the hosts match, when
+     * no callback is configured, or when the request was already moved once,
+     * so it can never loop.
+     *
+     * Only the host is compared. Cookies follow the host, not the port or
+     * the scheme, and comparing the scheme could bounce forever behind a
+     * proxy that hides https.
+     */
+    private function callbackAddressIfElsewhere(Request $request): ?string
+    {
+        $callback = parse_url((string) config('services.google.redirect'));
+        $host = $callback['host'] ?? null;
+
+        if ($host === null || strcasecmp($host, $request->getHost()) === 0 || $request->query('moved') === '1') {
+            return null;
+        }
+
+        $root = ($callback['scheme'] ?? $request->getScheme()) . '://' . $host
+            . (isset($callback['port']) ? ':' . $callback['port'] : '');
+
+        // The session (and the page saved in it) stays behind on this host,
+        // so the page goes along as a path.
+        $intended = (string) $request->session()->get('url.intended', '');
+        $next = '';
+        if ($intended !== '') {
+            $query = parse_url($intended, PHP_URL_QUERY);
+            $next = (parse_url($intended, PHP_URL_PATH) ?: '/') . ($query ? '?' . $query : '');
+        }
+
+        return $root . route('auth.google', array_filter(['moved' => '1', 'next' => $next]), false);
+    }
+
+    /** A path on this site, never somewhere else: no scheme, no host, no "//". */
+    private function isPathOnThisSite(string $path): bool
+    {
+        return str_starts_with($path, '/') && ! str_starts_with($path, '//') && ! str_contains($path, '\\');
     }
 }

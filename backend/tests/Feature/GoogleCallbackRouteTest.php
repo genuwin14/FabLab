@@ -16,9 +16,10 @@ class GoogleCallbackRouteTest extends TestCase
     public function test_both_callback_addresses_reach_the_google_handler(): void
     {
         foreach (['/login/google/callback', '/auth/google/callback'] as $path) {
+            // No sign-in under way in this session: the lost-state message.
             $this->get($path)
                 ->assertRedirect(route('login'))
-                ->assertSessionHas('error', 'Google authentication failed.');
+                ->assertSessionHas('error', "Google sign-in couldn't be matched to this browser, or took too long. Please try again.");
         }
     }
 }

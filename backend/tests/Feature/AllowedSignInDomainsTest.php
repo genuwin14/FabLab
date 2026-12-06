@@ -139,7 +139,9 @@ class AllowedSignInDomainsTest extends TestCase
         config([
             'services.google.client_id' => 'test-client',
             'services.google.client_secret' => 'test-secret',
-            'services.google.redirect' => 'http://localhost/auth/google/callback',
+            // On the address the request goes to: begun anywhere else, the
+            // sign-in is first moved there (GoogleSignInAddressTest).
+            'services.google.redirect' => url('/auth/google/callback'),
         ]);
 
         $location = $this->get(route('auth.google'))->assertRedirect()->headers->get('Location');

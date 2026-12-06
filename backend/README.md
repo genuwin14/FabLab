@@ -116,7 +116,7 @@ GOOGLE_CLIENT_ID=your-client-id-here
 GOOGLE_CLIENT_SECRET=your-client-secret-here
 GOOGLE_REDIRECT_URI=http://localhost:8000/auth/google/callback
 ```
-Get credentials from [Google Cloud Console → APIs & Services → Credentials](https://console.cloud.google.com/apis/credentials), and add the redirect URI there exactly as written. Open the site on the host the redirect URI names: `localhost` and `127.0.0.1` are different sites to the browser, so mixing them makes the sign-in fail.
+Get credentials from [Google Cloud Console → APIs & Services → Credentials](https://console.cloud.google.com/apis/credentials), and add the redirect URI there exactly as written. `localhost` and `127.0.0.1` are different sites to the browser, and the sign-in has to start on the one Google returns to. So a sign-in begun on the other (`php artisan serve` prints `127.0.0.1`) is moved to the redirect URI's host before it goes to Google, keeping the page the visitor was heading to. Before that, the first try always failed there.
 
 Customers can sign in only with a CSPC school account (`@my.cspc.edu.ph`) or a Gmail account (`@gmail.com`). `GOOGLE_ALLOWED_DOMAINS` holds that list, comma-separated; blank lets any Google account in. Staff and admins can use any Google account.
 
