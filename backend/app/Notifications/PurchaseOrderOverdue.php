@@ -37,7 +37,7 @@ class PurchaseOrderOverdue extends Notification
             'category' => 'purchase',
             'icon' => 'bi-clock-history',
             'title' => "PO {$this->purchaseOrder->po_number} overdue",
-            'body' => "Expected {$expected} — still " . ucfirst($this->purchaseOrder->status) . '.',
+            'body' => "Expected {$expected} — still " . PurchaseOrder::label($this->purchaseOrder->status) . '.',
             'url' => Notifier::routeFor($notifiable, 'purchase.show', $this->purchaseOrder->purchase_order_id),
             'purchase_order_id' => $this->purchaseOrder->purchase_order_id,
         ];
