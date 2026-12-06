@@ -458,6 +458,19 @@
 
     @stack('scripts')
 
+    @auth
+        {{-- Back after signing out could bring this page back from the
+             browser's back-forward memory, which never asks the server. A page
+             that comes back that way reloads, so a signed-out visitor gets the
+             sign-in page. The no-store header is the other half
+             (NoStoreWhenSignedIn). --}}
+        <script>
+            window.addEventListener('pageshow', function (event) {
+                if (event.persisted) window.location.reload();
+            });
+        </script>
+    @endauth
+
     <!-- Global Toast Script -->
     <script>
         document.addEventListener('DOMContentLoaded', function () {

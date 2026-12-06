@@ -24,6 +24,12 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
 
+        // Signed-in pages are never kept by the browser, so Back after
+        // signing out can't show one again.
+        $middleware->web(append: [
+            \App\Http\Middleware\NoStoreWhenSignedIn::class,
+        ]);
+
         $middleware->alias([
             'role' => \App\Http\Middleware\EnsureUserHasRole::class,
             'verified.account' => \App\Http\Middleware\EnsureAccountVerified::class,
