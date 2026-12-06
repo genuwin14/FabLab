@@ -35,9 +35,15 @@ class PurchaseOrder extends Model
         'supplier_id',
         'status',
         'expected_delivery_date',
+        'overdue_notified_for',
         'total_cost',
         'closed_note',
         'created_by'
+    ];
+
+    protected $casts = [
+        // The expected delivery date the overdue check last flagged.
+        'overdue_notified_for' => 'date',
     ];
 
     public const STATUSES = ['draft', 'sent', 'confirmed', 'partially_delivered', 'delivered', 'cancelled'];

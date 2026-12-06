@@ -14,8 +14,9 @@ use Illuminate\Support\Carbon;
  * (Console\Commands\CheckOverduePurchaseOrders, scheduled in
  * bootstrap/app.php) for a PO still waiting on its supplier (sent,
  * confirmed or partially delivered) after its expected delivery date.
- * Each PO is flagged once only. Goes to every active staff member and
- * admin with notifications on (Notifier::staffAndAdmins()). Bell only (the
+ * Each PO is flagged once for each expected date it is given (its
+ * overdue_notified_for column). Goes to every active staff member and admin
+ * with notifications on (Notifier::staffAndAdmins()). Bell only (the
  * database channel), linking to the PO.
  */
 class PurchaseOrderOverdue extends Notification

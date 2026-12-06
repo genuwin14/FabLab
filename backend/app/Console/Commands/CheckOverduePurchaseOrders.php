@@ -6,7 +6,7 @@ use App\Models\PurchaseOrder;
 use App\Notifications\PurchaseOrderOverdue;
 use App\Support\Notifier;
 use Illuminate\Console\Command;
-use Illuminate\Notifications\DatabaseNotification;
+use Illuminate\Support\Carbon;
 
 /**
  * Tells staff and admins about purchase orders past their expected delivery
@@ -14,8 +14,10 @@ use Illuminate\Notifications\DatabaseNotification;
  *
  * A PO counts when it is sent, confirmed or partially delivered
  * (PurchaseOrder::AWAITING_DELIVERY) and its expected date is before today.
- * Each gets one PurchaseOrderOverdue in the bell (Support\Notifier): a PO
- * that already has one stored is skipped on later runs.
+ * Each gets one PurchaseOrderOverdue in the bell (Support\Notifier) for its
+ * expected date. overdue_notified_for keeps the date it was flagged for, so
+ * later runs skip it, even once everyone has deleted the notice. If the date
+ * is moved, the PO is flagged again when the new one passes.
  *
  * Scheduled daily at 07:00 in bootstrap/app.php. The app's clock is UTC, so
  * that is 3:00 PM in Manila. To run it by hand:
@@ -39,16 +41,19 @@ class CheckOverduePurchaseOrders extends Command
         $sent = 0;
 
         foreach ($overdue as $po) {
-            $alreadyNotified = DatabaseNotification::query()
-                ->where('type', PurchaseOrderOverdue::class)
-                ->where('data->purchase_order_id', $po->purchase_order_id)
-                ->exists();
+            $expected = Carbon::parse($po->expected_delivery_date)->toDateString();
 
-            if ($alreadyNotified) {
+            // Flagged for this date already. Kept on the PO, not read from
+            // the bells, so a deleted notice doesn't bring it back.
+            if ($po->overdue_notified_for?->toDateString() === $expected) {
                 continue;
             }
 
             Notifier::staffAndAdmins(new PurchaseOrderOverdue($po));
+
+            // Without touching updated_at, which the PO page shows as the
+            // time of its last status change.
+            PurchaseOrder::withoutTimestamps(fn () => $po->update(['overdue_notified_for' => $expected]));
             $sent++;
         }
 
