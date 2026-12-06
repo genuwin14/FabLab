@@ -26,6 +26,25 @@
         <i class="bi bi-boxes me-2"></i><span class="materials-heading">Materials Required</span>
     </h6>
 
+    {{-- How the ink is worked out (ICTU #5): by size, the FabLab's way and
+         where a review starts, or measured from the customer's artwork. Only
+         while the reviewer can still choose, and only for an order with ink
+         to work out. The choice goes with the review as ink_basis; changing
+         it fetches the figures again. --}}
+    <div class="materials-ink-basis mb-3" hidden>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="small fw-semibold text-dark"><i class="bi bi-droplet-half me-1"></i>Ink</span>
+            <div class="btn-group btn-group-sm" role="group" aria-label="How the ink is worked out">
+                <input type="radio" class="btn-check" name="{{ $panelId }}-ink-choice" id="{{ $panelId }}-ink-size" value="size" autocomplete="off">
+                <label class="btn btn-outline-primary" for="{{ $panelId }}-ink-size">By size</label>
+                <input type="radio" class="btn-check" name="{{ $panelId }}-ink-choice" id="{{ $panelId }}-ink-measured" value="measured" autocomplete="off">
+                <label class="btn btn-outline-primary" for="{{ $panelId }}-ink-measured">Measured from the artwork</label>
+            </div>
+        </div>
+        <small class="text-muted d-block mt-1 materials-ink-basis-hint"></small>
+        <input type="hidden" name="ink_basis" class="materials-ink-basis-input" disabled>
+    </div>
+
     <div class="materials-loading text-center text-muted small py-3">
         <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
         Working out what this order needs…
@@ -82,8 +101,8 @@
              and its Reset button on screens that never wired them up. --}}
         <div class="materials-adjust-hint justify-content-between align-items-start gap-2 mb-2" hidden>
             <small class="text-muted">
-                <i class="bi bi-pencil-square me-1"></i>Ink is measured from the artwork; the working is under each
-                line. Correct any figure if the print in front of you says otherwise.
+                <i class="bi bi-pencil-square me-1"></i>The working is under each ink line, by size or measured as
+                chosen above. Correct any figure if the print in front of you says otherwise.
             </small>
             {{-- Disabled until something has actually been changed. It used to
                  sit there enabled with nothing to undo, so clicking it did
@@ -666,9 +685,14 @@
             };
         }
 
-        function fetchOrderMaterials(panelId, url, editable = false) {
+        function fetchOrderMaterials(panelId, url, editable = false, inkBasis = null) {
             const panel = document.getElementById(panelId);
             if (!panel) return;
+
+            // Another order: its own ink switch, not the last one's.
+            const inkBox = panel.querySelector('.materials-ink-basis');
+            if (panel.dataset.url !== url) inkBox.hidden = true;
+            panel.dataset.url = url;
 
             const loading = panel.querySelector('.materials-loading');
             const error = panel.querySelector('.materials-error');
@@ -684,7 +708,9 @@
             empty.classList.add('d-none');
             body.innerHTML = '';
 
-            fetch(url, { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } })
+            const target = inkBasis ? url + (url.includes('?') ? '&' : '?') + 'ink=' + encodeURIComponent(inkBasis) : url;
+
+            fetch(target, { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } })
                 .then(response => {
                     if (!response.ok) throw new Error(response.status);
                     return response.json();
@@ -702,6 +728,26 @@
                     // would just repeat In Stock.
                     const showRemaining = data.stage === 'reserve';
                     panel.querySelectorAll('.col-remaining, .materials-col-remaining').forEach(el => el.classList.toggle('d-none', !showRemaining));
+
+                    // By size or measured (ICTU #5): only while the reviewer
+                    // can still choose, and only when there is ink to work out.
+                    const chooseInk = editable && data.stage === 'reserve' && !!(data.ink && data.ink.applies);
+                    const inkInput = inkBox.querySelector('.materials-ink-basis-input');
+                    inkBox.hidden = !chooseInk;
+                    inkInput.disabled = !chooseInk;
+                    if (chooseInk) {
+                        inkInput.value = data.ink.basis;
+                        inkBox.querySelectorAll('input[type="radio"]').forEach(radio => { radio.checked = radio.value === data.ink.basis; });
+                        inkBox.querySelector('.materials-ink-basis-hint').textContent = data.ink.basis === 'size'
+                            ? 'Each ink is taken to cover its set share of the print area at the ordered size (Customization Pricing), whatever the design.'
+                            : "Each ink covers what the customer's artwork really uses.";
+                    }
+                    if (!inkBox.dataset.wired) {
+                        inkBox.dataset.wired = '1';
+                        inkBox.querySelectorAll('input[type="radio"]').forEach(radio => radio.addEventListener('change', () => {
+                            if (radio.checked) fetchOrderMaterials(panel.id, panel.dataset.url, panel.dataset.editable === '1', radio.value);
+                        }));
+                    }
 
                     if (!data.lines.length) {
                         empty.classList.remove('d-none');

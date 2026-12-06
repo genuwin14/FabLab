@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Concerns;
 
 use App\Models\Order;
+use App\Services\InkEstimator;
 use App\Services\OrderStockService;
+use Illuminate\Http\Request;
 
 /**
  * "What will this take off the shelf?", answered for one order.
@@ -19,12 +21,17 @@ use App\Services\OrderStockService;
  */
 trait ShowsOrderMaterials
 {
-    public function materials($id, OrderStockService $stock)
+    /**
+     * `?ink=size|measured` asks for the forecast worked out that way, for
+     * the review's ink switch (ICTU #5); without it, the order's own.
+     */
+    public function materials(Request $request, $id, OrderStockService $stock)
     {
         $order = Order::findOrFail($id);
+        $ink = in_array($request->query('ink'), InkEstimator::BASES, true) ? $request->query('ink') : null;
 
         return response()->json(
-            $stock->plannedDraw($order) + ['order_number' => $order->order_number]
+            $stock->plannedDraw($order, $ink) + ['order_number' => $order->order_number]
         );
     }
 }

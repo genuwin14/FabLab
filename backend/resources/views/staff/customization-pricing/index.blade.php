@@ -136,8 +136,9 @@
                                         <div>
                                             <h6 class="fw-bold mb-0 text-dark">Sublimation ink</h6>
                                             <small class="text-muted">
-                                                A design's ink is measured from its artwork: how much of the product's printable
-                                                area each channel covers, times that area at the ordered size, times the rate here.
+                                                An order's ink is how much of the product's printable area each ink covers, times
+                                                that area at the ordered size, times the rate here: the coverage below
+                                                <strong>by size</strong>, or measured from the artwork when the reviewer chooses that.
                                             </small>
                                         </div>
                                     </div>
@@ -164,6 +165,10 @@
                                                         {{ rtrim(rtrim(number_format($ink['ml_per_cm2'], 5, '.', ''), '0'), '.') }} ml/cm²
                                                     </div>
                                                     <small class="text-muted d-block mt-1">at solid coverage</small>
+                                                    <div class="fw-bold text-dark pricing-amount-value mt-2">
+                                                        {{ rtrim(rtrim(number_format($ink['size_coverage'] * 100, 2, '.', ''), '0'), '.') }}%
+                                                    </div>
+                                                    <small class="text-muted d-block mt-1">covered, by size</small>
                                                 </div>
                                             </div>
                                         </div>

@@ -82,12 +82,19 @@ class OrderStockService
      * is what it is before deciding whether to correct it. `prints` are the
      * flat prints those figures were measured from, for the same reason.
      *
+     * `$inkBasis` is how a designed item's ink is worked out (ICTU #5):
+     * InkEstimator::BY_SIZE or MEASURED, the order's own (Order::inkBasis())
+     * when not given. `ink` in the result says which, and whether any item's
+     * ink is worked out at all, so a screen knows whether the choice matters.
+     *
      * @param  array<int|string, mixed>  $overrides
-     * @return array{materials: array<int, array{model: RawMaterial, quantity: float, adjusted: bool}>, textures: array<int, array{model: Texture, quantity: float}>, notes: array<int, array<int, string>>, prints: array<int, array{url: string, label: string, zones: array<int, array<string, mixed>>}>, warnings: array<int, string>}
+     * @return array{materials: array<int, array{model: RawMaterial, quantity: float, adjusted: bool}>, textures: array<int, array{model: Texture, quantity: float}>, notes: array<int, array<int, string>>, prints: array<int, array{url: string, label: string, zones: array<int, array<string, mixed>>}>, warnings: array<int, string>, ink: array{basis: string, applies: bool}}
      */
-    public function requirements(Order $order, array $overrides = []): array
+    public function requirements(Order $order, array $overrides = [], ?string $inkBasis = null): array
     {
         $order->loadMissing(['orderItems.product.rawMaterials', 'orderItems.customDesign']);
+        $inkBasis ??= $order->inkBasis();
+        $inkApplies = false;
 
         // Accumulate against material ids first and resolve the models in one
         // query at the end — the same material can be reached three different
@@ -121,6 +128,7 @@ class OrderStockService
             // wherever a line only applies to a designed item, so one print
             // never draws a bottle or a sheet twice.
             $measured = $design && $this->ink->applies($design, $item->product);
+            $inkApplies = $inkApplies || $measured;
             $paper = $design ? $this->ink->paper($design, $item->product) : null;
 
             $replaced = $measured ? array_values(InkChannel::linkedMaterials()) : [];
@@ -177,7 +185,7 @@ class OrderStockService
                     ? CustomizationRate::DEFINITIONS[$key]['short']
                     : 'M';
 
-                foreach ($this->ink->millilitres($design, $item->product) as $materialId => $draw) {
+                foreach ($this->ink->millilitres($design, $item->product, $inkBasis) as $materialId => $draw) {
                     $add($materialId, $draw['quantity'] * $quantity);
 
                     $notes[$materialId][] = sprintf(
@@ -186,11 +194,17 @@ class OrderStockService
                         $this->number($draw['coverage'] * 100),
                         InkChannel::CHANNELS[$draw['channel']]['label'] ?? $draw['channel'],
                         $this->number($draw['area']),
-                        $draw['source'] === 'measured' ? 'measured from the print' : 'estimated from the design',
+                        match ($draw['source']) {
+                            'measured' => 'measured from the print',
+                            'size' => 'by size, not the artwork',
+                            default => 'estimated from the design',
+                        },
                         $sizeLabel,
                         rtrim(rtrim(number_format($draw['rate'], 5, '.', ''), '0'), '.'),
                         $quantity > 1 ? " × {$quantity} items" : '',
-                        $draw['quantity'] > 0 ? '' : ' — none of this colour in the artwork',
+                        $draw['quantity'] > 0 ? '' : ($draw['source'] === 'size'
+                            ? ' — this ink is set to cover nothing by size'
+                            : ' — none of this colour in the artwork'),
                     );
                 }
             }
@@ -287,6 +301,7 @@ class OrderStockService
             'notes' => $notes,
             'prints' => array_values($prints),
             'warnings' => $warnings,
+            'ink' => ['basis' => $inkBasis, 'applies' => $inkApplies],
         ];
     }
 
@@ -302,9 +317,9 @@ class OrderStockService
      * @param  array<int|string, mixed>  $overrides
      * @return array<int, string>
      */
-    public function shortages(Order $order, array $overrides = []): array
+    public function shortages(Order $order, array $overrides = [], ?string $inkBasis = null): array
     {
-        $requirements = $this->requirements($order, $overrides);
+        $requirements = $this->requirements($order, $overrides, $inkBasis);
         $shortages = [];
 
         foreach ($requirements['materials'] as $entry) {
@@ -351,13 +366,13 @@ class OrderStockService
      *
      * @return array{stage: string, note: string, lines: array<int, array<string, mixed>>, shortages: array<int, string>, prints: array<int, array{url: string, label: string, zones: array<int, array<string, mixed>>}>}
      */
-    public function plannedDraw(Order $order): array
+    public function plannedDraw(Order $order, ?string $inkBasis = null): array
     {
         // Nothing has been committed yet (awaiting review, or an old-style
         // order waiting on its PR number), so there is a forecast to give and
         // a shortage worth warning about.
         if (! $order->hasMaterialsCommitted()) {
-            $requirements = $this->requirements($order);
+            $requirements = $this->requirements($order, [], $inkBasis);
 
             $lines = [];
             foreach ($requirements['materials'] as $id => $entry) {
@@ -384,13 +399,20 @@ class OrderStockService
                 'stage' => 'reserve',
                 'note' => 'Approving reserves these off the shelf so another order cannot be promised them. They are not counted as used until staff start production.',
                 'lines' => $lines,
-                'shortages' => $this->shortages($order),
+                'shortages' => $this->shortages($order, [], $requirements['ink']['basis']),
                 'prints' => $requirements['prints'],
                 // Things worth a look that don't block approval — a print
                 // bigger than the sheet, for one.
                 'warnings' => $requirements['warnings'],
+                // By size or measured, and whether this order has ink the
+                // choice applies to (the review's switch).
+                'ink' => $requirements['ink'],
             ];
         }
+
+        // Committed: the ledger says what moved. Say how the ink was worked
+        // out, when the review chose by size.
+        $inkNote = $order->ink_basis === InkEstimator::BY_SIZE ? ' Its ink was worked out by size, not from the artwork.' : '';
 
         $movements = RawMaterialMovement::where('order_id', $order->order_id)
             ->whereDoesntHave('reversal')
@@ -403,7 +425,7 @@ class OrderStockService
         if ($reservations->isNotEmpty()) {
             return [
                 'stage' => 'consume',
-                'note' => 'These left the shelf when the order was approved. Starting production marks them used — stock does not move again.',
+                'note' => 'These left the shelf when the order was approved. Starting production marks them used — stock does not move again.' . $inkNote,
                 'lines' => $reservations
                     ->filter(fn (RawMaterialMovement $m) => $m->rawMaterial !== null)
                     ->map(fn (RawMaterialMovement $m) => $this->line(
@@ -429,7 +451,7 @@ class OrderStockService
         return [
             'stage' => $consumed->isNotEmpty() ? 'consumed' : 'none',
             'note' => $consumed->isNotEmpty()
-                ? 'This order has already drawn its materials.'
+                ? 'This order has already drawn its materials.' . $inkNote
                 : 'This order has no materials recorded against it.',
             'lines' => $consumed
                 ->filter(fn (RawMaterialMovement $m) => $m->rawMaterial !== null)
@@ -516,10 +538,11 @@ class OrderStockService
      * startProduction() for that half.
      *
      * @param  array<int|string, mixed>  $overrides  quantities the reviewer corrected
+     * @param  string|null  $inkBasis  by size or measured, as the review chose
      */
-    public function reserve(Order $order, array $overrides = []): void
+    public function reserve(Order $order, array $overrides = [], ?string $inkBasis = null): void
     {
-        $requirements = $this->requirements($order, $overrides);
+        $requirements = $this->requirements($order, $overrides, $inkBasis);
 
         foreach ($requirements['materials'] as $entry) {
             $this->materialStock->record($entry['model'], StockMovementReason::Reserved, $entry['quantity'], [

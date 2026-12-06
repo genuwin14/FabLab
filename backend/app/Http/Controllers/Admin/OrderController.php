@@ -58,6 +58,9 @@ class OrderController extends Controller
             // approving confirms it, and this is where it gets corrected.
             'confirmed_prices' => 'exclude_unless:status,approved|nullable|array',
             'confirmed_prices.*' => 'exclude_unless:status,approved|nullable|numeric|min:0|max:9999999999.99',
+            // How the ink is worked out (ICTU #5): by size unless the
+            // reviewer switched to measured.
+            'ink_basis' => 'exclude_unless:status,approved|nullable|in:size,measured',
         ], $this->reasonMessages('rejecting') + [
             'confirmed_prices.*.numeric' => 'A confirmed price must be a number.',
             'confirmed_prices.*.min' => 'A confirmed price cannot be below zero.',
@@ -76,8 +79,12 @@ class OrderController extends Controller
             ? array_filter((array) $request->input('material_quantities', []), fn ($value) => $value !== null && $value !== '')
             : [];
 
+        $inkBasis = $request->status === 'approved'
+            ? ($request->input('ink_basis') ?: \App\Services\InkEstimator::BY_SIZE)
+            : null;
+
         if ($request->status === 'approved') {
-            $shortages = $stock->shortages($order, $overrides);
+            $shortages = $stock->shortages($order, $overrides, $inkBasis);
 
             if ($shortages !== []) {
                 return back()->with('error', 'Not enough stock to approve this order: ' . implode('; ', $shortages) . '.');
@@ -89,7 +96,7 @@ class OrderController extends Controller
         // old way already chose how to pay, so approving it is the last word.
         $setsPrice = $request->status === 'approved' && $order->isPriceFirst();
 
-        DB::transaction(function () use ($order, $request, $stock, $overrides, $setsPrice) {
+        DB::transaction(function () use ($order, $request, $stock, $overrides, $setsPrice, $inkBasis) {
             if ($request->status === 'approved') {
                 $this->confirmPrices($order, (array) $request->input('confirmed_prices', []));
             }
@@ -101,13 +108,14 @@ class OrderController extends Controller
                 'checkout_deadline' => $setsPrice
                     ? now()->addDays((int) config('fablab.checkout_days'))->endOfDay()
                     : $order->checkout_deadline,
+                'ink_basis' => $inkBasis ?? $order->ink_basis,
             ]);
 
             if ($request->status === 'approved') {
                 // Reserved, not consumed: the shop has committed the material
                 // but nobody has made anything yet. Staff starting production
                 // turns each reservation into consumption.
-                $stock->reserve($order, $overrides);
+                $stock->reserve($order, $overrides, $inkBasis);
             } else {
                 // Checkout took the product stock; a rejected order never got
                 // as far as consuming materials.

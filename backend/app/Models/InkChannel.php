@@ -44,11 +44,20 @@ class InkChannel extends Model
      */
     public const DEFAULT_ML_PER_CM2 = 0.0025;
 
+    /**
+     * The share of the print area each ink is taken to cover when an order's
+     * ink is worked out by size rather than measured (ICTU suggestions #5):
+     * a mid-density full-colour print, the same split InkEstimator assumes
+     * for an image it cannot read. Admins set their own on Customization
+     * Pricing; a channel without one uses this.
+     */
+    public const DEFAULT_SIZE_COVERAGE = ['cyan' => 0.30, 'magenta' => 0.30, 'yellow' => 0.25, 'black' => 0.15];
+
     protected $primaryKey = 'ink_channel_id';
 
-    protected $fillable = ['channel', 'raw_material_id', 'ml_per_cm2'];
+    protected $fillable = ['channel', 'raw_material_id', 'ml_per_cm2', 'size_coverage'];
 
-    protected $casts = ['ml_per_cm2' => 'float'];
+    protected $casts = ['ml_per_cm2' => 'float', 'size_coverage' => 'float'];
 
     /** Per-request memo. See rates(). */
     private static ?array $cachedRates = null;
@@ -73,14 +82,17 @@ class InkChannel extends Model
      * tables use: a console command running before migrate must not fatal on
      * a table that isn't there yet.
      *
-     * @return array<string, array{raw_material_id: ?int, ml_per_cm2: float}>
+     * `size_coverage` is the share of the print area the channel is taken to
+     * cover for ink worked out by size, 0..1.
+     *
+     * @return array<string, array{raw_material_id: ?int, ml_per_cm2: float, size_coverage: float}>
      */
     public static function rates(): array
     {
         if (self::$cachedRates !== null) return self::$cachedRates;
 
         try {
-            $stored = self::query()->get(['channel', 'raw_material_id', 'ml_per_cm2'])->keyBy('channel');
+            $stored = self::query()->get(['channel', 'raw_material_id', 'ml_per_cm2', 'size_coverage'])->keyBy('channel');
         } catch (\Throwable) {
             $stored = collect();
         }
@@ -91,6 +103,7 @@ class InkChannel extends Model
             $rates[$channel] = [
                 'raw_material_id' => $row?->raw_material_id !== null ? (int) $row->raw_material_id : null,
                 'ml_per_cm2' => $row ? (float) $row->ml_per_cm2 : self::DEFAULT_ML_PER_CM2,
+                'size_coverage' => $row?->size_coverage !== null ? (float) $row->size_coverage : self::DEFAULT_SIZE_COVERAGE[$channel],
             ];
         }
 

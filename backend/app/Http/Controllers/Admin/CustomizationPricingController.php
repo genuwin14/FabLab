@@ -61,6 +61,8 @@ class CustomizationPricingController extends Controller
             'ink.*' => ['nullable', 'array'],
             'ink.*.raw_material_id' => ['nullable', 'integer', 'exists:raw_materials,raw_material_id'],
             'ink.*.ml_per_cm2' => ['nullable', 'numeric', 'min:0', 'max:9.99999'],
+            // A percentage on the form, stored as a fraction (ICTU #5).
+            'ink.*.size_coverage' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'paper' => ['nullable', 'array'],
             'paper.raw_material_id' => ['nullable', 'integer', 'exists:raw_materials,raw_material_id'],
             'paper.width_cm' => ['nullable', 'numeric', 'min:1', 'max:999.99'],
@@ -79,6 +81,9 @@ class CustomizationPricingController extends Controller
             'ink.*.ml_per_cm2.numeric' => 'An ink rate must be a number.',
             'ink.*.ml_per_cm2.min' => "An ink rate can't be negative.",
             'ink.*.ml_per_cm2.max' => 'An ink rate is higher than this system can store.',
+            'ink.*.size_coverage.numeric' => 'A coverage by size must be a number.',
+            'ink.*.size_coverage.min' => "A coverage by size can't be negative.",
+            'ink.*.size_coverage.max' => 'A coverage by size can be at most 100%.',
             'paper.raw_material_id.exists' => 'The transfer paper you picked no longer exists.',
             'paper.width_cm.min' => 'The sheet width must be at least 1 cm.',
             'paper.height_cm.min' => 'The sheet height must be at least 1 cm.',
@@ -144,6 +149,7 @@ class CustomizationPricingController extends Controller
 
                 $rate = $settings['ml_per_cm2'] ?? null;
                 $materialId = $settings['raw_material_id'] ?? null;
+                $coverage = $settings['size_coverage'] ?? null;
 
                 InkChannel::updateOrCreate(['channel' => $channel], [
                     // An emptied select unlinks the bottle; that is a valid
@@ -151,6 +157,7 @@ class CustomizationPricingController extends Controller
                     // half-filled row to drop.
                     'raw_material_id' => filled($materialId) ? (int) $materialId : null,
                     'ml_per_cm2' => filled($rate) ? round((float) $rate, 5) : InkChannel::rates()[$channel]['ml_per_cm2'],
+                    'size_coverage' => filled($coverage) ? round((float) $coverage / 100, 4) : InkChannel::rates()[$channel]['size_coverage'],
                 ]);
             }
 

@@ -169,9 +169,10 @@
                                         <div>
                                             <h6 class="fw-bold mb-0 text-dark">Sublimation ink</h6>
                                             <small class="text-muted">
-                                                A design's ink is measured from its artwork: how much of the product's printable
-                                                area each channel covers, times that area at the ordered size, times the rate here.
-                                                Nobody types an ink figure per order.
+                                                An order's ink is how much of the product's printable area each ink covers, times
+                                                that area at the ordered size, times the rate here. The coverage is set here
+                                                <strong>by size</strong>, which a review starts on, or <strong>measured</strong> from
+                                                the customer's artwork when the reviewer switches. Nobody types an ink figure per order.
                                             </small>
                                         </div>
                                     </div>
@@ -207,6 +208,17 @@
                                                         <span class="input-group-text bg-white text-muted">ml/cm²</span>
                                                     </div>
                                                     <small class="text-muted d-block text-end mt-1">at solid coverage</small>
+
+                                                    <div class="input-group mt-2">
+                                                        <input type="number" step="0.01" min="0" max="100"
+                                                            class="form-control text-end fw-semibold @error('ink.' . $channel . '.size_coverage') is-invalid @enderror"
+                                                            name="ink[{{ $channel }}][size_coverage]"
+                                                            id="ink-coverage-{{ $channel }}"
+                                                            value="{{ old('ink.' . $channel . '.size_coverage', rtrim(rtrim(number_format($ink['size_coverage'] * 100, 2, '.', ''), '0'), '.')) }}"
+                                                            aria-label="{{ $ink['label'] }} share of the print area covered, by size">
+                                                        <span class="input-group-text bg-white text-muted">%</span>
+                                                    </div>
+                                                    <small class="text-muted d-block text-end mt-1">covered, by size</small>
                                                 </div>
                                             </div>
                                         </div>
@@ -216,7 +228,8 @@
                                         <i class="bi bi-info-circle me-1"></i>To calibrate a rate: print a solid square of one colour
                                         at a known size, weigh the bottle before and after, and divide the millilitres used by the
                                         square's area. Each product's printable area is set on its product card; sizes scale it by
-                                        the factor beside each size surcharge.
+                                        the factor beside each size surcharge. The coverage by size is the share of that area each
+                                        ink is taken to cover on a typical print, whatever the design.
                                     </small>
                                 </div>
                             </div>

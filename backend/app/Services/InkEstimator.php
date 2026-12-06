@@ -31,11 +31,24 @@ use App\Models\TransferSheet;
  * area at the ordered size × the channel's rate, keyed by the bottle the
  * channel empties. That is the figure the order screens show and the shop
  * reserves; the reviewer can still correct it against the artwork.
+ *
+ * Or **by size** (ICTU suggestions #5), the way the FabLab works: the artwork
+ * is set aside and each ink is taken to cover a set share of the print area
+ * (InkChannel's size_coverage), so the draw follows the product and the
+ * ordered size alone. The review picks one per order and starts on by size.
  */
 class InkEstimator
 {
     /** The channels in the order every result lists them. */
     public const CHANNELS = ['cyan', 'magenta', 'yellow', 'black'];
+
+    /** Ink worked out from the print area at the ordered size, not the artwork. */
+    public const BY_SIZE = 'size';
+
+    /** Ink measured from the artwork (or estimated from an older design's recipe). */
+    public const MEASURED = 'measured';
+
+    public const BASES = [self::BY_SIZE, self::MEASURED];
 
     /** The side the print is resampled to before counting. See measure(). */
     private const SAMPLE_SIZE = 256;
@@ -217,9 +230,12 @@ class InkEstimator
      * its working — coverage, area, rate — so the order screen can show why
      * the number is what it is.
      *
+     * By size, the coverage is the channel's set share of the print area
+     * rather than the artwork's, and `source` says 'size'.
+     *
      * @return array<int, array{quantity: float, channel: string, coverage: float, area: float, rate: float, source: string}>
      */
-    public function millilitres(CustomDesign $design, Product $product): array
+    public function millilitres(CustomDesign $design, Product $product, string $basis = self::MEASURED): array
     {
         $size = $design->recipe['size'] ?? null;
         $area = $product->printAreaFor($size);
@@ -227,8 +243,10 @@ class InkEstimator
             return [];
         }
 
-        $measured = $this->coverageFor($design);
         $rates = InkChannel::rates();
+        $measured = $basis === self::BY_SIZE
+            ? ['coverage' => array_map(fn (array $rate) => $rate['size_coverage'], $rates), 'source' => 'size']
+            : $this->coverageFor($design);
         $draw = [];
 
         foreach (InkChannel::linkedMaterials() as $channel => $materialId) {

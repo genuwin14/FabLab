@@ -27,6 +27,7 @@ class Order extends Model
         'price_first',
         'checkout_deadline',
         'checked_out_at',
+        'ink_basis',
     ];
 
     protected $casts = [
@@ -226,6 +227,23 @@ class Order extends Model
             'awaiting_pr' => $this->isPriceFirst(),
             default => true,
         };
+    }
+
+    /**
+     * How this order's ink is worked out (ICTU suggestions #5): by size, or
+     * measured from the artwork. The review records the choice; until then
+     * it is by size, the FabLab's way. An order reviewed before there was a
+     * choice had its ink measured.
+     */
+    public function inkBasis(): string
+    {
+        if ($this->ink_basis !== null) {
+            return $this->ink_basis;
+        }
+
+        return $this->hasMaterialsCommitted()
+            ? \App\Services\InkEstimator::MEASURED
+            : \App\Services\InkEstimator::BY_SIZE;
     }
 
     /** The checkout window has run out with the price unanswered. */

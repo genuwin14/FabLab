@@ -30,6 +30,9 @@ use Tests\TestCase;
  * a bottle must not be emptied twice for one print — but keep contributing
  * everything else, and a product whose print area is unknown falls back to
  * them exactly as before.
+ *
+ * The review chooses measured ink here; it starts on by size (ICTU #5,
+ * InkBySizeTest).
  */
 class MeasuredInkDrawTest extends TestCase
 {
@@ -160,6 +163,8 @@ class MeasuredInkDrawTest extends TestCase
         $this->post("/admin/orders/{$order->order_id}/review", array_filter([
             'status' => 'approved',
             'material_quantities' => $quantities,
+            // Measured is a choice at review now; by size is the default (InkBySizeTest).
+            'ink_basis' => 'measured',
         ]))->assertRedirect()->assertSessionMissing('error');
     }
 
@@ -176,7 +181,7 @@ class MeasuredInkDrawTest extends TestCase
         $order = $this->order($this->measured(['magenta' => 0.0003, 'yellow' => 0.0012]));
 
         Sanctum::actingAs($this->user('admin', 'a@example.test'));
-        $lines = collect($this->get("/admin/orders/{$order->order_id}/materials")->assertOk()->json('lines'));
+        $lines = collect($this->get("/admin/orders/{$order->order_id}/materials?ink=measured")->assertOk()->json('lines'));
         $this->assertSame('0.003', $lines->firstWhere('id', $this->bottles['magenta']->raw_material_id)['quantity']);
 
         // Each bottle says which channel it feeds, so the screen can swatch
@@ -295,7 +300,7 @@ class MeasuredInkDrawTest extends TestCase
         $order = $this->order($this->measured(['cyan' => 0.5], 'large'), quantity: 2);
 
         Sanctum::actingAs($this->user('admin', 'a@example.test'));
-        $data = $this->get("/admin/orders/{$order->order_id}/materials")->assertOk()->json();
+        $data = $this->get("/admin/orders/{$order->order_id}/materials?ink=measured")->assertOk()->json();
 
         $cyan = collect($data['lines'])->firstWhere('id', $this->bottles['cyan']->raw_material_id);
         $this->assertNotNull($cyan);
@@ -316,7 +321,7 @@ class MeasuredInkDrawTest extends TestCase
 
         // Staff see the same working at the bench.
         Sanctum::actingAs($this->user('staff', 'st@example.test'));
-        $this->get("/staff/orders/{$order->order_id}/materials")->assertOk()->assertJsonPath('lines.0.notes.0', $cyan['notes'][0]);
+        $this->get("/staff/orders/{$order->order_id}/materials?ink=measured")->assertOk()->assertJsonPath('lines.0.notes.0', $cyan['notes'][0]);
     }
 
     // ------------------------------------------------ the transfer paper
@@ -395,7 +400,7 @@ class MeasuredInkDrawTest extends TestCase
         $order = $this->order($this->measured(['cyan' => 0.5], bbox: ['u0' => 0, 'v0' => 0, 'u1' => 0.5, 'v1' => 1]));
 
         Sanctum::actingAs($this->user('admin', 'a@example.test'));
-        $data = $this->get("/admin/orders/{$order->order_id}/materials")->assertOk()->json();
+        $data = $this->get("/admin/orders/{$order->order_id}/materials?ink=measured")->assertOk()->json();
 
         $this->assertCount(1, $data['warnings']);
         $this->assertStringContainsString('larger than an A4 sheet', $data['warnings'][0]);
@@ -411,7 +416,7 @@ class MeasuredInkDrawTest extends TestCase
         $order = $this->order($this->measured(['cyan' => 0.5]));
 
         Sanctum::actingAs($this->user('admin', 'a@example.test'));
-        $data = $this->get("/admin/orders/{$order->order_id}/materials")->assertOk()->json();
+        $data = $this->get("/admin/orders/{$order->order_id}/materials?ink=measured")->assertOk()->json();
 
         $paper = collect($data['lines'])->firstWhere('id', $this->paper->raw_material_id);
         $this->assertNotNull($paper);
