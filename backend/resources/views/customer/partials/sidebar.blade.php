@@ -64,11 +64,17 @@
         <div class="sidebar-cta mt-1 mb-3">
             @if($latestActiveOrder)
                 @php
+                    // Where the customer has a step to take, the label says it.
                     $statusLabel = match($latestActiveOrder->status) {
                         'pending' => 'Awaiting confirmation',
                         'price_set' => 'Ready for checkout',
+                        'awaiting_pr' => 'Enter your PR number',
+                        'approved' => $latestActiveOrder->isPurchaseRequest() ? 'Approved' : 'Pay at PAXS',
+                        'paid' => 'Paid',
                         'processing' => 'In production',
-                        default => ucfirst($latestActiveOrder->status),
+                        'ready_for_pickup' => 'Ready for pickup',
+                        'for_delivery' => 'For delivery',
+                        default => \App\Models\Order::statusLabel($latestActiveOrder->status),
                     };
                     $items = $latestActiveOrder->orderItems;
                     $firstItem = $items->first();

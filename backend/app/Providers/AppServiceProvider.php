@@ -14,8 +14,9 @@ use Illuminate\Support\ServiceProvider;
  * - Draws pagination links with Bootstrap 5 markup.
  * - Attaches Observers\StockLevelObserver to Product, ProductVariant,
  *   RawMaterial and Texture: it raises the low- and out-of-stock alerts.
- * - Gives the customer sidebar its My Orders badge and the card for the
- *   newest order that is pending, priced or in production.
+ * - Gives the customer sidebar its My Orders badge, the count of their
+ *   orders still under way (not completed or cancelled), and the card for
+ *   the newest of them.
  *
  * register() is empty.
  */
@@ -57,9 +58,11 @@ class AppServiceProvider extends ServiceProvider
             $latestActiveOrder = null;
             if (\Illuminate\Support\Facades\Auth::check()) {
                 $userId = \Illuminate\Support\Facades\Auth::id();
-                // A priced order waiting on the customer's checkout is the
-                // one most worth a nudge.
-                $activeStatuses = ['pending', 'price_set', 'processing'];
+                // Every order still under way, from review to handover. That
+                // takes in each one waiting on the customer: to check out
+                // (price_set), pay at PAXS (approved), enter the PR number
+                // (awaiting_pr) or collect it (ready_for_pickup).
+                $activeStatuses = array_values(array_diff(\App\Models\Order::STATUSES, ['completed', 'cancelled']));
 
                 $count = \App\Models\Order::where('user_id', $userId)
                     ->whereIn('status', $activeStatuses)
