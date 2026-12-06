@@ -119,6 +119,7 @@ class OrderSeeder extends Seeder
             'total_amount' => 14500.00,
             'created_at' => now()->subMonth(),
             'updated_at' => now()->subMonth()->addDays(3),
+            'completed_at' => now()->subMonth()->addDays(3),
         ]);
         OrderItem::create([
             'order_id' => $o5->order_id,

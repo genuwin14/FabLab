@@ -15,7 +15,8 @@ use Illuminate\Support\Facades\DB;
  *
  * - updateStatus(): moves an order one step on, from paid to processing,
  *   to ready_for_pickup, to completed. A Purchase Request order only goes
- *   from for_delivery to completed. Starting production calls
+ *   from for_delivery to completed. Completing stamps completed_at; this
+ *   is the one place the app completes an order. Starting production calls
  *   Services\OrderStockService::startProduction(), which turns the
  *   materials reserved at approval into used ones.
  * - receipt(): the transaction slip PDF (Support\TransactionSlip).
@@ -109,6 +110,12 @@ class OrderController extends Controller
         }
 
         $order->status = $request->status;
+
+        // When it was handed over. Today's Revenue and the staff dashboard's
+        // completed-today count go by it.
+        if ($order->status === 'completed') {
+            $order->completed_at = now();
+        }
 
         // Starting production is the point the shop actually cuts into its
         // materials. Approval only reserved them — see OrderStockService — so

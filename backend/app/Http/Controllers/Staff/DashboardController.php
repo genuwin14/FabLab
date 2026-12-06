@@ -15,8 +15,9 @@ use Illuminate\Support\Carbon;
  *
  * index() counts everything straight from the models, with no service:
  * - Tiles: orders to review (pending), processing, ready for pickup and
- *   completed today; products, raw materials and textures at or below their
- *   low-stock line (needsRestock()); purchase orders awaiting delivery.
+ *   completed today (completed_at since midnight, UTC); products, raw
+ *   materials and textures at or below their low-stock line
+ *   (needsRestock()); purchase orders awaiting delivery.
  * - Charts: orders placed on each of the last 7 days, and open orders by
  *   status.
  * - Lists: the Order Queue (the 6 oldest orders still pending, approved,
@@ -38,7 +39,7 @@ class DashboardController extends Controller
         $processingCount = Order::where('status', 'processing')->count();
         $readyCount = Order::where('status', 'ready_for_pickup')->count();
         $completedTodayCount = Order::where('status', 'completed')
-            ->where('updated_at', '>=', $startOfToday)
+            ->where('completed_at', '>=', $startOfToday)
             ->count();
 
         // ---------------- Stock Alerts ----------------

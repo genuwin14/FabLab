@@ -49,6 +49,7 @@ class Order extends Model
         'price_first',
         'checkout_deadline',
         'checked_out_at',
+        'completed_at',
         'ink_basis',
     ];
 
@@ -56,6 +57,7 @@ class Order extends Model
         'pr_deadline' => 'datetime',
         'checkout_deadline' => 'datetime',
         'checked_out_at' => 'datetime',
+        'completed_at' => 'datetime',
         'notify_email' => 'boolean',
         'notify_sms' => 'boolean',
         'price_first' => 'boolean',

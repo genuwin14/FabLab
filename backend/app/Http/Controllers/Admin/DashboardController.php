@@ -15,18 +15,28 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * The admin's Dashboard: figures and charts, worked out on every visit.
+ * A day starts at midnight on the app's clock, which is UTC (8:00 AM in
+ * Manila).
  *
- * - Revenue counts completed orders only, by the day they were placed
- *   (created_at), as Services\SalesReport does: Today's Revenue is orders
- *   placed today and already completed. Growth is month on month.
- * - Pending Orders are those awaiting review (`pending`); Stock Alerts
- *   counts the Stock Monitoring list (the needsRestock() scope); open
- *   purchase orders are PurchaseOrder::OPEN.
+ * - Total Revenue: the total of every completed order. Its growth badge
+ *   compares the completed orders placed so far this month with those
+ *   placed last month, by created_at, the way Services\SalesReport dates a
+ *   sale.
+ * - Today's Revenue: the total of the orders completed today
+ *   (completed_at), whenever they were placed.
+ * - Pending Orders: orders awaiting review (`pending`). Its growth badge
+ *   compares the orders placed so far this month with those placed last
+ *   month, whatever their status.
+ * - Stock Alerts: the Stock Monitoring list (the needsRestock() scope on
+ *   products, raw materials and textures).
+ * - Products, Customers (with those who signed up this month), Suppliers,
+ *   and Open POs (PurchaseOrder::OPEN).
  * - Stock Trend follows the five products sold most in the last 30 days,
  *   worked backwards from today's stock by adding back what completed
  *   orders took each day (dated by the order's updated_at). It is an
  *   estimate: deliveries, cancellations and stock edits are not in it.
- * - Top Products: the five sold most, over all completed orders.
+ * - Top Products: the five with the most units on completed orders, all
+ *   time.
  */
 class DashboardController extends Controller
 {
@@ -40,8 +50,9 @@ class DashboardController extends Controller
 
         // ---------------- Primary KPIs ----------------
         $totalRevenue = Order::where('status', 'completed')->sum('total_amount');
+        // Completed today, however long ago it was placed.
         $todayRevenue = Order::where('status', 'completed')
-            ->where('created_at', '>=', $startOfToday)
+            ->where('completed_at', '>=', $startOfToday)
             ->sum('total_amount');
         $pendingOrdersCount = Order::where('status', 'pending')->count();
 

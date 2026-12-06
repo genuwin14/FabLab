@@ -37,7 +37,7 @@ You are also half of procurement: purchase orders are shared ground with staff, 
 
 | Panel | What it shows |
 | :--- | :--- |
-| **Revenue** | All-time and today's revenue from **completed** orders, plus month-on-month growth |
+| **Revenue** | All-time revenue from **completed** orders, today's from the orders completed today (whenever they were placed), and month-on-month growth by the month orders were placed |
 | **Orders** | Orders awaiting review, and month-on-month order growth |
 | **Low stock** | A single count across products, raw materials, and textures below threshold |
 | **Catalog counters** | Total products, customers, suppliers, and open purchase orders (`draft`, `sent`, `confirmed`, or `partially_delivered`) |
