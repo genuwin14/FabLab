@@ -8,6 +8,10 @@ Walang fixed na ink amount per order o per element ang system. Sinusukat
 niya yung mismong artwork ng customer at kinukwenta kung gaano karami ng
 bawat printer ink (Cyan, Magenta, Yellow, Black) ang gagamitin ng print.
 
+Pero sa order review, **by size** ang default: sumusunod ang FabLab sa
+sizing, hindi sa dami ng ink ng mismong design. Tingnan ang
+[By size o measured](#by-size-o-measured).
+
 ```
 ink per item (ml) = coverage × printable area (cm²) × rate (ml/cm²)
 ink per line (ml) = ink per item × quantity ordered
@@ -53,6 +57,29 @@ ink per line (ml) = ink per item × quantity ordered
    production ang order, nagiging consumed. Pag na-cancel, binabaliktad.
    Hindi papayagan ang approval kung magiging negative ang bottle.
 
+## By size o measured
+
+Sa order review, may **Ink** switch sa itaas ng Materials Required:
+**By size** o **Measured from the artwork** (ICTU suggestion #5). **By size**
+ang default.
+
+- **By size.** Hindi tinitingnan ang artwork. Bawat ink ay ipinapalagay na
+  tumatakip ng set na share ng printable area, nase-set sa Customization
+  Pricing → Sublimation ink ("covered, by size"). Default: Cyan 30%,
+  Magenta 30%, Yellow 25%, Black 15%. Pareho ang formula, iba lang ang
+  coverage:
+
+  ```
+  ink per item (ml) = coverage by size × printable area (cm²) × rate (ml/cm²)
+  ```
+
+  Kaya ang ink ay depende lang sa product at sa in-order na size.
+- **Measured.** Gaya ng nasa itaas: sinusukat ang artwork.
+
+Pag pinalitan ang switch, nire-reload ang figures. Nire-record sa order kung
+alin ang pinili (`orders.ink_basis`); ang mga order na na-review bago
+nagkaroon ng switch ay measured.
+
 ## Notes
 
 - Yung mga design na na-save bago pa nagkaroon ng flat-print export ay
@@ -73,3 +100,4 @@ ink per line (ml) = ink per item × quantity ordered
 | Coverage and millilitres | `backend/app/Services/InkEstimator.php` |
 | Channels and rates | `backend/app/Models/InkChannel.php` |
 | Reserve, consume, reverse | `backend/app/Services/OrderStockService.php` |
+| By size o measured (the review's switch) | `OrderStockService::requirements()`, `Admin\OrderController::review()`, `partials/order-materials-panel.blade.php` |
