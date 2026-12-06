@@ -41,9 +41,9 @@ class ProfileController extends Controller
 
         if ($request->hasFile('photo')) {
             if ($user->photo) {
-                Storage::disk('public')->delete($user->photo);
+                Storage::disk('uploads')->delete($user->photo);
             }
-            $user->photo = $request->file('photo')->store('profile-photos', 'public');
+            $user->photo = $request->file('photo')->store('profile-photos', 'uploads');
         }
 
         $user->save();

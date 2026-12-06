@@ -153,7 +153,7 @@ class PurchaseRequestOrderSeeder extends Seeder
         $pdf .= "trailer\n<< /Size " . (count($objects) + 1) . " /Root 1 0 R >>\nstartxref\n{$xref}\n%%EOF\n";
 
         $path = 'orders/samples/' . strtolower($kind) . '-' . strtolower(str_replace('-', '', $prNumber)) . '.pdf';
-        Storage::disk('local')->put($path, $pdf);
+        Storage::disk('documents')->put($path, $pdf);
 
         return $path;
     }

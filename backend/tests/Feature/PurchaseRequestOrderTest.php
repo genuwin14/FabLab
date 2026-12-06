@@ -187,7 +187,7 @@ class PurchaseRequestOrderTest extends TestCase
 
     public function test_the_noa_starts_production_and_the_po_releases_delivery(): void
     {
-        Storage::fake('local');
+        Storage::fake('documents');
         $order = $this->approvedPrOrder();
 
         Sanctum::actingAs($this->admin);
@@ -211,7 +211,7 @@ class PurchaseRequestOrderTest extends TestCase
 
     public function test_the_po_cannot_jump_ahead_of_the_noa(): void
     {
-        Storage::fake('local');
+        Storage::fake('documents');
         $order = $this->approvedPrOrder();
 
         Sanctum::actingAs($this->admin);
@@ -224,7 +224,7 @@ class PurchaseRequestOrderTest extends TestCase
 
     public function test_a_cashier_order_has_no_paperwork_step(): void
     {
-        Storage::fake('local');
+        Storage::fake('documents');
 
         $order = $this->checkout(Order::METHOD_CASH);
         $order->update(['status' => 'approved']);
@@ -239,7 +239,7 @@ class PurchaseRequestOrderTest extends TestCase
 
     public function test_documents_are_not_reachable_without_admin(): void
     {
-        Storage::fake('local');
+        Storage::fake('documents');
         $order = $this->approvedPrOrder();
 
         Sanctum::actingAs($this->admin);

@@ -118,7 +118,7 @@ class CustomDesign extends Model
             return $value;
         }
 
-        return '/storage/' . ltrim($value, '/');
+        return \App\Support\ImageUrl::path($value);
     }
 
     /**

@@ -169,7 +169,7 @@ class SeedDataIntegrityTest extends TestCase
             );
 
             $this->assertTrue(
-                \Illuminate\Support\Facades\Storage::disk('public')->exists($texture->image_path),
+                \Illuminate\Support\Facades\Storage::disk('uploads')->exists($texture->image_path),
                 "Texture \"{$texture->name}\" points at \"{$texture->image_path}\", which is not on the public disk."
             );
         }

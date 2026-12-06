@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Concerns;
 use App\Models\CustomDesign;
 use App\Services\InkEstimator;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -67,8 +68,15 @@ trait SavesCustomDesign
 
         $path = 'designs/prints/' . $design->custom_design_id . '.png';
         $bytes = base64_decode(substr($print, strpos($print, ',') + 1), true);
+        $stored = false;
         if ($bytes !== false) {
-            Storage::disk('public')->put($path, $bytes);
+            // An S3 bucket that can't be reached throws. The print is
+            // optional, so the design still saves with its last print.
+            try {
+                $stored = (bool) Storage::disk('uploads')->put($path, $bytes);
+            } catch (\Throwable $e) {
+                Log::warning("Design {$design->custom_design_id}: its print could not be stored: {$e->getMessage()}");
+            }
         }
 
         // Each panel also records where its artwork sits, which is what the
@@ -85,7 +93,7 @@ trait SavesCustomDesign
         // is whatever the studio last rendered.
         $design->forceFill([
             'ink_coverage' => $coverage,
-            'print_image' => $bytes !== false ? $path : $design->print_image,
+            'print_image' => $stored ? $path : $design->print_image,
             'print_zones' => $zones,
         ])->save();
     }

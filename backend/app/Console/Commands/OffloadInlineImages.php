@@ -91,7 +91,7 @@ class OffloadInlineImages extends Command
         $path = $directory . '/' . Str::random(40) . '.' . $extension;
 
         if (! $dryRun) {
-            Storage::disk('public')->put($path, $binary);
+            Storage::disk('uploads')->put($path, $binary);
         }
 
         return $path;

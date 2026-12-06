@@ -190,7 +190,7 @@ class InkMeasurementTest extends TestCase
 
     public function test_saving_from_the_studio_measures_and_keeps_the_print(): void
     {
-        Storage::fake('public');
+        Storage::fake('uploads');
         [$customer, $product] = $this->customerAndProduct();
         Sanctum::actingAs($customer);
 
@@ -213,7 +213,7 @@ class InkMeasurementTest extends TestCase
         $design = CustomDesign::sole();
         $this->assertEqualsWithDelta(1.0, $design->ink_coverage['yellow'], 0.01, 'Yellow fills the half of the canvas that is printable.');
         $this->assertEquals(0, $design->ink_coverage['cyan']);
-        Storage::disk('public')->assertExists('designs/prints/' . $design->custom_design_id . '.png');
+        Storage::disk('uploads')->assertExists('designs/prints/' . $design->custom_design_id . '.png');
 
         // The panels ride along, so the order screens can crop each one out.
         $this->assertCount(2, $design->print_zones);
@@ -257,7 +257,7 @@ class InkMeasurementTest extends TestCase
 
     public function test_panels_that_do_not_fit_on_the_print_are_dropped(): void
     {
-        Storage::fake('public');
+        Storage::fake('uploads');
         [$customer, $product] = $this->customerAndProduct();
         Sanctum::actingAs($customer);
 
@@ -293,7 +293,7 @@ class InkMeasurementTest extends TestCase
 
     public function test_adding_to_the_cart_measures_the_print_too(): void
     {
-        Storage::fake('public');
+        Storage::fake('uploads');
         [$customer, $product] = $this->customerAndProduct();
         Sanctum::actingAs($customer);
 
@@ -314,7 +314,7 @@ class InkMeasurementTest extends TestCase
 
     public function test_re_saving_without_a_print_keeps_the_measurement(): void
     {
-        Storage::fake('public');
+        Storage::fake('uploads');
         [$customer, $product] = $this->customerAndProduct();
         Sanctum::actingAs($customer);
 

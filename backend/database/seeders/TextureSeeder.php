@@ -168,8 +168,8 @@ class TextureSeeder extends Seeder
 
         $path = 'textures/' . $file;
 
-        if (! Storage::disk('public')->exists($path)) {
-            Storage::disk('public')->put($path, file_get_contents($source));
+        if (! Storage::disk('uploads')->exists($path)) {
+            Storage::disk('uploads')->put($path, file_get_contents($source));
         }
 
         return $path;

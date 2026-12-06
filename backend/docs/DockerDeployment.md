@@ -478,7 +478,7 @@ This writes a folder `backend/docker/backups/<date-time>/` with:
 | File | Contents |
 | :--- | :--- |
 | `database.sql.gz` | The whole database (`mysqldump`, consistent while the site runs) |
-| `uploads.tar.gz` | Everything in `fablab-storage`: designs, product photos, order PDFs |
+| `uploads.tar.gz` | Everything in `fablab-storage`: designs, product photos, order PDFs. With `UPLOADS_STORAGE=s3` the uploads are in the bucket instead, which needs its own backup ([§12.5](#125-uploads-on-this-server-or-in-an-s3-bucket)). |
 | `env` | A copy of `docker/.env`, **including the application key and database passwords** |
 
 The site stays up while it runs. To take one every night at 2:30 and keep 14
@@ -613,24 +613,84 @@ Everything inside runs as the `www-data` user (uid 33), artisan commands
 included. That way no file is ever left owned by root where the website cannot
 write it.
 
-### 12.5 Uploads stay on this server (no S3)
+### 12.5 Uploads: on this server, or in an S3 bucket
 
-Uploaded files (product photos, profile pictures, customers' designs and their
-print files, and the Notice of Award and Purchase Order documents) are kept in
-the `fablab-storage` volume on this server (§1), and `./fablab.sh backup`
-saves them (§10). FabLab does not use S3 or any other cloud store. The 3D models
-come with the code (`backend/public/gbl`) and are built into the image.
+Uploaded files are product photos, textures, profile pictures, customers'
+designs and their print files, and the Notice of Award and Purchase Order
+documents. By default they are kept in the `fablab-storage` volume on this
+server (§1), and `./fablab.sh backup` saves them (§10). The 3D models come
+with the code (`backend/public/gbl`) and are built into the image, so they
+never move.
 
-Moving uploads to S3 later would take a code change, not only a setting.
-Laravel's `s3` disk is already in `backend/config/filesystems.php`, but its
-driver (`league/flysystem-aws-s3-v3`) is not installed, and the code saves
-uploads to the server's own disks by name. It would also need:
+FabLab can keep uploads in an S3 bucket instead: Amazon S3, or an
+S3-compatible store such as MinIO. It stays off until `UPLOADS_STORAGE=s3` is
+set in `docker/.env`. Once it is on:
 
-- a bucket, and its keys from whoever owns the account: `AWS_ACCESS_KEY_ID`,
-  `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`, `AWS_BUCKET`, plus
-  `AWS_ENDPOINT` for a store that isn't Amazon's, such as MinIO;
-- the NOA and PO documents kept private there, since only admins may open them;
-- the files already uploaded copied across.
+- Every new upload is written to the bucket: images under `public/`, and the
+  NOA and PO documents under `private/`. Each keeps the name it had in
+  `storage/app`, so the database needs no change.
+- The bucket stays private. Browsers get each image from FabLab at
+  `/files/...`, and FabLab reads it from the bucket. That keeps every image on
+  FabLab's own address, which the 3D studio and the order screens need: they
+  read an image's pixels back from the page, and a browser allows that only
+  for an image from the same site. **Do not make the bucket public**; nothing
+  needs it.
+- `./fablab.sh backup` no longer covers the uploads (it says so when it runs).
+  Back the bucket up on its own: turn on versioning, or copy it on a schedule
+  (for MinIO, `mc mirror`).
+- Nothing is deleted from `fablab-storage`. Old links that point at
+  `/storage/...` keep working from there.
+
+**Moving to a bucket**
+
+1. Create the bucket, and a key that may list the bucket and read, write and
+   delete in it (`s3:ListBucket`, `s3:GetObject`, `s3:PutObject`,
+   `s3:DeleteObject`). Without the list permission, S3 answers "access
+   denied" rather than "not found" for a missing image, and FabLab logs it as
+   if the bucket were down.
+2. Fill in the bucket's settings in `docker/.env`, leaving
+   `UPLOADS_STORAGE=local` for now:
+
+   ```
+   AWS_ACCESS_KEY_ID=...
+   AWS_SECRET_ACCESS_KEY=...
+   AWS_DEFAULT_REGION=us-east-1
+   AWS_BUCKET=fablab-uploads
+   # Only for MinIO and other stores that aren't Amazon's:
+   AWS_ENDPOINT=http://minio.example:9000
+   AWS_USE_PATH_STYLE_ENDPOINT=true
+   ```
+
+   Then `./fablab.sh restart`, so the containers read them.
+3. Take a backup: `./fablab.sh backup`.
+4. Copy the files in. `--dry-run` first lists what would be copied:
+
+   ```
+   ./fablab.sh artisan uploads:copy-to-s3 --dry-run
+   ./fablab.sh artisan uploads:copy-to-s3
+   ```
+
+   It skips any file already in the bucket at the same size, so running it
+   again is safe. If any file failed, run it again.
+5. Switch: set `UPLOADS_STORAGE=s3` in `docker/.env`, then
+   `./fablab.sh restart`.
+6. Run `./fablab.sh artisan uploads:copy-to-s3` once more, for anything
+   uploaded between steps 4 and 5.
+7. Check the site: product photos on the landing page and the shop, a design
+   in the 3D studio (textures), an order's materials panel (the design's
+   print) and its NOA or PO. Image addresses now start with `/files/`.
+
+**Going back** to this server: download the bucket's `public/` and `private/`
+folders (for MinIO, `mc mirror`), load them with
+`./fablab.sh import-uploads <folder> public` and
+`./fablab.sh import-uploads <folder> private`, set `UPLOADS_STORAGE=local`, and
+`./fablab.sh restart`. Anything uploaded while on the bucket exists only in
+the bucket, so download it before switching back.
+
+If the bucket cannot be reached, images on the site stop loading (FabLab
+answers 503 and logs `Uploads: could not read ...`), and saving a photo or a
+document shows an error instead of saving a link to a file that isn't there.
+A design still saves; it keeps its previous print file.
 
 ---
 

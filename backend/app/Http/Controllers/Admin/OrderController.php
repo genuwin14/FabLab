@@ -331,7 +331,7 @@ class OrderController extends Controller
         // the private disk and is served through an authenticated route —
         // unlike profile photos, which live on the public one.
         $previous = $order->{$spec['column']};
-        $path = $request->file('document')->store("orders/{$order->order_id}", 'local');
+        $path = $request->file('document')->store("orders/{$order->order_id}", 'documents');
 
         $oldStatus = $order->status;
 
@@ -349,7 +349,7 @@ class OrderController extends Controller
         }
 
         if ($previous) {
-            \Illuminate\Support\Facades\Storage::disk('local')->delete($previous);
+            \Illuminate\Support\Facades\Storage::disk('documents')->delete($previous);
         }
 
         $this->notifyCustomer($order, $oldStatus, $spec['to']);
@@ -368,9 +368,9 @@ class OrderController extends Controller
         $order = Order::findOrFail($id);
         $path = $order->{self::DOCUMENTS[$type]['column']};
 
-        abort_if(! $path || ! \Illuminate\Support\Facades\Storage::disk('local')->exists($path), 404);
+        abort_if(! $path || ! \Illuminate\Support\Facades\Storage::disk('documents')->exists($path), 404);
 
-        return \Illuminate\Support\Facades\Storage::disk('local')->response($path);
+        return \Illuminate\Support\Facades\Storage::disk('documents')->response($path);
     }
 
     /**

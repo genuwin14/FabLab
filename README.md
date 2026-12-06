@@ -174,8 +174,9 @@ app's log usually name the problem. §13 lists the rest.
 - Times shown by the app, and the scheduled jobs, run on UTC, which is 8 hours
   behind Manila (§12.1).
 - Uploaded files stay on this server, in a Docker volume that
-  `./fablab.sh backup` saves. There is no S3; §12.5 says what moving to it
-  would take.
+  `./fablab.sh backup` saves. They can move to an S3 bucket (Amazon S3 or
+  MinIO) by setting `UPLOADS_STORAGE=s3`; §12.5 gives the steps, and the
+  bucket then needs its own backup.
 - PHP 8.2 gets security fixes only until 31 December 2026. To move to 8.3, set
   `PHP_VERSION=8.3` in `.env` and run `./fablab.sh update` (§12.3).
 - User guides for admins, staff and customers are in

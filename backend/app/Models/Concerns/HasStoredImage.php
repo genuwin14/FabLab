@@ -41,7 +41,7 @@ trait HasStoredImage
     {
         $this->deleteStoredImage();
 
-        return $file->store($this->imageDirectory(), 'public');
+        return $file->store($this->imageDirectory(), 'uploads');
     }
 
     /** Remove the model's image file, if it has one on disk. */
@@ -50,7 +50,7 @@ trait HasStoredImage
         $value = $this->{$this->imageColumn()};
 
         if (filled($value) && ! $this->isInlineOrRemote($value)) {
-            Storage::disk('public')->delete($value);
+            Storage::disk('uploads')->delete($value);
         }
     }
 

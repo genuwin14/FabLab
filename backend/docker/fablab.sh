@@ -404,6 +404,11 @@ cmd_backup() {
 
     say "Backing up the uploaded files"
     compose run --rm --no-deps -T --entrypoint tar fablab-app -C storage/app -czf - . > "$dir/uploads.tar.gz"
+    if [ "$(env_get UPLOADS_STORAGE)" = s3 ]; then
+        # The tar holds only what is still on this server.
+        warn "Uploads are kept in the S3 bucket $(env_get AWS_BUCKET) (UPLOADS_STORAGE=s3), which this backup does not include."
+        note "Back up the bucket on its own (the guide's §12.5)."
+    fi
 
     # The settings, APP_KEY and database passwords included. A restore onto a
     # new server needs them.
@@ -496,6 +501,9 @@ cmd_import_uploads() {
     tar -C "$src" -cf - . \
         | compose run --rm --no-deps -T --entrypoint tar fablab-app -C "storage/app/$target" -xf -
     say "Done."
+    if [ "$(env_get UPLOADS_STORAGE)" = s3 ]; then
+        note "Uploads are kept in the S3 bucket. Copy these in too: ./fablab.sh artisan uploads:copy-to-s3"
+    fi
 }
 
 cmd_create_user() {

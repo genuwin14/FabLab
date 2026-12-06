@@ -28,6 +28,7 @@
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
+        <env name="UPLOADS_STORAGE" value="local"/>
         <!-- Never the real gateway: .env may hold a live UniSMS key with paid
              credits. Tests that exercise a driver set it and fake HTTP. -->
         <env name="SMS_DRIVER" value="log"/>

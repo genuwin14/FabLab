@@ -109,6 +109,22 @@ class ImageRenderingTest extends TestCase
             ->assertSee('/storage/textures/weave.png', false);
     }
 
+    public function test_pages_link_to_the_bucket_route_when_uploads_are_in_s3(): void
+    {
+        config(['filesystems.uploads_storage' => 's3']);
+        $this->signInAs('customer');
+        $this->product->textures()->sync([$this->texture->texture_id]);
+
+        $this->get('/customer/shop')->assertOk()
+            ->assertSee('/files/products/shirt.jpg', false)
+            ->assertDontSee('/storage/products/shirt.jpg', false);
+
+        $this->get('/customer/customize?product_id=' . $this->product->product_id)
+            ->assertOk()
+            ->assertSee('/files/textures/weave.png', false)
+            ->assertDontSee('/storage/textures/weave.png', false);
+    }
+
     public function test_the_cart_renders_stored_image_urls(): void
     {
         $customer = $this->signInAs('customer');

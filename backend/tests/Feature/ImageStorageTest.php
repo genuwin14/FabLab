@@ -29,7 +29,7 @@ class ImageStorageTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        Storage::fake('public');
+        Storage::fake('uploads');
 
         $this->admin = User::create([
             'fullname' => 'Admin', 'email' => 'a@example.test', 'password' => 'password',
@@ -58,7 +58,7 @@ class ImageStorageTest extends TestCase
 
         $this->assertStringStartsWith('products/', $product->image);
         $this->assertStringNotContainsString('base64', $product->image);
-        Storage::disk('public')->assertExists($product->image);
+        Storage::disk('uploads')->assertExists($product->image);
         $this->assertStringContainsString('/storage/' . $product->image, $product->image_url);
     }
 
@@ -79,8 +79,8 @@ class ImageStorageTest extends TestCase
         $product->refresh();
 
         $this->assertNotSame($first, $product->image);
-        Storage::disk('public')->assertExists($product->image);
-        Storage::disk('public')->assertMissing($first);
+        Storage::disk('uploads')->assertExists($product->image);
+        Storage::disk('uploads')->assertMissing($first);
     }
 
     public function test_textures_and_raw_materials_store_files_too(): void
@@ -101,8 +101,8 @@ class ImageStorageTest extends TestCase
 
         $this->assertStringStartsWith('textures/', Texture::firstOrFail()->image_path);
         $this->assertStringStartsWith('raw-materials/', RawMaterial::firstOrFail()->image_path);
-        Storage::disk('public')->assertExists(Texture::firstOrFail()->image_path);
-        Storage::disk('public')->assertExists(RawMaterial::firstOrFail()->image_path);
+        Storage::disk('uploads')->assertExists(Texture::firstOrFail()->image_path);
+        Storage::disk('uploads')->assertExists(RawMaterial::firstOrFail()->image_path);
     }
 
     public function test_legacy_inline_images_still_render(): void
@@ -146,7 +146,7 @@ class ImageStorageTest extends TestCase
 
         $this->assertStringStartsWith('products/', $product->image);
         $this->assertStringEndsWith('.png', $product->image);
-        Storage::disk('public')->assertExists($product->image);
+        Storage::disk('uploads')->assertExists($product->image);
     }
 
     public function test_the_offload_dry_run_changes_nothing(): void
