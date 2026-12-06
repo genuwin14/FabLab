@@ -9,10 +9,12 @@
     Customize and Order lead into customer pages, so a guest goes through
     Google sign-in first and comes back to that product afterwards.
 
-    The most ordered come first. With five products or more the grid opens on
-    three of them ($leading, from LandingController) and a fourth card, Show
-    more, which brings out the rest in place. A category chip shows every
-    product in that category.
+    The most ordered come first, four cards at most: with five products or
+    more, the three most ordered ($leading, from LandingController) and Show
+    more, which leads to Google sign-in (someone signed in goes to their own
+    page, the Shop for a customer). A category chip does the same within its
+    category. Every product is in the page, the held-back ones hidden, so a
+    chip needs no request.
 --}}
 <style>
     #product {
@@ -219,7 +221,7 @@
         border-color: rgba(255, 255, 255, 0.12);
     }
 
-    /* The fourth card, Show more: brings out the products held back. */
+    /* The fourth card, Show more: a link to sign in, for the rest. */
     .catalog-more {
         display: flex;
         flex-direction: column;
@@ -232,7 +234,12 @@
         border-radius: 1rem;
         color: #fff;
         text-align: center;
+        text-decoration: none;
         transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .catalog-more-peek {
+        display: flex;
     }
 
     .catalog-more:hover,
@@ -297,7 +304,30 @@
         color: rgba(255, 255, 255, 0.6);
     }
 
-    .catalog-more-chevron {
+    /* Where it leads a guest: Google sign-in, styled like the hero's Sign In. */
+    .catalog-more-signin {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.45rem 1.1rem;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        background: rgba(255, 255, 255, 0.06);
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .catalog-more:hover .catalog-more-signin,
+    .catalog-more:focus-visible .catalog-more-signin {
+        background: rgba(255, 255, 255, 0.12);
+        border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    .catalog-more-arrow {
         color: #ffc508;
         font-size: 1.1rem;
     }
@@ -377,6 +407,11 @@
         .catalog-more-title {
             font-size: 0.9rem;
         }
+
+        .catalog-more-signin {
+            padding: 0.35rem 0.8rem;
+            font-size: 0.68rem;
+        }
     }
 </style>
 
@@ -402,7 +437,12 @@
             </h2>
 
             <p class="text-white-50 lead mb-0 mx-auto" style="max-width: 640px; font-weight: 300;">
-                The most ordered come first. Browse freely, then sign in with Google to order or customize.
+                The most ordered come first.
+                @guest
+                    Sign in with Google to see them all, and to order or customize.
+                @else
+                    The Shop has them all.
+                @endguest
             </p>
         </div>
 
@@ -426,8 +466,8 @@
             @endif
 
             @php
-                // Held back behind Show more until it is pressed, or a
-                // category is picked.
+                // Held back: Show more leads to sign-in for these. A chip can
+                // still bring one out among its category's three.
                 $held = $products->count() - $leading;
             @endphp
             <div class="row g-3 g-md-4" id="catalogGrid">
@@ -525,23 +565,30 @@
                         @endphp
                         {{-- A full-width bar on tablets, where a row holds three. --}}
                         <div class="col-6 col-md-12 col-xl-3" id="catalogMoreCell">
-                            <button type="button" class="catalog-more h-100 w-100" id="catalogMore"
-                                aria-controls="catalogGrid" aria-expanded="false">
-                                @if ($peek->isNotEmpty())
-                                    <span class="catalog-more-thumbs" aria-hidden="true">
-                                        @foreach ($peek as $next)
-                                            <img src="{{ $next->image_url }}" alt="" loading="lazy">
-                                        @endforeach
-                                    </span>
-                                @else
-                                    <span class="catalog-more-icon" aria-hidden="true"><i class="bi bi-grid-fill"></i></span>
-                                @endif
+                            {{-- A guest signs in for the rest; someone signed in goes to their own page. --}}
+                            <a href="{{ auth()->check() ? route(auth()->user()->homeRoute()) : route('login') }}" id="catalogMore"
+                                class="catalog-more h-100 w-100">
+                                <span class="catalog-more-peek" id="catalogMorePeek" aria-hidden="true">
+                                    @if ($peek->isNotEmpty())
+                                        <span class="catalog-more-thumbs">
+                                            @foreach ($peek as $next)
+                                                <img src="{{ $next->image_url }}" alt="" loading="lazy">
+                                            @endforeach
+                                        </span>
+                                    @else
+                                        <span class="catalog-more-icon"><i class="bi bi-grid-fill"></i></span>
+                                    @endif
+                                </span>
                                 <span class="catalog-more-text">
                                     <span class="catalog-more-title">Show more</span>
-                                    <span class="catalog-more-sub">{{ $held }} more products</span>
+                                    <span class="catalog-more-sub" id="catalogMoreCount">{{ $held }} more products</span>
                                 </span>
-                                <i class="bi bi-chevron-down catalog-more-chevron" aria-hidden="true"></i>
-                            </button>
+                                @guest
+                                    <span class="catalog-more-signin"><i class="bi bi-google"></i>Sign in</span>
+                                @else
+                                    <i class="bi bi-arrow-right catalog-more-arrow" aria-hidden="true"></i>
+                                @endguest
+                            </a>
                         </div>
                     @endif
                 @endforeach
@@ -565,9 +612,9 @@
 </section>
 
 <script>
-    // The category chips and Show more. "All" shows the leading cards and
-    // Show more until it is pressed, then every card. A category shows every
-    // card in it.
+    // The category chips. Like the page as it loads, a chip shows four cards
+    // at most: a category of five or more shows its three most ordered, then
+    // Show more, which counts the rest and peeks at their photos.
     (function () {
         const grid = document.getElementById('catalogGrid');
 
@@ -576,52 +623,70 @@
         }
 
         const chips = document.querySelectorAll('#product .catalog-chip');
-        const items = grid.querySelectorAll('.catalog-item');
+        // Most ordered first, as the server sorted them.
+        const items = [...grid.querySelectorAll('.catalog-item')];
         const moreCell = document.getElementById('catalogMoreCell');
-        const more = document.getElementById('catalogMore');
-        let pick = 'all';
-        let expanded = !more;
 
-        function show() {
-            const teaser = pick === 'all' && !expanded;
+        // Photos of what is held back, or the grid mark when none has one.
+        function peekAt(rest) {
+            const peek = document.getElementById('catalogMorePeek');
+            const photos = rest.map((item) => item.querySelector('.catalog-media > img')).filter(Boolean).slice(0, 3);
+
+            peek.replaceChildren();
+
+            if (photos.length) {
+                const thumbs = document.createElement('span');
+                thumbs.className = 'catalog-more-thumbs';
+
+                photos.forEach((photo) => {
+                    const img = document.createElement('img');
+                    img.src = photo.src;
+                    img.alt = '';
+                    thumbs.appendChild(img);
+                });
+
+                peek.appendChild(thumbs);
+            } else {
+                const icon = document.createElement('span');
+                const mark = document.createElement('i');
+                icon.className = 'catalog-more-icon';
+                mark.className = 'bi bi-grid-fill';
+                icon.appendChild(mark);
+                peek.appendChild(icon);
+            }
+        }
+
+        function show(pick) {
+            const matching = items.filter((item) => pick === 'all' || item.dataset.category === pick);
+            const leading = matching.length > 4 ? 3 : matching.length;
+            const shown = new Set(matching.slice(0, leading));
+            const rest = matching.slice(leading);
 
             items.forEach((item) => {
-                item.hidden = teaser
-                    ? item.classList.contains('catalog-extra')
-                    : pick !== 'all' && item.dataset.category !== pick;
+                item.hidden = !shown.has(item);
             });
 
-            if (moreCell) {
-                moreCell.hidden = !teaser;
+            if (!moreCell) {
+                return;
+            }
+
+            moreCell.hidden = rest.length === 0;
+
+            if (rest.length) {
+                // Straight after the last card shown, wherever it sits.
+                matching[leading - 1].after(moreCell);
+                document.getElementById('catalogMoreCount').textContent = `${rest.length} more products`;
+                peekAt(rest);
             }
         }
 
         chips.forEach((chip) => chip.addEventListener('click', () => {
-            pick = chip.dataset.category;
-
             chips.forEach((other) => {
                 other.classList.toggle('active', other === chip);
                 other.setAttribute('aria-pressed', other === chip ? 'true' : 'false');
             });
 
-            show();
+            show(chip.dataset.category);
         }));
-
-        if (more) {
-            more.addEventListener('click', () => {
-                expanded = true;
-                more.setAttribute('aria-expanded', 'true');
-                show();
-
-                // The button has gone, so keyboard focus moves on to the
-                // first card it brought out.
-                const first = grid.querySelector('.catalog-extra .catalog-card');
-
-                if (first) {
-                    first.setAttribute('tabindex', '-1');
-                    first.focus({ preventScroll: true });
-                }
-            });
-        }
     })();
 </script>

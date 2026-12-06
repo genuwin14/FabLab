@@ -19,8 +19,8 @@ use App\Models\Product;
  * (see AuthController::continueToIntended).
  *
  * The most ordered come first (Product::scopeMostOrdered). The section opens
- * on three of them, with a fourth card, Show more, that brings out the rest
- * in place, so the whole catalogue stays public.
+ * on three of them, with a fourth card, Show more, that leads to Google
+ * sign-in for the rest (Kristian, 2026-12-06).
  */
 class LandingController extends Controller
 {

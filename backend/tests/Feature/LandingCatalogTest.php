@@ -170,8 +170,8 @@ class LandingCatalogTest extends TestCase
     }
 
     /**
-     * Three products and a fourth card, Show more, which holds the rest back
-     * on the page itself: the whole catalogue stays public.
+     * Three products and a fourth card, Show more, which leads a guest to
+     * Google sign-in for the rest.
      */
     public function test_the_section_opens_on_three_products_and_show_more(): void
     {
@@ -190,12 +190,20 @@ class LandingCatalogTest extends TestCase
         $html = $this->get('/')->assertOk()
             ->assertSeeInOrder(['First Product', 'Second Product', 'Third Product', 'Show more', 'Fourth Product'])
             ->assertSee('3 more products')
+            // A guest signs in with Google for the rest.
+            ->assertSee('href="' . route('login') . '" id="catalogMore"', false)
+            ->assertSee('<span class="catalog-more-signin"><i class="bi bi-google"></i>Sign in</span>', false)
             // The card peeks at the photos of what it holds back.
             ->assertSeeInOrder(['id="catalogMore"', 'class="catalog-more-thumbs"', e($fourth->image_url), 'Show more'], false)
             ->getContent();
 
-        // Held back, and hidden until Show more is pressed.
+        // Held back, hidden. A category chip can bring one out among its three.
         $this->assertSame(3, preg_match_all('/catalog-item catalog-extra"\s+data-category="[^"]*"\s+hidden/', $html));
+
+        // Someone signed in goes to their own page: the Shop, for a customer.
+        $this->actingAs($this->customer())->get('/')
+            ->assertSee('href="' . route('customer.shop') . '" id="catalogMore"', false)
+            ->assertDontSee('class="catalog-more-signin"', false);
     }
 
     public function test_four_products_or_fewer_all_show(): void
