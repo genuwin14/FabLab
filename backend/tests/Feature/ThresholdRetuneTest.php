@@ -197,13 +197,18 @@ class ThresholdRetuneTest extends TestCase
         $this->order($product, 20, 'completed');
         $this->order($product, 10, 'approved');
 
-        // Neither of these ever took stock.
-        $this->order($product, 50, 'pending');
+        // The cart took these when they were submitted, before any price.
+        $this->order($product, 6, 'pending');
+        $this->order($product, 4, 'price_set');
+        $this->order($product, 2, 'awaiting_pr');
+
+        // This one gave its stock back.
         $this->order($product, 50, 'cancelled');
 
         $this->artisan('stock:retune-thresholds')->assertSuccessful();
 
-        $this->assertEquals(15, $product->refresh()->stockThreshold());
+        // 42 taken -> 21.
+        $this->assertEquals(21, $product->refresh()->stockThreshold());
     }
 
     // ------------------------------------------------------- sizes & colours
@@ -278,6 +283,41 @@ class ThresholdRetuneTest extends TestCase
         $this->artisan('stock:retune-thresholds')->assertSuccessful();
 
         $this->assertEquals(12.0, $texture->refresh()->stockThreshold());
+    }
+
+    public function test_a_texture_counts_once_the_price_set_it_aside(): void
+    {
+        $product = $this->product();
+        $texture = $this->texture(threshold: 5);
+
+        $design = CustomDesign::create([
+            'user_id' => $this->customer->id,
+            'product_id' => $product->product_id,
+            'recipe' => [
+                'base_style' => 't-shirt',
+                'size' => 'medium',
+                'texture_id' => $texture->texture_id,
+                'elements' => ['text' => [], 'shapes' => [], 'logos' => []],
+            ],
+        ]);
+        $designId = $design->custom_design_id;
+
+        // Priced, so its materials are set aside: waiting on checkout, on the
+        // PR number, or long since handed over.
+        $this->order($product, 6, 'price_set', designId: $designId);
+        $this->order($product, 4, 'awaiting_pr', designId: $designId)->update(['price_first' => true]);
+        $this->order($product, 10, 'completed', designId: $designId);
+
+        // Not yet: waiting on review, or placed the old way and waiting on
+        // its PR number before review. The cancelled one gave it back.
+        $this->order($product, 30, 'pending', designId: $designId);
+        $this->order($product, 30, 'awaiting_pr', designId: $designId);
+        $this->order($product, 30, 'cancelled', designId: $designId);
+
+        $this->artisan('stock:retune-thresholds')->assertSuccessful();
+
+        // 20 set aside -> 10.
+        $this->assertEquals(10.0, $texture->refresh()->stockThreshold());
     }
 
     // --------------------------------------------------------------- alerts

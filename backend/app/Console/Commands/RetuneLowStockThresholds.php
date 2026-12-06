@@ -45,12 +45,6 @@ class RetuneLowStockThresholds extends Command
 
     protected $description = "Reset each item's low-stock threshold to half of what the previous month drew.";
 
-    /**
-     * An order counts toward demand once it is approved — that is when stock
-     * leaves the shelf. Pending never took anything, cancelled gave it back.
-     */
-    private const CONSUMING_STATUSES = ['approved', 'paid', 'processing', 'ready_for_pickup', 'for_delivery', 'completed'];
-
     public function handle(): int
     {
         $start = now()->subMonthNoOverflow()->startOfMonth();
@@ -99,8 +93,11 @@ class RetuneLowStockThresholds extends Command
     }
 
     /**
-     * Units of each product ordered during the window, on orders that reached
-     * a stock-consuming status.
+     * Units of each product on the orders placed during the window.
+     *
+     * The cart takes a product off the shelf when it submits the order, so
+     * an order counts from then, still pending or waiting on checkout or a
+     * PR number. Only a cancelled one is left out: it gave its stock back.
      *
      * @return array<int, float>
      */
@@ -108,7 +105,7 @@ class RetuneLowStockThresholds extends Command
     {
         return DB::table('order_items')
             ->join('orders', 'orders.order_id', '=', 'order_items.order_id')
-            ->whereIn('orders.status', self::CONSUMING_STATUSES)
+            ->where('orders.status', '!=', 'cancelled')
             ->whereBetween('orders.created_at', [$start, $end])
             ->groupBy('order_items.product_id')
             ->selectRaw('order_items.product_id, SUM(order_items.quantity) AS outflow')
@@ -118,7 +115,8 @@ class RetuneLowStockThresholds extends Command
     }
 
     /**
-     * Units of each size-and-colour cell ordered during the window.
+     * Units of each size-and-colour cell ordered during the window, on the
+     * same orders as productOutflow().
      *
      * A garment's own line is for the whole shelf, and split evenly over its
      * cells it treats a Medium that sells thirty a month like a 5XL that sells
@@ -132,7 +130,7 @@ class RetuneLowStockThresholds extends Command
     {
         return DB::table('order_items')
             ->join('orders', 'orders.order_id', '=', 'order_items.order_id')
-            ->whereIn('orders.status', self::CONSUMING_STATUSES)
+            ->where('orders.status', '!=', 'cancelled')
             ->whereBetween('orders.created_at', [$start, $end])
             ->whereNotNull('order_items.product_variant_id')
             ->groupBy('order_items.product_variant_id')
@@ -143,10 +141,16 @@ class RetuneLowStockThresholds extends Command
     }
 
     /**
-     * Texture draw is one unit per item carrying that finish — the same rule
+     * Texture draw is one unit per item carrying that finish, the same rule
      * OrderStockService::requirements() reserves by. The finish lives inside
      * each design's recipe rather than in a column, so this walks the window's
      * orders instead of asking SQL.
+     *
+     * Textures are set aside with the other materials when the order's price
+     * is confirmed, later than its products, so an order counts once it has
+     * them (Order::hasMaterialsCommitted()). One still pending has not, nor
+     * has one placed the old way that waits on its PR number before review.
+     * A cancelled order gave them back.
      *
      * @return array<int, float>
      */
@@ -155,9 +159,10 @@ class RetuneLowStockThresholds extends Command
         $outflow = [];
 
         $orders = Order::with('orderItems.customDesign')
-            ->whereIn('status', self::CONSUMING_STATUSES)
+            ->where('status', '!=', 'cancelled')
             ->whereBetween('created_at', [$start, $end])
-            ->get();
+            ->get()
+            ->filter(fn (Order $order) => $order->hasMaterialsCommitted());
 
         foreach ($orders as $order) {
             foreach ($order->orderItems as $item) {
