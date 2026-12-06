@@ -104,6 +104,14 @@ class SupplierController extends Controller
             return back()->with('error', "\"{$supplier->name}\" is still referenced by " . implode(' and ', $blockers) . '. Reassign those first — deleting the supplier would delete them too.');
         }
 
+        // A deleted material only hides: its row, with its Usage Log, stays,
+        // and the cascade would erase it for good. The app can't bring one
+        // back to reassign it, so the supplier stays.
+        $deletedMaterials = \App\Models\RawMaterial::onlyTrashed()->where('supplier_id', $id)->count();
+        if ($deletedMaterials > 0) {
+            return back()->with('error', "\"{$supplier->name}\" can't be deleted. {$deletedMaterials} deleted raw material(s) still name it, and deleting the supplier would erase them and their Usage Log history.");
+        }
+
         $supplier->delete();
 
         return redirect()->route('admin.suppliers.index')->with('success', 'Supplier deleted successfully.');

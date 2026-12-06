@@ -101,6 +101,22 @@ class CatalogDeletionGuardTest extends TestCase
         $this->assertNotNull(Supplier::find($supplier->supplier_id));
     }
 
+    public function test_a_supplier_holding_only_deleted_raw_materials_cannot_be_deleted(): void
+    {
+        $supplier = $this->supplier();
+        $material = RawMaterial::create([
+            'name' => 'Fabric', 'supplier_id' => $supplier->supplier_id, 'cost_per_unit' => 10,
+            'stock_quantity' => 5, 'low_stock_threshold' => 1, 'unit' => 'm',
+        ]);
+        $material->delete();
+
+        $this->delete("/admin/suppliers/{$supplier->supplier_id}")->assertSessionHas('error');
+
+        $this->assertNotNull(Supplier::find($supplier->supplier_id));
+        // Still there to restore, with its history, not erased by the cascade.
+        $this->assertNotNull(RawMaterial::withTrashed()->find($material->raw_material_id));
+    }
+
     public function test_an_unused_supplier_is_deleted(): void
     {
         $supplier = $this->supplier();
