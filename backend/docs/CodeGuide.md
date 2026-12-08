@@ -15,6 +15,7 @@ Other documents cover the rest:
 | How ink is measured and charged | [InkConsumption.md](InkConsumption.md) |
 | SMS through UniSMS | [UniSms.md](UniSms.md) |
 | Running the tests | [TestingGuide.md](TestingGuide.md) |
+| Every route, to call from Postman | [FabLab.postman_collection.json](FabLab.postman_collection.json): import it in Postman; its overview explains signing in |
 
 Every class in `app/` starts with a comment saying what it is for. When this
 guide names a class, its own header has the details.
