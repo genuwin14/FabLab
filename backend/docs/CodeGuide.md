@@ -107,8 +107,8 @@ Take an admin setting the final price of an order, the step that makes it
    `auth:sanctum` (signed in), `role:admin` (`Middleware\EnsureUserHasRole`)
    and `verified.account` (`Middleware\EnsureAccountVerified`).
 2. **Controller.** `review()` checks the form: a price for each line, and how
-   to count the ink (by size, measured from the artwork, or none when the
-   No ink switch is on).
+   to count the ink (none while the No ink switch is on, as it starts; by
+   size or measured from the artwork once it is off).
 3. **Service.** It asks `Services\OrderStockService` what would run short
    (`shortages()`), then reserves the materials (`reserve()`). Every stock
    change an order causes goes through that one service.
@@ -327,9 +327,11 @@ services, so each change is checked and, for raw materials, logged.
 - **Ink:** `Services\InkEstimator` works out each ink's share of a design,
   measured from the print or set by size, from the four inks in
   `Models\InkChannel` (rates and by-size amounts on Customization Pricing).
-  The review's No ink switch leaves an order's ink out (`orders.ink_basis`
-  `none`): `OrderStockService` then drops every bottle a channel is linked
-  to, `InkChannel::bottles()`. The print medium is `Models\TransferSheet`. See
+  The review's No ink switch, on until the reviewer turns it off, leaves an
+  order's ink out (`orders.ink_basis` `none`, which is also what
+  `Order::inkBasis()` gives an order not yet reviewed): `OrderStockService`
+  then drops every bottle a channel is linked to, `InkChannel::bottles()`.
+  The print medium is `Models\TransferSheet`. See
   [InkConsumption.md](InkConsumption.md).
 - **Usage by hand:** the Record Usage form and Usage Log tab on Raw Materials
   (`Concerns\RecordsMaterialUsage`).

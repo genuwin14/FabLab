@@ -8,10 +8,11 @@ Walang fixed na ink amount per order o per element ang system. Sinusukat
 niya yung mismong artwork ng customer at kinukwenta kung gaano karami ng
 bawat printer ink (Cyan, Magenta, Yellow, Black) ang gagamitin ng print.
 
-Pero sa order review, **by size** ang default: sumusunod ang FabLab sa
-sizing, hindi sa dami ng ink ng mismong design. Tingnan ang
-[By size o measured](#by-size-o-measured). Puwede ring walang ink na
-mababawas sa isang order: tingnan ang [No ink](#no-ink).
+Pero sa order review, naka-on agad ang **No ink**, kaya walang ink na
+mababawas maliban kung i-off ito ng admin: tingnan ang [No ink](#no-ink).
+Pag in-off, **by size** ang default: sumusunod ang FabLab sa sizing, hindi
+sa dami ng ink ng mismong design. Tingnan ang
+[By size o measured](#by-size-o-measured).
 
 ```
 ink per item (ml) = coverage × printable area (cm²) × rate (ml/cm²)
@@ -60,9 +61,9 @@ ink per line (ml) = ink per item × quantity ordered
 
 ## By size o measured
 
-Sa order review, may **Ink** switch sa itaas ng Materials Required:
-**By size** o **Measured from the artwork** (ICTU suggestion #5). **By size**
-ang default.
+Sa order review, pag naka-off ang [No ink](#no-ink), may pagpipilian sa
+itaas ng Materials Required: **By size** o **Measured from the artwork**
+(ICTU suggestion #5). **By size** ang default.
 
 - **By size.** Hindi tinitingnan ang artwork. Bawat ink ay ipinapalagay na
   tumatakip ng set na share ng printable area, nase-set sa Customization
@@ -83,17 +84,19 @@ nagkaroon ng switch ay measured.
 
 ## No ink
 
-Katabi ng Ink, may **No ink** switch. Naka-off ito sa simula, kaya
-nababawas ang ink gaya ng dati. Pag in-on, nawawala ang ink sa Materials
-Required at hindi na mababawas sa raw materials ang ink ng order na yun:
-yung mga bottle na naka-link sa ink channels (Customization Pricing →
-Sublimation ink), saan man manggaling, pati yung ink na nasa bill of
-materials mismo ng product. Yung ibang materials, nababawas pa rin.
+Katabi ng Ink, may **No ink** switch. Naka-on ito sa simula, gaya ng
+hiningi ng client, kaya wala sa Materials Required ang ink at hindi
+mababawas sa raw materials ang ink ng order: yung mga bottle na naka-link
+sa ink channels (Customization Pricing → Sublimation ink), saan man
+manggaling, pati yung ink na nasa bill of materials mismo ng product. Yung
+ibang materials, nababawas pa rin.
 
-Habang naka-on, wala nang By size o Measured na pagpipilian; pag in-off
-ulit, babalik sa napili bago nito. Nire-record ito sa order bilang
-`orders.ink_basis` = `none`, at sinasabi ng materials panel ng staff na
-walang ink na nabawas.
+Kung gagamit ng ink ang order, i-off ang No ink. Babalik ang ink, by size
+(sizing pa rin ang sinusunod), at kung design ang order, lalabas ang By
+size o Measured na pagpipilian. Pag in-on at in-off ulit, babalik sa
+napili bago nito. Kapag naka-on pa rin pag-approve, nire-record ito sa
+order bilang `orders.ink_basis` = `none`, at kung may ink sana ang order,
+sinasabi ng materials panel ng staff na walang ink na nabawas.
 
 ## Notes
 
@@ -115,4 +118,4 @@ walang ink na nabawas.
 | Coverage and millilitres | `backend/app/Services/InkEstimator.php` |
 | Channels and rates | `backend/app/Models/InkChannel.php` |
 | Reserve, consume, reverse | `backend/app/Services/OrderStockService.php` |
-| By size o measured (the review's switch) | `OrderStockService::requirements()`, `Admin\OrderController::review()`, `partials/order-materials-panel.blade.php` |
+| No ink, by size o measured (sa review) | `Order::inkBasis()` (naka-on agad ang No ink), `OrderStockService::requirements()`, `Admin\OrderController::review()`, `partials/order-materials-panel.blade.php` |
