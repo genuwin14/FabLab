@@ -35,10 +35,12 @@ use App\Models\TransferSheet;
  * Or **by size** (ICTU suggestions #5), the way the FabLab works: the artwork
  * is set aside and each ink is taken to cover a set share of the print area
  * (InkChannel's size_coverage), so the draw follows the product and the
- * ordered size alone. The review picks one per order and starts on by size.
+ * ordered size alone. The review picks one per order, by size unless the
+ * reviewer switches to measured.
  *
  * Or **none**: the review's No ink switch leaves the ink out of the order
- * altogether, and OrderStockService draws none from the bottles.
+ * altogether, and OrderStockService draws none from the bottles. The switch
+ * starts on, so this is where a review starts.
  */
 class InkEstimator
 {

@@ -30,11 +30,11 @@
          order with ink to deduct. Both controls go with the review as
          ink_basis, and changing either fetches the figures again.
 
-         - No ink, a switch that starts off. On, the ink bottles leave the
-           materials below and approving deducts none from them, however the
-           order reaches them (ink_basis none).
-         - How the ink is worked out (ICTU #5), while there is ink: by size,
-           the FabLab's way and where a review starts, or measured from the
+         - No ink, a switch that starts on, as the client asked. On, the ink
+           bottles stay out of the materials below and approving deducts
+           none from them, however the order reaches them (ink_basis none).
+         - How the ink is worked out (ICTU #5), once No ink is off: by size,
+           the FabLab's way and where it starts, or measured from the
            customer's artwork. Only for ink that is worked out from a print
            area, not for ink a bill of materials draws. --}}
     <div class="materials-ink-basis mb-3" hidden>
@@ -779,15 +779,16 @@
                     inkBox.hidden = !decideInk;
                     inkBox.querySelector('.materials-ink-choice').hidden = !chooseBasis;
                     noInkSwitch.checked = noInk;
-                    // Sent when it says something: No ink, or the way chosen.
-                    inkInput.disabled = !(noInk ? decideInk : chooseBasis);
+                    // Always sent while the switch is on screen: sending
+                    // nothing means the order's own, which is no ink.
+                    inkInput.disabled = !decideInk;
                     inkInput.value = ink.basis || '';
                     // Kept, so turning No ink off again goes back to it.
                     if (ink.basis === 'size' || ink.basis === 'measured') inkBox.dataset.basis = ink.basis;
                     inkBox.querySelectorAll('input[type="radio"]').forEach(radio => { radio.checked = chooseBasis && radio.value === ink.basis; });
                     inkBox.querySelector('.materials-ink-basis-hint').textContent = noInk
-                        ? 'No ink is deducted from raw materials for this order.'
-                        : !chooseBasis ? 'Turn on No ink and no ink is deducted from raw materials for this order.'
+                        ? 'No ink is deducted from raw materials for this order. Turn No ink off to deduct it.'
+                        : !chooseBasis ? 'The ink below is deducted from raw materials for this order.'
                         : ink.basis === 'size' ? 'Each ink is taken to cover its set share of the print area at the ordered size (Customization Pricing), whatever the design.'
                         : "Each ink covers what the customer's artwork really uses.";
                     if (!inkBox.dataset.wired) {
@@ -796,9 +797,10 @@
                         inkBox.querySelectorAll('input[type="radio"]').forEach(radio => radio.addEventListener('change', () => {
                             if (radio.checked) refetch(radio.value);
                         }));
-                        // Off again: back to the way chosen before, or the
-                        // order's own when none was.
-                        noInkSwitch.addEventListener('change', () => refetch(noInkSwitch.checked ? 'none' : (inkBox.dataset.basis || null)));
+                        // Off: the way chosen before, or by size. Not the
+                        // order's own, which is no ink and would turn the
+                        // switch straight back on.
+                        noInkSwitch.addEventListener('change', () => refetch(noInkSwitch.checked ? 'none' : (inkBox.dataset.basis || 'size')));
                     }
 
                     if (!data.lines.length) {

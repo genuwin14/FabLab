@@ -45,9 +45,10 @@ use Illuminate\Support\Facades\DB;
  * drawn twice for one print. A product with no print area, or an install
  * with nothing linked, falls back to the BOMs as before.
  *
- * The review can also leave the ink out altogether (its No ink switch, kept
- * as ink basis InkEstimator::NONE). Then no ink bottle is drawn by any route,
- * the product's own BOM included, so approving takes no ink off the shelf.
+ * Unless the reviewer says otherwise, the ink is left out altogether: the
+ * review's No ink switch starts on (ink basis InkEstimator::NONE). Then no
+ * ink bottle is drawn by any route, the product's own BOM included, so
+ * approving takes no ink off the shelf.
  *
  * Quantities are aggregated per material and per texture before being applied:
  * two lines of different products can draw on the same material, and the
@@ -88,8 +89,9 @@ class OrderStockService
      *
      * `$inkBasis` is how a designed item's ink is worked out (ICTU #5):
      * InkEstimator::BY_SIZE or MEASURED, the order's own (Order::inkBasis())
-     * when not given. InkEstimator::NONE is the review's No ink switch: the
-     * draw is worked out by size as usual, then every ink bottle
+     * when not given. InkEstimator::NONE is the review's No ink switch, on
+     * until the reviewer turns it off: the draw is worked out by size as
+     * usual, then every ink bottle
      * (InkChannel::bottles()) is dropped from it, whichever route reached
      * it. `ink` in the result says which basis, whether any item's ink is
      * worked out at all (`applies`, for the by size or measured choice), and
@@ -441,10 +443,13 @@ class OrderStockService
 
         // Committed: the ledger says what moved. Say how the ink was worked
         // out when the review chose by size, and why there is none when it
-        // switched the ink off.
+        // left the ink out. No ink is where a review starts, so a plain
+        // order that never had ink is "none" too, and gets no note.
         $inkNote = match ($order->ink_basis) {
             InkEstimator::BY_SIZE => ' Its ink was worked out by size, not from the artwork.',
-            InkEstimator::NONE => ' No ink was deducted: the review had No ink switched on.',
+            InkEstimator::NONE => $this->requirements($order, [], InkEstimator::NONE)['ink']['has_ink']
+                ? ' No ink was deducted: the review had No ink switched on.'
+                : '',
             default => '',
         };
 

@@ -20,10 +20,11 @@ use Tests\TestCase;
 
 /**
  * ICTU #5: the FabLab goes by the print's size, not by how much ink the
- * artwork takes. So a review works an order's ink out by size unless the
- * reviewer switches to measured: each ink is taken to cover its set share
- * of the print area (Customization Pricing), times that area at the ordered
- * size, times the ink's rate. The order records which.
+ * artwork takes. So once the reviewer turns No ink off (a review starts
+ * with no ink, NoInkSwitchTest), the ink is worked out by size unless they
+ * switch to measured: each ink is taken to cover its set share of the print
+ * area (Customization Pricing), times that area at the ordered size, times
+ * the ink's rate. The order records which.
  */
 class InkBySizeTest extends TestCase
 {
@@ -99,11 +100,12 @@ class InkBySizeTest extends TestCase
         return $order;
     }
 
+    /** A review with No ink turned off, which the panel sends as by size. */
     private function review(Order $order, array $extra = [])
     {
         Sanctum::actingAs($this->user('admin', 'a@example.test'));
 
-        return $this->from('/admin/orders')->post("/admin/orders/{$order->order_id}/review", ['status' => 'approved'] + $extra);
+        return $this->from('/admin/orders')->post("/admin/orders/{$order->order_id}/review", ['status' => 'approved'] + $extra + ['ink_basis' => 'size']);
     }
 
     private function stock(string $channel): float
@@ -111,7 +113,7 @@ class InkBySizeTest extends TestCase
         return (float) $this->bottles[$channel]->refresh()->stock_quantity;
     }
 
-    public function test_a_review_works_the_ink_out_by_size_unless_told_otherwise(): void
+    public function test_by_size_each_ink_covers_its_share_of_the_print_area(): void
     {
         // The artwork is half cyan, but by size cyan covers 30% of the print:
         // 30% of 1000 cm² at 0.01 ml/cm² is 3 ml, not the 5 ml measured.
@@ -180,7 +182,7 @@ class InkBySizeTest extends TestCase
         $order = $this->order($this->design(['cyan' => 0.5]), quantity: 2);
         Sanctum::actingAs($this->user('admin', 'a@example.test'));
 
-        $data = $this->get("/admin/orders/{$order->order_id}/materials")->assertOk()->json();
+        $data = $this->get("/admin/orders/{$order->order_id}/materials?ink=size")->assertOk()->json();
         $this->assertSame(['basis' => 'size', 'applies' => true, 'has_ink' => true], $data['ink']);
         $cyan = collect($data['lines'])->firstWhere('id', $this->bottles['cyan']->raw_material_id);
         $this->assertSame('6', $cyan['quantity']);
@@ -223,8 +225,9 @@ class InkBySizeTest extends TestCase
 
     public function test_an_order_reviewed_before_there_was_a_choice_counts_as_measured(): void
     {
+        // Until it is reviewed, no ink: No ink is where a review starts.
         $order = $this->order($this->design(['cyan' => 0.5]));
-        $this->assertSame(InkEstimator::BY_SIZE, $order->inkBasis());
+        $this->assertSame(InkEstimator::NONE, $order->inkBasis());
 
         $order->update(['status' => 'approved']);
         $this->assertSame(InkEstimator::MEASURED, $order->refresh()->inkBasis());

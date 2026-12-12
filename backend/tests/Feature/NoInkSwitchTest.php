@@ -21,8 +21,8 @@ use Tests\TestCase;
 
 /**
  * The review's No ink switch: on, the order draws no ink at all, and
- * approving deducts none from the ink bottles. Off, which is where it
- * starts, the ink is deducted as before.
+ * approving deducts none from the ink bottles. It starts on, as the client
+ * asked; turned off, the ink is deducted by size, or measured if chosen.
  *
  * "No ink" means every bottle an ink channel is linked to, however the order
  * reaches it: the ink worked out from the print area, and ink in the
@@ -131,11 +131,24 @@ class NoInkSwitchTest extends TestCase
         return (float) $material->refresh()->stock_quantity;
     }
 
-    public function test_the_switch_starts_off_and_the_ink_is_deducted(): void
+    public function test_a_review_that_sends_no_choice_deducts_no_ink(): void
     {
         $order = $this->order($this->design());
 
         $this->review($order)->assertSessionMissing('error');
+
+        foreach ($this->bottles as $bottle) {
+            $this->assertSame(100.0, $this->stock($bottle), $bottle->name);
+        }
+        $this->assertSame(98.0, $this->stock($this->fabric));
+        $this->assertSame(InkEstimator::NONE, $order->refresh()->ink_basis);
+    }
+
+    public function test_turned_off_the_ink_is_deducted_by_size(): void
+    {
+        $order = $this->order($this->design());
+
+        $this->review($order, ['ink_basis' => 'size'])->assertSessionMissing('error');
 
         $this->assertSame(97.0, $this->stock($this->bottles['cyan']));
         $this->assertSame(98.0, $this->stock($this->bottles['black']));    // 1.5 ml by size + the BOM's 0.5
@@ -158,19 +171,19 @@ class NoInkSwitchTest extends TestCase
         $this->assertSame(InkEstimator::NONE, $order->ink_basis);
     }
 
-    public function test_the_panel_leaves_the_ink_out_but_keeps_the_switch(): void
+    public function test_the_panel_opens_without_the_ink_but_keeps_the_switch(): void
     {
         $order = $this->order($this->design());
 
         $data = $this->materials($order);
-        $this->assertSame(['basis' => 'size', 'applies' => true, 'has_ink' => true], $data['ink']);
-        $this->assertCount(5, $data['lines']);                              // four inks and the fabric
-
-        $none = $this->materials($order, '?ink=none');
         // Still has ink to leave out, so the switch stays to be turned off.
-        $this->assertSame(['basis' => 'none', 'applies' => true, 'has_ink' => true], $none['ink']);
-        $this->assertSame([$this->fabric->raw_material_id], array_column($none['lines'], 'id'));
-        $this->assertSame([], $none['shortages']);
+        $this->assertSame(['basis' => 'none', 'applies' => true, 'has_ink' => true], $data['ink']);
+        $this->assertSame([$this->fabric->raw_material_id], array_column($data['lines'], 'id'));
+        $this->assertSame([], $data['shortages']);
+
+        $size = $this->materials($order, '?ink=size');
+        $this->assertSame(['basis' => 'size', 'applies' => true, 'has_ink' => true], $size['ink']);
+        $this->assertCount(5, $size['lines']);                              // four inks and the fabric
     }
 
     public function test_ink_from_a_bill_of_materials_alone_is_left_out_too(): void
@@ -185,13 +198,20 @@ class NoInkSwitchTest extends TestCase
         $mug->rawMaterials()->attach($this->bottles['black']->raw_material_id, ['quantity_required' => 1]);
         $order = $this->order(null, $mug);
 
-        $this->assertSame(['basis' => 'size', 'applies' => false, 'has_ink' => true], $this->materials($order)['ink']);
-
         // The ink was all it drew.
-        $this->assertSame([], $this->materials($order, '?ink=none')['lines']);
+        $data = $this->materials($order);
+        $this->assertSame(['basis' => 'none', 'applies' => false, 'has_ink' => true], $data['ink']);
+        $this->assertSame([], $data['lines']);
+        $this->assertCount(1, $this->materials($order, '?ink=size')['lines']);
 
-        $this->review($order, ['ink_basis' => 'none'])->assertSessionMissing('error');
+        $this->review($order)->assertSessionMissing('error');
         $this->assertSame(100.0, $this->stock($this->bottles['black']));
+
+        // Turned off, the panel sends by size, which leaves the bill of
+        // materials' ink as it is.
+        $other = $this->order(null, $mug);
+        $this->review($other, ['ink_basis' => 'size'])->assertSessionMissing('error');
+        $this->assertSame(99.0, $this->stock($this->bottles['black']));
     }
 
     public function test_an_order_with_no_ink_has_nothing_to_switch_off(): void
@@ -201,8 +221,16 @@ class NoInkSwitchTest extends TestCase
             'category_id' => $this->shirt->category_id, 'status' => 'active', 'low_stock_threshold' => 2,
         ]);
         $plain->rawMaterials()->attach($this->fabric->raw_material_id, ['quantity_required' => 1]);
+        $order = $this->order(null, $plain);
 
-        $this->assertSame(['basis' => 'size', 'applies' => false, 'has_ink' => false], $this->materials($this->order(null, $plain))['ink']);
+        $this->assertSame(['basis' => 'none', 'applies' => false, 'has_ink' => false], $this->materials($order)['ink']);
+
+        // Approved as "none" like every review that leaves the ink alone,
+        // but it never had ink, so the panel has nothing to say about it.
+        $this->review($order)->assertSessionMissing('error');
+        Sanctum::actingAs($this->user('staff', 'st@example.test'));
+        $note = $this->get("/staff/orders/{$order->order_id}/materials")->assertOk()->json('note');
+        $this->assertStringNotContainsString('No ink', $note);
     }
 
     public function test_an_empty_bottle_does_not_hold_up_an_order_with_no_ink(): void
@@ -210,10 +238,10 @@ class NoInkSwitchTest extends TestCase
         $this->bottles['cyan']->update(['stock_quantity' => 0]);
         $order = $this->order($this->design());
 
-        $this->review($order)->assertSessionHas('error');
+        $this->review($order, ['ink_basis' => 'size'])->assertSessionHas('error');
         $this->assertSame('pending', $order->refresh()->status);
 
-        $this->review($order, ['ink_basis' => 'none'])->assertSessionMissing('error');
+        $this->review($order)->assertSessionMissing('error');
         $this->assertSame('approved', $order->refresh()->status);
     }
 

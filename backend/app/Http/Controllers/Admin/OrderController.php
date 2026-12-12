@@ -80,9 +80,9 @@ class OrderController extends Controller
             // approving confirms it, and this is where it gets corrected.
             'confirmed_prices' => 'exclude_unless:status,approved|nullable|array',
             'confirmed_prices.*' => 'exclude_unless:status,approved|nullable|numeric|min:0|max:9999999999.99',
-            // How the ink is worked out (ICTU #5): by size unless the
-            // reviewer switched to measured, or none when they turned on
-            // No ink and the order is to draw no ink at all.
+            // How the ink is worked out (ICTU #5): none while No ink is on,
+            // which is where the review starts; with it off, by size unless
+            // the reviewer switched to measured.
             'ink_basis' => ['exclude_unless:status,approved', 'nullable', \Illuminate\Validation\Rule::in(\App\Services\InkEstimator::BASES)],
         ], $this->reasonMessages('rejecting') + [
             'confirmed_prices.*.numeric' => 'A confirmed price must be a number.',
@@ -102,8 +102,9 @@ class OrderController extends Controller
             ? array_filter((array) $request->input('material_quantities', []), fn ($value) => $value !== null && $value !== '')
             : [];
 
+        // Nothing sent is the order's own: no ink, as the review starts.
         $inkBasis = $request->status === 'approved'
-            ? ($request->input('ink_basis') ?: \App\Services\InkEstimator::BY_SIZE)
+            ? ($request->input('ink_basis') ?: $order->inkBasis())
             : null;
 
         if ($request->status === 'approved') {
