@@ -31,7 +31,8 @@ use Tests\TestCase;
  * everything else, and a product whose print area is unknown falls back to
  * them exactly as before.
  *
- * The review chooses measured ink here; it starts on by size (ICTU #5,
+ * The review chooses measured ink here. It starts with No ink on
+ * (NoInkSwitchTest), and turned off it goes by size (ICTU #5,
  * InkBySizeTest).
  */
 class MeasuredInkDrawTest extends TestCase

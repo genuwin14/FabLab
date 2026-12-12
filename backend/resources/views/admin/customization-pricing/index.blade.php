@@ -171,8 +171,9 @@
                                             <small class="text-muted">
                                                 An order's ink is how much of the product's printable area each ink covers, times
                                                 that area at the ordered size, times the rate here. The coverage is set here
-                                                <strong>by size</strong>, which a review starts on, or <strong>measured</strong> from
-                                                the customer's artwork when the reviewer switches. Nobody types an ink figure per order.
+                                                <strong>by size</strong>, or <strong>measured</strong> from the customer's artwork
+                                                when the reviewer switches. A review starts with <strong>No ink</strong> on, so an
+                                                order takes ink only if the reviewer turns that off. Nobody types an ink figure per order.
                                             </small>
                                         </div>
                                     </div>

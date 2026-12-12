@@ -139,6 +139,7 @@
                                                 An order's ink is how much of the product's printable area each ink covers, times
                                                 that area at the ordered size, times the rate here: the coverage below
                                                 <strong>by size</strong>, or measured from the artwork when the reviewer chooses that.
+                                                An order takes ink only if the reviewer turned <strong>No ink</strong> off.
                                             </small>
                                         </div>
                                     </div>
