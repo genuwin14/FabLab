@@ -81,8 +81,9 @@ class OrderController extends Controller
             'confirmed_prices' => 'exclude_unless:status,approved|nullable|array',
             'confirmed_prices.*' => 'exclude_unless:status,approved|nullable|numeric|min:0|max:9999999999.99',
             // How the ink is worked out (ICTU #5): by size unless the
-            // reviewer switched to measured.
-            'ink_basis' => 'exclude_unless:status,approved|nullable|in:size,measured',
+            // reviewer switched to measured, or none when they turned on
+            // No ink and the order is to draw no ink at all.
+            'ink_basis' => ['exclude_unless:status,approved', 'nullable', \Illuminate\Validation\Rule::in(\App\Services\InkEstimator::BASES)],
         ], $this->reasonMessages('rejecting') + [
             'confirmed_prices.*.numeric' => 'A confirmed price must be a number.',
             'confirmed_prices.*.min' => 'A confirmed price cannot be below zero.',

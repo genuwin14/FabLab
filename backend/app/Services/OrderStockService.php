@@ -45,6 +45,10 @@ use Illuminate\Support\Facades\DB;
  * drawn twice for one print. A product with no print area, or an install
  * with nothing linked, falls back to the BOMs as before.
  *
+ * The review can also leave the ink out altogether (its No ink switch, kept
+ * as ink basis InkEstimator::NONE). Then no ink bottle is drawn by any route,
+ * the product's own BOM included, so approving takes no ink off the shelf.
+ *
  * Quantities are aggregated per material and per texture before being applied:
  * two lines of different products can draw on the same material, and the
  * shortage check is only meaningful against the combined figure.
@@ -84,16 +88,26 @@ class OrderStockService
      *
      * `$inkBasis` is how a designed item's ink is worked out (ICTU #5):
      * InkEstimator::BY_SIZE or MEASURED, the order's own (Order::inkBasis())
-     * when not given. `ink` in the result says which, and whether any item's
-     * ink is worked out at all, so a screen knows whether the choice matters.
+     * when not given. InkEstimator::NONE is the review's No ink switch: the
+     * draw is worked out by size as usual, then every ink bottle
+     * (InkChannel::bottles()) is dropped from it, whichever route reached
+     * it. `ink` in the result says which basis, whether any item's ink is
+     * worked out at all (`applies`, for the by size or measured choice), and
+     * whether the order reaches an ink bottle by any route (`has_ink`, for
+     * the No ink switch; still true when the ink was dropped).
      *
      * @param  array<int|string, mixed>  $overrides
-     * @return array{materials: array<int, array{model: RawMaterial, quantity: float, adjusted: bool}>, textures: array<int, array{model: Texture, quantity: float}>, notes: array<int, array<int, string>>, prints: array<int, array{url: string, label: string, zones: array<int, array<string, mixed>>}>, warnings: array<int, string>, ink: array{basis: string, applies: bool}}
+     * @return array{materials: array<int, array{model: RawMaterial, quantity: float, adjusted: bool}>, textures: array<int, array{model: Texture, quantity: float}>, notes: array<int, array<int, string>>, prints: array<int, array{url: string, label: string, zones: array<int, array<string, mixed>>}>, warnings: array<int, string>, ink: array{basis: string, applies: bool, has_ink: bool}}
      */
     public function requirements(Order $order, array $overrides = [], ?string $inkBasis = null): array
     {
         $order->loadMissing(['orderItems.product.rawMaterials', 'orderItems.customDesign']);
         $inkBasis ??= $order->inkBasis();
+        $noInk = $inkBasis === InkEstimator::NONE;
+        // With no ink the draw is still worked out, so the screen can tell
+        // whether there was any ink to leave out. By size, because that
+        // needs no look at the artwork.
+        $drawBasis = $noInk ? InkEstimator::BY_SIZE : $inkBasis;
         $inkApplies = false;
 
         // Accumulate against material ids first and resolve the models in one
@@ -185,7 +199,7 @@ class OrderStockService
                     ? CustomizationRate::DEFINITIONS[$key]['short']
                     : 'M';
 
-                foreach ($this->ink->millilitres($design, $item->product, $inkBasis) as $materialId => $draw) {
+                foreach ($this->ink->millilitres($design, $item->product, $drawBasis) as $materialId => $draw) {
                     $add($materialId, $draw['quantity'] * $quantity);
 
                     $notes[$materialId][] = sprintf(
@@ -295,13 +309,27 @@ class OrderStockService
             }
         }
 
+        // 4. Ink at all. Whether the order reaches a bottle is worked out
+        //    before No ink drops them, so the switch stays on screen to be
+        //    turned back off. Dropped here rather than skipped on each route
+        //    above, so no route can bring the ink back — and an override
+        //    naming a bottle then finds no line to correct, and is ignored.
+        $hasInk = false;
+        foreach (InkChannel::bottles() as $bottle) {
+            $hasInk = $hasInk || round($quantities[$bottle] ?? 0, 4) > 0;
+
+            if ($noInk) {
+                unset($quantities[$bottle], $notes[$bottle]);
+            }
+        }
+
         return [
             'materials' => $this->applyOverrides($this->resolveMaterials($quantities), $overrides),
             'textures' => $textures,
             'notes' => $notes,
             'prints' => array_values($prints),
             'warnings' => $warnings,
-            'ink' => ['basis' => $inkBasis, 'applies' => $inkApplies],
+            'ink' => ['basis' => $inkBasis, 'applies' => $inkApplies, 'has_ink' => $hasInk],
         ];
     }
 
@@ -404,15 +432,21 @@ class OrderStockService
                 // Things worth a look that don't block approval — a print
                 // bigger than the sheet, for one.
                 'warnings' => $requirements['warnings'],
-                // By size or measured, and whether this order has ink the
-                // choice applies to (the review's switch).
+                // By size, measured or none; whether this order has ink the
+                // by size or measured choice applies to; and whether it has
+                // any ink for the No ink switch to leave out.
                 'ink' => $requirements['ink'],
             ];
         }
 
         // Committed: the ledger says what moved. Say how the ink was worked
-        // out, when the review chose by size.
-        $inkNote = $order->ink_basis === InkEstimator::BY_SIZE ? ' Its ink was worked out by size, not from the artwork.' : '';
+        // out when the review chose by size, and why there is none when it
+        // switched the ink off.
+        $inkNote = match ($order->ink_basis) {
+            InkEstimator::BY_SIZE => ' Its ink was worked out by size, not from the artwork.',
+            InkEstimator::NONE => ' No ink was deducted: the review had No ink switched on.',
+            default => '',
+        };
 
         $movements = RawMaterialMovement::where('order_id', $order->order_id)
             ->whereDoesntHave('reversal')
@@ -452,7 +486,8 @@ class OrderStockService
             'stage' => $consumed->isNotEmpty() ? 'consumed' : 'none',
             'note' => $consumed->isNotEmpty()
                 ? 'This order has already drawn its materials.' . $inkNote
-                : 'This order has no materials recorded against it.',
+                // Nothing recorded can be because the ink was all it drew.
+                : 'This order has no materials recorded against it.' . ($order->ink_basis === InkEstimator::NONE ? $inkNote : ''),
             'lines' => $consumed
                 ->filter(fn (RawMaterialMovement $m) => $m->rawMaterial !== null)
                 ->map(fn (RawMaterialMovement $m) => $this->line(
@@ -538,7 +573,7 @@ class OrderStockService
      * startProduction() for that half.
      *
      * @param  array<int|string, mixed>  $overrides  quantities the reviewer corrected
-     * @param  string|null  $inkBasis  by size or measured, as the review chose
+     * @param  string|null  $inkBasis  by size, measured or none (No ink), as the review chose
      */
     public function reserve(Order $order, array $overrides = [], ?string $inkBasis = null): void
     {

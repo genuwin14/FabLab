@@ -36,6 +36,9 @@ use App\Models\TransferSheet;
  * is set aside and each ink is taken to cover a set share of the print area
  * (InkChannel's size_coverage), so the draw follows the product and the
  * ordered size alone. The review picks one per order and starts on by size.
+ *
+ * Or **none**: the review's No ink switch leaves the ink out of the order
+ * altogether, and OrderStockService draws none from the bottles.
  */
 class InkEstimator
 {
@@ -48,7 +51,15 @@ class InkEstimator
     /** Ink measured from the artwork (or estimated from an older design's recipe). */
     public const MEASURED = 'measured';
 
-    public const BASES = [self::BY_SIZE, self::MEASURED];
+    /**
+     * No ink at all: the review's No ink switch was on, so the order draws
+     * nothing from the ink bottles, whichever way it would have reached them.
+     * Not a way of working ink out, so millilitres() never sees it.
+     */
+    public const NONE = 'none';
+
+    /** What an order's ink_basis can hold, and the review can post. */
+    public const BASES = [self::BY_SIZE, self::MEASURED, self::NONE];
 
     /** The side the print is resampled to before counting. See measure(). */
     private const SAMPLE_SIZE = 256;

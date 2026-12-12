@@ -132,6 +132,22 @@ class InkChannel extends Model
         return $linked;
     }
 
+    /**
+     * Every bottle a channel is linked to, whatever its rate. This is what
+     * counts as ink on an order: the review's No ink switch drops these
+     * wherever the order would have drawn them, whether through a bill of
+     * materials or the measured or by-size draw.
+     *
+     * @return array<int, int>  raw_material_id, each once
+     */
+    public static function bottles(): array
+    {
+        return array_values(array_unique(array_filter(
+            array_column(self::rates(), 'raw_material_id'),
+            fn (?int $id) => $id !== null,
+        )));
+    }
+
     /** Whether measured ink can be drawn at all: at least one bottle is linked. */
     public static function configured(): bool
     {

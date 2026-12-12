@@ -255,9 +255,10 @@ class Order extends Model
 
     /**
      * How this order's ink is worked out (ICTU suggestions #5): by size, or
-     * measured from the artwork. The review records the choice; until then
-     * it is by size, the FabLab's way. An order reviewed before there was a
-     * choice had its ink measured.
+     * measured from the artwork, or none when the review's No ink switch was
+     * on and the order drew no ink. The review records the choice; until
+     * then it is by size, the FabLab's way. An order reviewed before there
+     * was a choice had its ink measured.
      */
     public function inkBasis(): string
     {

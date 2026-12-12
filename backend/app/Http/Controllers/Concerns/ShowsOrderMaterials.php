@@ -23,7 +23,8 @@ trait ShowsOrderMaterials
 {
     /**
      * `?ink=size|measured` asks for the forecast worked out that way, for
-     * the review's ink switch (ICTU #5); without it, the order's own.
+     * the review's ink switch (ICTU #5), and `?ink=none` for it without any
+     * ink, for the No ink switch; without it, the order's own.
      */
     public function materials(Request $request, $id, OrderStockService $stock)
     {

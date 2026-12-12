@@ -181,7 +181,7 @@ class InkBySizeTest extends TestCase
         Sanctum::actingAs($this->user('admin', 'a@example.test'));
 
         $data = $this->get("/admin/orders/{$order->order_id}/materials")->assertOk()->json();
-        $this->assertSame(['basis' => 'size', 'applies' => true], $data['ink']);
+        $this->assertSame(['basis' => 'size', 'applies' => true, 'has_ink' => true], $data['ink']);
         $cyan = collect($data['lines'])->firstWhere('id', $this->bottles['cyan']->raw_material_id);
         $this->assertSame('6', $cyan['quantity']);
         $this->assertStringContainsString('30% Cyan coverage of 1000 cm² (by size, not the artwork, size M)', $cyan['notes'][0]);

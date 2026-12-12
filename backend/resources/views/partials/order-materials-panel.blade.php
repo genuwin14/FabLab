@@ -26,15 +26,26 @@
         <i class="bi bi-boxes me-2"></i><span class="materials-heading">Materials Required</span>
     </h6>
 
-    {{-- How the ink is worked out (ICTU #5): by size, the FabLab's way and
-         where a review starts, or measured from the customer's artwork. Only
-         while the reviewer can still choose, and only for an order with ink
-         to work out. The choice goes with the review as ink_basis; changing
-         it fetches the figures again. --}}
+    {{-- The ink, while the reviewer can still decide it, and only for an
+         order with ink to deduct. Both controls go with the review as
+         ink_basis, and changing either fetches the figures again.
+
+         - No ink, a switch that starts off. On, the ink bottles leave the
+           materials below and approving deducts none from them, however the
+           order reaches them (ink_basis none).
+         - How the ink is worked out (ICTU #5), while there is ink: by size,
+           the FabLab's way and where a review starts, or measured from the
+           customer's artwork. Only for ink that is worked out from a print
+           area, not for ink a bill of materials draws. --}}
     <div class="materials-ink-basis mb-3" hidden>
-        <div class="d-flex flex-wrap align-items-center gap-2">
+        <div class="d-flex flex-wrap align-items-center column-gap-3 row-gap-2">
             <span class="small fw-semibold text-dark"><i class="bi bi-droplet-half me-1"></i>Ink</span>
-            <div class="btn-group btn-group-sm" role="group" aria-label="How the ink is worked out">
+            <div class="form-check form-switch m-0">
+                <input class="form-check-input materials-no-ink-switch" type="checkbox" role="switch"
+                    id="{{ $panelId }}-no-ink" autocomplete="off">
+                <label class="form-check-label small fw-semibold text-dark" for="{{ $panelId }}-no-ink">No ink</label>
+            </div>
+            <div class="btn-group btn-group-sm materials-ink-choice" role="group" aria-label="How the ink is worked out">
                 <input type="radio" class="btn-check" name="{{ $panelId }}-ink-choice" id="{{ $panelId }}-ink-size" value="size" autocomplete="off">
                 <label class="btn btn-outline-primary" for="{{ $panelId }}-ink-size">By size</label>
                 <input type="radio" class="btn-check" name="{{ $panelId }}-ink-choice" id="{{ $panelId }}-ink-measured" value="measured" autocomplete="off">
@@ -100,9 +111,12 @@
              utilities against each other and d-flex wins — which left this row
              and its Reset button on screens that never wired them up. --}}
         <div class="materials-adjust-hint justify-content-between align-items-start gap-2 mb-2" hidden>
+            {{-- The first sentence only while there are worked-out ink lines
+                 to point at: not with No ink on. --}}
             <small class="text-muted">
-                <i class="bi bi-pencil-square me-1"></i>The working is under each ink line, by size or measured as
-                chosen above. Correct any figure if the print in front of you says otherwise.
+                <i class="bi bi-pencil-square me-1"></i><span class="materials-adjust-ink">The working is under each
+                ink line, by size or measured as chosen above. </span>Correct any figure if the print in front of
+                you says otherwise.
             </small>
             {{-- Disabled until something has actually been changed. It used to
                  sit there enabled with nothing to undo, so clicking it did
@@ -185,6 +199,15 @@
         }
 
         .order-materials .materials-reset-btn:disabled { opacity: .4; }
+
+        /* The No ink switch, in the app's navy like the Settings switches. */
+        .order-materials .materials-no-ink-switch,
+        .order-materials .materials-no-ink-switch + .form-check-label { cursor: pointer; }
+        .order-materials .materials-no-ink-switch:checked { background-color: #0e2e45; border-color: #0e2e45; }
+        .order-materials .materials-no-ink-switch:focus {
+            border-color: rgba(14, 46, 69, 0.4);
+            box-shadow: 0 0 0 0.2rem rgba(255, 197, 8, 0.25);
+        }
 
         .order-materials .materials-input { width: 92px; }
 
@@ -298,6 +321,8 @@
         [data-bs-theme="dark"] .order-materials .materials-ink-swatch { border: 1px solid rgba(255, 255, 255, 0.1); }
         [data-bs-theme="dark"] .order-materials .materials-channel-chip { background: var(--fl-surface); border: 1px solid rgba(255, 255, 255, 0.1); color: var(--fl-text-muted); }
         [data-bs-theme="dark"] .order-materials .materials-channel-chip.is-active { color: #95c6e9; }
+        [data-bs-theme="dark"] .order-materials .materials-no-ink-switch:checked { background-color: #24618f; border-color: #24618f; }
+        [data-bs-theme="dark"] .order-materials .materials-no-ink-switch:focus { border-color: rgba(255, 255, 255, 0.1); }
     </style>
 
     <script>
@@ -482,7 +507,7 @@
          * so the thumbnails work as a toggle and the stage never has to be
          * hunted for.
          */
-        function wirePrintPreview(panel, prints, inks = []) {
+        function wirePrintPreview(panel, prints, inks = [], inkMeasured = false) {
             const list = panel.querySelector('.materials-prints-list');
             const preview = panel.querySelector('.materials-print-preview');
             const large = panel.querySelector('.materials-print-large');
@@ -532,9 +557,12 @@
 
                 if (channel === null) {
                     large.src = view.src;
+                    // Only measured ink comes from the print: not ink by
+                    // size, and not with No ink on.
+                    const measured = inkMeasured ? ', and the ink figures above are measured from it.' : '.';
                     caption.textContent = view.whole
-                        ? 'Every panel\'s artwork on a transparent canvas, nothing of the garment. This is what the printer lays down, and the ink figures above are measured from it.'
-                        : 'This panel\'s artwork on a transparent canvas, nothing of the garment. This is what the printer lays down on it, and the ink figures above are measured from it.';
+                        ? 'Every panel\'s artwork on a transparent canvas, nothing of the garment. This is what the printer lays down' + measured
+                        : 'This panel\'s artwork on a transparent canvas, nothing of the garment. This is what the printer lays down on it' + measured;
                     return;
                 }
 
@@ -689,10 +717,18 @@
             const panel = document.getElementById(panelId);
             if (!panel) return;
 
-            // Another order: its own ink switch, not the last one's.
+            // Another order: its own ink switches, not the last one's.
             const inkBox = panel.querySelector('.materials-ink-basis');
-            if (panel.dataset.url !== url) inkBox.hidden = true;
+            if (panel.dataset.url !== url) {
+                inkBox.hidden = true;
+                delete inkBox.dataset.basis;
+            }
             panel.dataset.url = url;
+
+            // Only the latest fetch may fill the panel. Flicking No ink on
+            // and off again sends two, and they can come back in either order.
+            const ticket = String(Number(panel.dataset.ticket || 0) + 1);
+            panel.dataset.ticket = ticket;
 
             const loading = panel.querySelector('.materials-loading');
             const error = panel.querySelector('.materials-error');
@@ -716,6 +752,7 @@
                     return response.json();
                 })
                 .then(data => {
+                    if (panel.dataset.ticket !== ticket) return;
                     loading.classList.add('d-none');
 
                     panel.querySelector('.materials-heading').textContent =
@@ -729,27 +766,48 @@
                     const showRemaining = data.stage === 'reserve';
                     panel.querySelectorAll('.col-remaining, .materials-col-remaining').forEach(el => el.classList.toggle('d-none', !showRemaining));
 
-                    // By size or measured (ICTU #5): only while the reviewer
-                    // can still choose, and only when there is ink to work out.
-                    const chooseInk = editable && data.stage === 'reserve' && !!(data.ink && data.ink.applies);
+                    // The ink: only while the reviewer can still decide it,
+                    // and only for an order with ink to deduct. No ink takes
+                    // it out altogether; by size or measured (ICTU #5) is
+                    // offered while it is in, for ink worked out from a print.
+                    const ink = data.ink || {};
+                    const noInk = ink.basis === 'none';
+                    const decideInk = editable && data.stage === 'reserve' && !!(ink.has_ink || ink.applies);
+                    const chooseBasis = decideInk && !noInk && !!ink.applies;
                     const inkInput = inkBox.querySelector('.materials-ink-basis-input');
-                    inkBox.hidden = !chooseInk;
-                    inkInput.disabled = !chooseInk;
-                    if (chooseInk) {
-                        inkInput.value = data.ink.basis;
-                        inkBox.querySelectorAll('input[type="radio"]').forEach(radio => { radio.checked = radio.value === data.ink.basis; });
-                        inkBox.querySelector('.materials-ink-basis-hint').textContent = data.ink.basis === 'size'
-                            ? 'Each ink is taken to cover its set share of the print area at the ordered size (Customization Pricing), whatever the design.'
-                            : "Each ink covers what the customer's artwork really uses.";
-                    }
+                    const noInkSwitch = inkBox.querySelector('.materials-no-ink-switch');
+                    inkBox.hidden = !decideInk;
+                    inkBox.querySelector('.materials-ink-choice').hidden = !chooseBasis;
+                    noInkSwitch.checked = noInk;
+                    // Sent when it says something: No ink, or the way chosen.
+                    inkInput.disabled = !(noInk ? decideInk : chooseBasis);
+                    inkInput.value = ink.basis || '';
+                    // Kept, so turning No ink off again goes back to it.
+                    if (ink.basis === 'size' || ink.basis === 'measured') inkBox.dataset.basis = ink.basis;
+                    inkBox.querySelectorAll('input[type="radio"]').forEach(radio => { radio.checked = chooseBasis && radio.value === ink.basis; });
+                    inkBox.querySelector('.materials-ink-basis-hint').textContent = noInk
+                        ? 'No ink is deducted from raw materials for this order.'
+                        : !chooseBasis ? 'Turn on No ink and no ink is deducted from raw materials for this order.'
+                        : ink.basis === 'size' ? 'Each ink is taken to cover its set share of the print area at the ordered size (Customization Pricing), whatever the design.'
+                        : "Each ink covers what the customer's artwork really uses.";
                     if (!inkBox.dataset.wired) {
                         inkBox.dataset.wired = '1';
+                        const refetch = basis => fetchOrderMaterials(panel.id, panel.dataset.url, panel.dataset.editable === '1', basis);
                         inkBox.querySelectorAll('input[type="radio"]').forEach(radio => radio.addEventListener('change', () => {
-                            if (radio.checked) fetchOrderMaterials(panel.id, panel.dataset.url, panel.dataset.editable === '1', radio.value);
+                            if (radio.checked) refetch(radio.value);
                         }));
+                        // Off again: back to the way chosen before, or the
+                        // order's own when none was.
+                        noInkSwitch.addEventListener('change', () => refetch(noInkSwitch.checked ? 'none' : (inkBox.dataset.basis || null)));
                     }
 
                     if (!data.lines.length) {
+                        // Before approval: nothing mapped, or the ink was all
+                        // there was. After: what the ledger recorded, which
+                        // the server's note says.
+                        empty.textContent = data.stage !== 'reserve' ? data.note
+                            : noInk ? 'Ink is all this order would take, so with No ink on nothing will be deducted.'
+                            : 'No raw materials are mapped to this order\'s product or its design, so nothing will be deducted.';
                         empty.classList.remove('d-none');
                         return;
                     }
@@ -759,6 +817,7 @@
                     // up. The caller decides whether this screen allows it.
                     const canEdit = editable && data.stage === 'reserve';
                     panel.querySelector('.materials-adjust-hint').hidden = !canEdit;
+                    panel.querySelector('.materials-adjust-ink').hidden = !(chooseBasis && data.lines.some(line => line.ink));
 
                     data.lines.forEach(line => {
                         const row = document.createElement('tr');
@@ -864,7 +923,7 @@
                     const prints = data.prints || [];
                     panel.querySelector('.materials-prints').classList.toggle('d-none', !prints.length);
                     const inks = data.lines.filter(l => l.ink).map(l => l.ink);
-                    panel.printPreview = wirePrintPreview(panel, prints, inks);
+                    panel.printPreview = wirePrintPreview(panel, prints, inks, inks.length > 0 && ink.basis === 'measured');
 
                     panel.querySelector('.materials-note').textContent = data.note;
                     content.classList.remove('d-none');
@@ -872,6 +931,7 @@
                     if (canEdit) wireAdjustments(panel);
                 })
                 .catch(() => {
+                    if (panel.dataset.ticket !== ticket) return;
                     loading.classList.add('d-none');
                     error.classList.remove('d-none');
                 });
