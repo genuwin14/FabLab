@@ -381,7 +381,7 @@ If anything sold out between adding and submitting, the **whole submission stops
 **Set Final Price** does four things in one step:
 
 1. Sets the order to `price_set` (**Ready for Checkout**), with a checkout deadline `FABLAB_CHECKOUT_DAYS` (default **7**) days away.
-2. **Reserves raw materials** — BOM × quantity, for every line, plus the design's ink and transfer paper. The ink is worked out **by size** (each ink's set share of the print area at the ordered size) unless the reviewer switches it to **measured from the artwork**; the order records which.
+2. **Reserves raw materials** — BOM × quantity, for every line, plus the design's ink and transfer paper. The ink is worked out **by size** (each ink's set share of the print area at the ordered size) unless the reviewer switches it to **measured from the artwork**; the order records which. **No ink**, a switch beside it that starts off, leaves the ink out: none is reserved, not even ink in a product's own bill of materials.
 3. **Deducts texture stock** — one unit per ordered unit, for designs using a texture.
 4. **Tells the customer the final price** and the date to check out by: the bell, plus email and SMS as they ticked.
 

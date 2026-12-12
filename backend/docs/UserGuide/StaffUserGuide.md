@@ -31,7 +31,7 @@ Customer submits     Admin sets the price     Customer             YOU          
 Two things to take from this:
 
 - **You never price or approve orders.** A pending order shows *Awaiting admin* in your list, and one whose price is set shows *Awaiting checkout* until the customer checks out — see [Admin Guide §4](AdminUserGuide.md#4-reviewing-orders).
-- **Materials are already reserved before you start.** Setting the price set aside the bill of materials, the design's texture, and the design's ink and transfer paper — the ink by size, or measured from the flat print the customer's design produced if the admin chose that, never typed by anyone. The **Materials To Be Consumed** panel on the status modal shows the working under each line, including the print size of every panel so you know what to cut. Your job is to make what was approved and to correct stock figures if the real consumption differed.
+- **Materials are already reserved before you start.** Setting the price set aside the bill of materials, the design's texture, and the design's ink and transfer paper — the ink by size, or measured from the flat print the customer's design produced if the admin chose that, never typed by anyone. If the admin turned on **No ink**, the order takes no ink at all, and the panel says so. The **Materials To Be Consumed** panel on the status modal shows the working under each line, including the print size of every panel so you know what to cut. Your job is to make what was approved and to correct stock figures if the real consumption differed.
 
 ---
 

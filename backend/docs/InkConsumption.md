@@ -10,7 +10,8 @@ bawat printer ink (Cyan, Magenta, Yellow, Black) ang gagamitin ng print.
 
 Pero sa order review, **by size** ang default: sumusunod ang FabLab sa
 sizing, hindi sa dami ng ink ng mismong design. Tingnan ang
-[By size o measured](#by-size-o-measured).
+[By size o measured](#by-size-o-measured). Puwede ring walang ink na
+mababawas sa isang order: tingnan ang [No ink](#no-ink).
 
 ```
 ink per item (ml) = coverage × printable area (cm²) × rate (ml/cm²)
@@ -79,6 +80,20 @@ ang default.
 Pag pinalitan ang switch, nire-reload ang figures. Nire-record sa order kung
 alin ang pinili (`orders.ink_basis`); ang mga order na na-review bago
 nagkaroon ng switch ay measured.
+
+## No ink
+
+Katabi ng Ink, may **No ink** switch. Naka-off ito sa simula, kaya
+nababawas ang ink gaya ng dati. Pag in-on, nawawala ang ink sa Materials
+Required at hindi na mababawas sa raw materials ang ink ng order na yun:
+yung mga bottle na naka-link sa ink channels (Customization Pricing →
+Sublimation ink), saan man manggaling, pati yung ink na nasa bill of
+materials mismo ng product. Yung ibang materials, nababawas pa rin.
+
+Habang naka-on, wala nang By size o Measured na pagpipilian; pag in-off
+ulit, babalik sa napili bago nito. Nire-record ito sa order bilang
+`orders.ink_basis` = `none`, at sinasabi ng materials panel ng staff na
+walang ink na nabawas.
 
 ## Notes
 
